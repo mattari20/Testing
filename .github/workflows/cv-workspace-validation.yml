@@ -42,5 +42,7 @@ jobs:
         run: npm run test:j03-10
       - name: J03.11 preview synchronization validation
         run: npm run test:j03-11
+      - name: J04.01 native template inventory validation
+        run: npm run test:j04-01
       - name: CV workspace version history and restore validation
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-browser
