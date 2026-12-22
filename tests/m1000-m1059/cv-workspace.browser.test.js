@@ -195,17 +195,16 @@ test('adding editor items preserves the current viewport without jumping to the 
         await page.waitForFunction(({selector,count}) => document.querySelectorAll(selector).length === count,
           {selector:countLocator, count:expectedCount}, {timeout:5000});
       } catch (error) {
-        const diagnostics = await page.evaluate(() => {
+        const diagnostics = await page.evaluate((selector) => {
           const app = window.eStudentCVBuilderV2;
           const sections = app?.surface?.getState()?.session?.application?.masterProfile?.careerData?.sections || [];
           return {
             sectionSummary: sections.map(section => ({id:section.id,type:section.type,repeatable:section.repeatable,entries:section.entries?.length,fields:section.fields?.length})),
-            target: document.querySelector('[data-v2-editor-section="skills"] .editor-add-entry')?.dataset.v2Target || null,
-            payload: document.querySelector('[data-v2-editor-section="skills"] .editor-add-entry')?.dataset.v2Payload || null,
-            renderedEntries: document.querySelectorAll(countLocator).length,
+            action: [...document.querySelectorAll('[data-v2-editor-command]')].map(node => ({type:node.dataset.v2EditorCommand,target:node.dataset.v2Target,payload:node.dataset.v2Payload,text:node.textContent.trim()})).filter(item => ['add-entry','add-field','add-section'].includes(item.type)),
+            renderedEntries: document.querySelectorAll(selector).length,
             editorText: document.querySelector('[data-v2-editor-form]')?.innerText?.slice(0,1200) || ''
           };
-        });
+        }, countLocator);
         throw new Error(label + ' did not produce expected content; diagnostics=' + JSON.stringify(diagnostics) + '; original=' + error.message);
       }
       await page.waitForTimeout(100);
