@@ -38,20 +38,26 @@ export function migrateSkillsLanguagesSection(section, legacyRatings={}) {
   const key = type === 'skills' ? 'skill' : 'language';
   const sourceEntries = Array.isArray(section.entries) ? section.entries : [];
   const normalizedEntries = sourceEntries.map(entry => normalizeEntry(type, entry, legacyRatings)).filter(Boolean);
-  if (!normalizedEntries.length) {
-    const fields = Array.isArray(section.fields) ? section.fields : [];
-    for (const field of fields) {
-      if (field?.visibility === false) continue;
-      for (const value of splitLegacyValue(field?.value)) {
-        const rating = Math.max(0, Math.min(5, Number(legacyRatings[value] || 0)));
-        normalizedEntries.push({
-          id: makeId(type === 'skills' ? 'skill' : 'language'),
-          values: { [key]: value, proficiency: rating },
-          visibility: field?.visibility !== false,
-          order: normalizedEntries.length,
-          metadata: { migratedFromFieldId: String(field?.id || '') }
-        });
-      }
+  // Migrate legacy field values even when a partially migrated section already
+  // contains entries. Otherwise mixed old/new records silently lose the values
+  // that remain in fields. Existing entries (including duplicate names with
+  // distinct IDs) are never rewritten or deduplicated.
+  const migratedNames = new Set(normalizedEntries.map(entry => String(entry.values?.[key] || '').trim().toLocaleLowerCase()).filter(Boolean));
+  const fields = Array.isArray(section.fields) ? section.fields : [];
+  for (const field of fields) {
+    if (field?.visibility === false) continue;
+    for (const value of splitLegacyValue(field?.value)) {
+      const normalizedName = value.toLocaleLowerCase();
+      if (migratedNames.has(normalizedName)) continue;
+      const rating = Math.max(0, Math.min(5, Number(legacyRatings[value] || 0)));
+      normalizedEntries.push({
+        id: makeId(type === 'skills' ? 'skill' : 'language'),
+        values: { [key]: value, proficiency: rating },
+        visibility: field?.visibility !== false,
+        order: normalizedEntries.length,
+        metadata: { migratedFromFieldId: String(field?.id || '') }
+      });
+      migratedNames.add(normalizedName);
     }
   }
   normalizedEntries.forEach((entry,index) => { entry.order = index; });
@@ -63,7 +69,7 @@ export function migrateSkillsLanguagesSection(section, legacyRatings={}) {
     metadata: {
       ...(isObject(section.metadata) ? clone(section.metadata) : {}),
       skillsLanguagesSchema: SKILLS_LANGUAGES_SCHEMA_VERSION,
-      migratedAt: new Date().toISOString()
+      migratedAt: section?.metadata?.migratedAt || new Date().toISOString()
     }
   };
 }
