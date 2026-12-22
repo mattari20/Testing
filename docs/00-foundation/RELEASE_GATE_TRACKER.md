@@ -64,3 +64,11 @@ Regression coverage:
 Implementation branch: `feat/j03-03-experience-data-integrity`.
 Latest implementation/test commit: `ea0b7bc9ec2f2e11bf9b9388951988fc03cca128`.
 Acceptance: mark VERIFIED only after exact-head CV Workspace Validation passes targeted editor command/surface and editor form/interaction validation. Do not merge before validation.
+
+
+### J03.03 validation clarification — 2026-12-22
+
+- The exact-head run `50995983823` passed targeted editor command/surface validation but failed editor form/interaction validation because the date hint assertion expected text that the month-picker control did not render.
+- Corrected the month-picker placeholder to display the intended start/end examples, including the current-role example for End Date.
+- Corrected implementation commit: `059ce851b79c137a33108526b57f73360aac018f`.
+- Await exact-head CI on this commit. The shared workspace browser regression suite also contains existing failures unrelated to J03.03; keep those separately tracked under workspace regression remediation.
