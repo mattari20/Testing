@@ -53,16 +53,19 @@ export function mountV2EditorRuntime(root, input = {}) {
 
   let pendingViewportAnchor = null;
   const bindForm = form => {
-    fieldBinding?.destroy(); actionBinding?.destroy(); reorderBinding?.destroy();
+    fieldBinding?.destroy(); reorderBinding?.destroy();
     fieldBinding = bindEditorFields(form, mounted.surface);
-    actionBinding = bindEditorActions(form, mounted.surface, {
-      onBeforeDispatch: ({element,type,target,payload}) => {
-        const rect = element.getBoundingClientRect();
-        pendingViewportAnchor = { element, top:rect.top, left:rect.left, id:element.id || '', command:String(type || ''), target:JSON.stringify(target || {}), payload:JSON.stringify(payload || {}) };
-      }
-    });
     reorderBinding = bindEditorReorder(form, mounted.surface);
   };
+  // Keep command delegation on the stable editor shell. The form's inner
+  // regions are replaced during structural renders, so binding to the form
+  // can lose the active click path while a command is being dispatched.
+  actionBinding = bindEditorActions(root, mounted.surface, {
+    onBeforeDispatch: ({element,type,target,payload}) => {
+      const rect = element.getBoundingClientRect();
+      pendingViewportAnchor = { element, top:rect.top, left:rect.left, id:element.id || '', command:String(type || ''), target:JSON.stringify(target || {}), payload:JSON.stringify(payload || {}) };
+    }
+  });
   const render = (command = null) => {
     const view = root.ownerDocument?.defaultView;
     const anchor = pendingViewportAnchor; pendingViewportAnchor = null;
