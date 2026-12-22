@@ -93,7 +93,7 @@ function renderField(sectionId,field,index,fieldIds,visible=true){
   const valueControl=fieldVisible
     ? (fieldType==='textarea'
       ? '<textarea rows="5" data-v2-editor-field="'+esc(sectionId)+':'+esc(field.id)+'" value="'+esc(field.value)+'">'+esc(field.value)+'</textarea>'
-      : '<input type="'+esc(fieldType==='email'||fieldType==='url'||fieldType==='date'?fieldType:'text')+'" data-v2-editor-field="'+esc(sectionId)+':'+esc(field.id)+'" value="'+esc(field.value)+'">')
+      : '<input type="'+esc(fieldType==='email'||fieldType==='url'||fieldType==='date'?fieldType:'text')+'" aria-label="'+esc(field.label||labelFor(field.id))+'" data-v2-editor-field="'+esc(sectionId)+':'+esc(field.id)+'" value="'+esc(field.value)+'">')
     : '<div class="editor-hidden-note">This field is hidden from the CV.</div>';
   return '<div class="editor-field-card" data-v2-editor-field-wrapper="'+esc(sectionId)+':'+esc(field.id)+'" data-v2-editor-sortable="field" data-v2-section-id="'+esc(sectionId)+'" data-v2-item-id="'+esc(field.id)+'" data-v2-editor-field-hidden="'+String(!fieldVisible)+'">'+
     '<div class="editor-field-head"><div class="editor-field-definition"><input data-v2-editor-field-label="'+esc(sectionId)+':'+esc(field.id)+'" aria-label="Field label" value="'+esc(field.label||labelFor(field.id))+'"><select data-v2-editor-field-type="'+esc(sectionId)+':'+esc(field.id)+'" aria-label="Field type">'+typeOptions+'</select></div>'+
@@ -158,8 +158,8 @@ function renderEntry(sectionId,entry,index,entryIds,visible=true,configuration={
     return '<label class="editor-entry-field">'+(showFieldLabel?'<span>'+esc(labelFor(key))+'</span>':'')+(isMonthField
       ? monthControls
       : inputType==='textarea'
-        ? '<textarea rows="4" placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
-        : '<input type="'+inputType+'"'+(isSkillsLanguage?' aria-label="'+esc(entryAriaLabel)+'" autocomplete="off"':'')+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
+        ? '<textarea rows="4" aria-label="'+esc(labelFor(key))+'" placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
+        : '<input type="'+inputType+'" aria-label="'+esc(entryAriaLabel)+'"'+(isSkillsLanguage?' autocomplete="off"':'')+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
   }).join(''):'<div class="editor-hidden-note">This entry is hidden from the CV.</div>';
   const proficiencyHtml=entryVisible&&isSkillsLanguage&&proficiencyStyle!=='off'
     ? '<label class="editor-entry-field editor-entry-proficiency">'+(index===0?'<span>Proficiency</span>':'')+'<select title="Proficiency" data-v2-editor-entry-rating data-v2-rating-section="'+esc(type)+'" data-v2-rating-entry="'+esc(entry.id)+'" aria-label="'+esc(valueKey)+' proficiency level">'+
