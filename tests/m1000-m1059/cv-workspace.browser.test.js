@@ -189,6 +189,24 @@ test('adding editor items preserves the current viewport without jumping to the 
     const checkViewportPreserved = async (button, countLocator, expectedCount, label) => {
       await button.scrollIntoViewIfNeeded();
       const before = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
+      const clickGeometry = await button.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return {
+          rect: {left:rect.left, top:rect.top, right:rect.right, bottom:rect.bottom, width:rect.width, height:rect.height},
+          center: {x,y},
+          hitTag: hit?.tagName || null,
+          hitClass: typeof hit?.className === 'string' ? hit.className : null,
+          hitText: hit?.textContent?.trim()?.slice(0,120) || null,
+          hitIsButton: hit === node,
+          buttonOuterHTML: node.outerHTML.slice(0,600),
+          pointerEvents: getComputedStyle(node).pointerEvents,
+          visibility: getComputedStyle(node).visibility,
+          display: getComputedStyle(node).display
+        };
+      });
       const buttonTop = await button.evaluate(node => node.getBoundingClientRect().top);
       await button.click();
       try {
@@ -208,7 +226,7 @@ test('adding editor items preserves the current viewport without jumping to the 
             editorText: document.querySelector('[data-v2-editor-form]')?.innerText?.slice(0,1200) || ''
           };
         }, countLocator);
-        throw new Error(label + ' did not produce expected content; diagnostics=' + JSON.stringify(diagnostics) + '; original=' + error.message);
+        throw new Error(label + ' did not produce expected content; clickGeometry=' + JSON.stringify(clickGeometry) + '; diagnostics=' + JSON.stringify(diagnostics) + '; original=' + error.message);
       }
       await page.waitForTimeout(100);
       const after = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
