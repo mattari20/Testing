@@ -202,6 +202,8 @@ test('adding editor items preserves the current viewport without jumping to the 
             sectionSummary: sections.map(section => ({id:section.id,type:section.type,repeatable:section.repeatable,entries:section.entries?.length,fields:section.fields?.length})),
             action: [...document.querySelectorAll('[data-v2-editor-command]')].map(node => ({type:node.dataset.v2EditorCommand,target:node.dataset.v2Target,payload:node.dataset.v2Payload,text:node.textContent.trim()})).filter(item => ['add-entry','add-field','add-section'].includes(item.type)),
             renderedEntries: document.querySelectorAll(selector).length,
+            lastAction: document.querySelector('[data-v2-editor-form]')?.dataset.v2LastEditorAction || null,
+            lastActionError: document.querySelector('[data-v2-editor-form]')?.dataset.v2LastEditorActionError || null,
             editorText: document.querySelector('[data-v2-editor-form]')?.innerText?.slice(0,1200) || ''
           };
         }, countLocator);
