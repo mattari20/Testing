@@ -31,7 +31,7 @@ test('Skills and Languages entry inputs have stable accessible names and useful 
       {id:'language-1',values:{language:'Urdu',proficiency:5}}
     ]}
   ]}}});
-  const r=renderEditorForm(e,e.getState().session.application.masterProfile);
+  const r=renderEditorForm(e,e.getState().session.application.masterProfile,{configuration:{presentation:{listStyles:{skills:'stacked',languages:'stacked'},ratings:{skills:{style:'stars'},languages:{style:'stars'}}}}});
   assert.match(r.html,/aria-label="Skill" autocomplete="off" placeholder="e\.g\. JavaScript, Project Management"/);
   assert.match(r.html,/aria-label="Language" autocomplete="off" placeholder="e\.g\. English, Urdu"/);
   assert.match(r.html,/aria-label="skill proficiency level"/);
