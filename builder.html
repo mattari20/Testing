@@ -696,7 +696,9 @@
     });
     document.addEventListener('click', event => {
       if (toolbarMenu && !toolbarMenu.contains(event.target)) closeToolbarMenu();
-      if (workspaceMenu && !workspaceMenu.contains(event.target)) closeWorkspaceMenu();
+      // Keep desktop workspace actions visible; only the compact mobile disclosure
+      // should auto-dismiss after an outside click.
+      if (isCompactToolbar() && workspaceMenu && !workspaceMenu.contains(event.target)) closeWorkspaceMenu();
     });
     window.addEventListener('resize', () => {
       if (isCompactToolbar()) closeToolbarMenu();
