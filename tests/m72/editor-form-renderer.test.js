@@ -4,7 +4,7 @@ import { renderEditorForm } from '../../src/ui/editor-form-renderer.js';
 import { createEditorSurface } from '../../src/application/editor-surface.js';
 
 test('form renderer emits V2 field bindings and escapes values',()=>{
-  const e=createEditorSurface({profileData:{careerData:{sections:[{id:'s',title:'Contact',fields:[{id:'f',label:'Name',value:'<A>'}]}]}}});
+  const e=createEditorSurface({profileData:{careerData:{sections:[{id:'s',title:'Contact',fields:[{id:'f',label:'Name',value:'<A>'}]}]}});
   const r=renderEditorForm(e,e.getState().session.application.masterProfile);
   assert.match(r.html,/data-v2-editor-field="s:f"/);
   assert.match(r.html,/&lt;A&gt;/);
@@ -25,7 +25,7 @@ test('education entries expose accessible qualification, institution and date co
     id:'education',type:'education',title:'Education',repeatable:true,entries:[{
       id:'edu-1',values:{degree:'BS Computer Science',institution:'Punjab University',dates:'2019 - 2023'}
     }]
-  }]}}});
+  }]}});
   const r=renderEditorForm(e,e.getState().session.application.masterProfile);
   assert.match(r.html,/aria-label="Degree \/ Qualification"/);
   assert.match(r.html,/autocomplete="organization" aria-label="Institution" placeholder="Institution"/);
@@ -40,7 +40,7 @@ test('education entries sort by completion year while retaining legacy date text
       {id:'edu-new',values:{degree:'Newer qualification',institution:'University B',dates:'2019 - 2023'}},
       {id:'edu-mid',values:{degree:'Mid qualification',institution:'College C',dates:'2016 - 2018'}}
     ]}
-  }]}}});
+  }]}});
   const r=renderEditorForm(e,e.getState().session.application.masterProfile);
   const oldIndex=r.html.indexOf('Older qualification');
   const newIndex=r.html.indexOf('Newer qualification');
