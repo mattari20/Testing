@@ -152,3 +152,15 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added regression checks for leap-day handling, invalid calendar dates, and photo input type/size semantics.
 - No profile schema or stored photo/date values are rewritten.
 - Shared workspace browser failures remain separately tracked under J02/J06.
+
+
+## J03.11 — Preview Synchronization (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- The preview pipeline now passes an isolated runtime-state snapshot to the template provider, preventing provider-side mutation from changing the live runtime or the document snapshot used for preview generation.
+- Layout data is cloned at result construction so the preview result is based on the same render-time state boundary.
+- Added regression coverage proving template-provider mutations cannot leak into runtime or the rendered document snapshot.
+- Existing fresh-state render behavior and destroyed-pipeline fencing are retained.
+- No changes to preview layout algorithms, pagination rules, template content, or persisted profile data.
+- Shared workspace browser failures remain separately tracked under J02/J06.
