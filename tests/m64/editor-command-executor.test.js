@@ -123,7 +123,7 @@ test('section removal protects core sections and clears targeted section setting
   const s=createEditorSession({profileData:{careerData:{sections:[
     {id:'summary',type:'summary',title:'Summary',fields:[{id:'summary-field',label:'Summary',value:'Keep'}]},
     {id:'custom-1',type:'custom',title:'Awards',fields:[{id:'award',label:'Award',value:'Gold'}]}
-  ]}});
+  ]}}});
   s.application.targetedCV.configuration.hiddenSections=['custom-1'];
   s.application.targetedCV.configuration.sectionOrder=['summary','custom-1'];
   s.application.targetedCV.configuration.fieldOrder['custom-1']=['award'];
