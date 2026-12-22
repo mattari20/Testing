@@ -422,11 +422,20 @@ export function bindEditorActions(root, surface) {
       }
       node = node.parentElement;
     }
-    return {positions, windowTop:view?.scrollY || 0, windowLeft:view?.scrollX || 0, view};
+    const rect = element?.getBoundingClientRect?.();
+    const anchor = element ? {
+      command:String(element.dataset?.v2EditorCommand || ''),
+      target:String(element.dataset?.v2Target || ''),
+      payload:String(element.dataset?.v2Payload || ''),
+      className:typeof element.className === 'string' ? element.className : '',
+      top:rect?.top || 0,
+      left:rect?.left || 0
+    } : null;
+    return {positions, anchor, windowTop:view?.scrollY || 0, windowLeft:view?.scrollX || 0, view};
   };
   const restoreScrollState = state => {
-    // Restore after the synchronous DOM replacement and browser's layout/scroll
-    // anchoring pass. Keep existing scrollable ancestors and the window fixed.
+    // Restore the clicked action's viewport position, not merely the numeric
+    // document offset: inserting an editor row can legitimately change scrollY.
     const apply = () => {
       state.positions.forEach(({node,top,left}) => {
         if (node?.isConnected) {
@@ -437,11 +446,27 @@ export function bindEditorActions(root, surface) {
       if (typeof state.view?.scrollTo === 'function') {
         state.view.scrollTo(state.windowLeft, state.windowTop);
       }
+      const anchor = state.anchor;
+      if (!anchor) return;
+      const replacement = [...root.querySelectorAll('[data-v2-editor-command]')].find(node =>
+        node.dataset.v2EditorCommand === anchor.command &&
+        node.dataset.v2Target === anchor.target &&
+        node.dataset.v2Payload === anchor.payload
+      );
+      if (replacement?.isConnected) {
+        const rect = replacement.getBoundingClientRect();
+        const deltaY = rect.top - anchor.top;
+        const deltaX = rect.left - anchor.left;
+        if (Math.abs(deltaY) > 1 || Math.abs(deltaX) > 1) {
+          state.view?.scrollBy?.({top:deltaY,left:deltaX,behavior:'instant'});
+        }
+      }
     };
     apply();
     const view = state.view;
     if (typeof view?.requestAnimationFrame === 'function') {
       view.requestAnimationFrame(() => view.requestAnimationFrame(apply));
+      view.setTimeout?.(apply, 0);
     }
   };
 
