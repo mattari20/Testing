@@ -37,3 +37,34 @@ test('Skills and Languages entry inputs have stable accessible names and useful 
   assert.match(r.html,/aria-label="skill proficiency level"/);
   assert.match(r.html,/aria-label="language proficiency level"/);
 });
+
+
+test('Projects and Achievements entry controls expose accessible names for every field',()=>{
+  const e=createEditorSurface({profileData:{careerData:{sections:[
+    {id:'projects',type:'projects',title:'Projects',repeatable:true,entries:[
+      {id:'project-1',values:{name:'Student Portal',role:'Developer',description:'Built a portal'}}
+    ]},
+    {id:'achievements',type:'achievements',title:'Achievements',repeatable:true,entries:[
+      {id:'achievement-1',values:{title:'Dean List',date:'2025',description:'Academic distinction'}}
+    ]}
+  ]}}});
+  const html=renderEditorForm(e,e.getState().session.application.masterProfile).html;
+  assert.match(html,/aria-label="Name"[^>]*data-v2-editor-entry-field/);
+  assert.match(html,/aria-label="Role"[^>]*data-v2-editor-entry-field/);
+  assert.match(html,/aria-label="Description"[^>]*data-v2-editor-entry-field/);
+  assert.match(html,/aria-label="Title"[^>]*data-v2-editor-entry-field/);
+  assert.match(html,/aria-label="Date"[^>]*data-v2-editor-entry-field/);
+});
+
+test('Custom section fields expose their configured accessible names and safely escaped values',()=>{
+  const e=createEditorSurface({profileData:{careerData:{sections:[
+    {id:'certificates',type:'custom',title:'Certificates',repeatable:false,fields:[
+      {id:'certificateName',label:'Certificate Name',type:'text',value:'Safety <Leadership>'},
+      {id:'issuer',label:'Issuing Organization',type:'text',value:'Training Institute'}
+    ]}
+  ]}}});
+  const html=renderEditorForm(e,e.getState().session.application.masterProfile).html;
+  assert.match(html,/aria-label="Certificate Name"[^>]*data-v2-editor-field="certificates:certificateName"/);
+  assert.match(html,/aria-label="Issuing Organization"[^>]*data-v2-editor-field="certificates:issuer"/);
+  assert.match(html,/Safety &lt;Leadership&gt;/);
+});
