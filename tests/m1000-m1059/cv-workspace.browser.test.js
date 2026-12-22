@@ -191,8 +191,23 @@ test('adding editor items preserves the current viewport without jumping to the 
       const before = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
       const buttonTop = await button.evaluate(node => node.getBoundingClientRect().top);
       await button.click();
-      await page.waitForFunction(({selector,count}) => document.querySelectorAll(selector).length === count,
-        {selector:countLocator, count:expectedCount});
+      try {
+        await page.waitForFunction(({selector,count}) => document.querySelectorAll(selector).length === count,
+          {selector:countLocator, count:expectedCount}, {timeout:5000});
+      } catch (error) {
+        const diagnostics = await page.evaluate(() => {
+          const app = window.eStudentCVBuilderV2;
+          const sections = app?.surface?.getState()?.session?.application?.masterProfile?.careerData?.sections || [];
+          return {
+            sectionSummary: sections.map(section => ({id:section.id,type:section.type,repeatable:section.repeatable,entries:section.entries?.length,fields:section.fields?.length})),
+            target: document.querySelector('[data-v2-editor-section="skills"] .editor-add-entry')?.dataset.v2Target || null,
+            payload: document.querySelector('[data-v2-editor-section="skills"] .editor-add-entry')?.dataset.v2Payload || null,
+            renderedEntries: document.querySelectorAll(countLocator).length,
+            editorText: document.querySelector('[data-v2-editor-form]')?.innerText?.slice(0,1200) || ''
+          };
+        });
+        throw new Error(label + ' did not produce expected content; diagnostics=' + JSON.stringify(diagnostics) + '; original=' + error.message);
+      }
       await page.waitForTimeout(100);
       const after = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
       const newButtonTop = await button.evaluate(node => node.getBoundingClientRect().top);
