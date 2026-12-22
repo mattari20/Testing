@@ -52,68 +52,54 @@ export function mountV2EditorRuntime(root, input = {}) {
   );
 
   let pendingViewportAnchor = null;
-  const render = () => {
+  const bindForm = form => {
+    fieldBinding?.destroy(); actionBinding?.destroy(); reorderBinding?.destroy();
+    fieldBinding = bindEditorFields(form, mounted.surface);
+    actionBinding = bindEditorActions(form, mounted.surface, {
+      onBeforeDispatch: ({element,type,target,payload}) => {
+        const rect = element.getBoundingClientRect();
+        pendingViewportAnchor = { element, top:rect.top, left:rect.left, id:element.id || '', command:String(type || ''), target:JSON.stringify(target || {}), payload:JSON.stringify(payload || {}) };
+      }
+    });
+    reorderBinding = bindEditorReorder(form, mounted.surface);
+  };
+  const render = (command = null) => {
     const view = root.ownerDocument?.defaultView;
-    const anchor = pendingViewportAnchor;
-    pendingViewportAnchor = null;
-    fieldBinding?.destroy();
-    actionBinding?.destroy();
-    reorderBinding?.destroy();
+    const anchor = pendingViewportAnchor; pendingViewportAnchor = null;
     const state = mounted.surface.getState();
     const profile = state.session.application.masterProfile;
     const form = root.querySelector('[data-v2-editor-form]');
     if (form) {
       const holder = root.ownerDocument.createElement('div');
       holder.innerHTML = renderEditorForm(mounted.surface, profile, { photoShape: input.photoShape || root.getAttribute('data-v2-photo-shape') || 'circle' }).html;
-      form.replaceChildren(...holder.childNodes);
-      fieldBinding = bindEditorFields(form, mounted.surface);
-      actionBinding = bindEditorActions(form, mounted.surface, {
-        onBeforeDispatch: ({element,type,target,payload}) => {
-          const rect = element.getBoundingClientRect();
-          pendingViewportAnchor = {
-            top:rect.top,
-            left:rect.left,
-            id:element.id || '',
-            command:String(type || ''),
-            target:JSON.stringify(target || {}),
-            payload:JSON.stringify(payload || {}),
-            className:typeof element.className === 'string' ? element.className : ''
-          };
+      const sectionId = String(command?.target?.sectionId || '');
+      const currentSection = sectionId ? [...form.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
+      const nextSection = sectionId ? [...holder.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
+      if (currentSection && nextSection) {
+        const active = anchor?.element?.isConnected && currentSection.contains(anchor.element) ? anchor.element : null;
+        if (active) {
+          const nextAction = [...nextSection.querySelectorAll('[data-v2-editor-command]')].find(node => node.dataset.v2EditorCommand === active.dataset.v2EditorCommand && node.dataset.v2Target === active.dataset.v2Target && node.dataset.v2Payload === active.dataset.v2Payload);
+          nextAction?.replaceWith(active);
         }
-      });
-      reorderBinding = bindEditorReorder(form, mounted.surface);
+        currentSection.replaceWith(nextSection);
+      } else if (command?.type === 'add-section') {
+        const addButton = form.querySelector('.editor-add-section');
+        const nextSections = [...holder.querySelectorAll('[data-v2-editor-section]')];
+        const newSection = nextSections.find(node => ![...form.querySelectorAll('[data-v2-editor-section]')].some(existing => existing.dataset.v2EditorSection === node.dataset.v2EditorSection));
+        if (newSection) form.insertBefore(newSection, addButton || null);
+      } else if (command?.type === 'remove-section' && sectionId) {
+        currentSection?.remove();
+      } else {
+        form.replaceChildren(...holder.childNodes);
+      }
+      bindForm(form);
     }
-    if (anchor && view) {
-      const findReplacement = () => {
-        if (!form) return null;
-        const commands = [...form.querySelectorAll('[data-v2-editor-command]')];
-        if (anchor.id) {
-          const byId = [...form.querySelectorAll('[id]')].find(node => node.id === anchor.id);
-          if (byId) return byId;
-        }
-        return commands.find(node =>
-          node.dataset.v2EditorCommand === anchor.command &&
-          node.dataset.v2Target === anchor.target &&
-          node.dataset.v2Payload === anchor.payload
-        ) || commands.find(node =>
-          anchor.className && typeof node.className === 'string' &&
-          node.className === anchor.className &&
-          node.dataset.v2EditorCommand === anchor.command
-        ) || null;
-      };
-      const restore = () => {
-        if (destroyed) return;
-        const replacement = findReplacement();
-        if (!replacement?.isConnected) return;
-        const rect = replacement.getBoundingClientRect();
-        const deltaY = rect.top - anchor.top;
-        const deltaX = rect.left - anchor.left;
-        if (Math.abs(deltaY) > 1 || Math.abs(deltaX) > 1) {
-          view.scrollTo({top:view.scrollY + deltaY,left:view.scrollX + deltaX,behavior:'auto'});
-        }
-      };
-      view.requestAnimationFrame(() => view.requestAnimationFrame(restore));
-    }
+    if (anchor && view) view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
+      if (destroyed || !anchor.element?.isConnected) return;
+      const rect = anchor.element.getBoundingClientRect();
+      const dy = rect.top - anchor.top, dx = rect.left - anchor.left;
+      if (Math.abs(dy) > 1 || Math.abs(dx) > 1) view.scrollTo({top:view.scrollY + dy,left:view.scrollX + dx,behavior:'auto'});
+    }));
     return state;
   };
 
@@ -192,7 +178,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     const sortRelevantEntryUpdate = command?.type === 'update-entry'
       && Object.keys(command?.payload?.values || {}).some(key => ['startDate','endDate','dates'].includes(String(key)));
     if (rerenderTypes.has(command?.type) || sortRelevantEntryUpdate) {
-      render();
+      render(command);
       refreshPreview();
     }
   });
