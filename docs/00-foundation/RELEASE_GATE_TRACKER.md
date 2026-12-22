@@ -43,3 +43,16 @@ These historical results remain tied to their recorded release boundary and do n
 - CV Builder V2 E2E Contract: SUCCESS — run `36898954947`
 - Native V2 browser artifact contains 9 current templates, including T01 ATS `2.1.0` and T01 Simple `2.1.0`, with ready render status and collected pagination evidence.
 - Full repository test suite now passes in CI with Playwright/Chromium provisioned by the validation workflow.
+
+
+## J03.04 — Skills Data Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Preserved the existing canonical repeatable Skills entry model and individual per-entry proficiency values.
+- Added stable accessible names and clearer examples to Skill and Language inputs; autocomplete is disabled for these free-form list items.
+- Added regression coverage for accessible input semantics, proficiency controls, duplicate skill names with independent ratings, and hiding an entry without deleting its values.
+- Existing migration and template presentation contracts remain unchanged; no schema migration or data rewrite introduced.
+- Implementation branch: `feat/j03-04-skills-data-integrity`.
+- Acceptance: exact-head CV Workspace Validation must pass targeted editor command/surface and form/interaction checks. Shared workspace browser regressions remain separately tracked; they must not be misattributed to Skills.
+- Do not merge before validation.
