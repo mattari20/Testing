@@ -407,73 +407,10 @@ export function bindEditorFields(root, surface, options = {}) {
   return Object.freeze({version:EDITOR_DOM_VERSION,destroy:()=>listeners.forEach(fn=>fn())});
 }
 
-export function bindEditorActions(root, surface) {
+export function bindEditorActions(root, surface, options = {}) {
   if (!root || !surface) throw new Error('Editor root and surface are required.');
 
-  const captureScrollState = element => {
-    const view = root.ownerDocument?.defaultView;
-    const positions = [];
-    let node = element?.parentElement;
-    while (node && node !== root.ownerDocument?.documentElement) {
-      const style = view?.getComputedStyle?.(node);
-      if (style && /(auto|scroll|overlay)/.test(style.overflowY || '') &&
-          node.scrollHeight > node.clientHeight + 1) {
-        positions.push({node, top:node.scrollTop, left:node.scrollLeft});
-      }
-      node = node.parentElement;
-    }
-    const rect = element?.getBoundingClientRect?.();
-    const anchor = element ? {
-      command:String(element.dataset?.v2EditorCommand || ''),
-      target:String(element.dataset?.v2Target || ''),
-      payload:String(element.dataset?.v2Payload || ''),
-      className:typeof element.className === 'string' ? element.className : '',
-      top:rect?.top || 0,
-      left:rect?.left || 0
-    } : null;
-    return {positions, anchor, windowTop:view?.scrollY || 0, windowLeft:view?.scrollX || 0, view};
-  };
-  const restoreScrollState = state => {
-    // Restore the clicked action's viewport position, not merely the numeric
-    // document offset: inserting an editor row can legitimately change scrollY.
-    const apply = () => {
-      state.positions.forEach(({node,top,left}) => {
-        if (node?.isConnected) {
-          node.scrollTop = top;
-          node.scrollLeft = left;
-        }
-      });
-      if (typeof state.view?.scrollTo === 'function') {
-        state.view.scrollTo(state.windowLeft, state.windowTop);
-      }
-      const anchor = state.anchor;
-      if (!anchor) return;
-      const commandNodes = [...root.querySelectorAll('[data-v2-editor-command]')];
-      const replacement = commandNodes.find(node =>
-        node.dataset.v2EditorCommand === anchor.command &&
-        node.dataset.v2Target === anchor.target &&
-        node.dataset.v2Payload === anchor.payload
-      ) || commandNodes.find(node =>
-        anchor.className && typeof node.className === 'string' &&
-        node.className === anchor.className &&
-        node.dataset.v2EditorCommand === anchor.command
-      );
-      if (replacement?.isConnected) {
-        const rect = replacement.getBoundingClientRect();
-        const deltaY = rect.top - anchor.top;
-        const deltaX = rect.left - anchor.left;
-        if (Math.abs(deltaY) > 1 || Math.abs(deltaX) > 1) {
-          state.view?.scrollBy?.({top:deltaY,left:deltaX,behavior:'instant'});
-        }
-      }
-    };
-    apply();
-    const view = state.view;
-    if (typeof view?.requestAnimationFrame === 'function') {
-      view.requestAnimationFrame(() => view.requestAnimationFrame(apply));
-      view.setTimeout?.(apply, 0);
-    }
-  };
+  const onBeforeDispatch = typeof options.onBeforeDispatch === 'function' ? options.onBeforeDispatch : null;
 
   const findNewContent = (type, target) => {
     if (type === 'add-section') {
@@ -501,14 +438,8 @@ export function bindEditorActions(root, surface) {
     const targetSelector = element.dataset.v2Target || '{}';
     const target = parseJson(targetSelector);
     const payload = parseJson(element.dataset.v2Payload);
-    const scrollState = captureScrollState(element);
-
+    onBeforeDispatch?.({element,type,target,payload});
     surface.dispatch({type,target,payload});
-
-    // Structural commands replace the editor form synchronously. Schedule a
-    // post-layout correction as well as an immediate correction to override
-    // browser scroll anchoring after the new fields have been painted.
-    restoreScrollState(scrollState);
   };
   root.addEventListener('click', handler);
   return Object.freeze({destroy:()=>root.removeEventListener('click', handler)});
