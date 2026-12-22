@@ -68,7 +68,9 @@ Project tracking is task/job based. Pull requests are implementation containers 
 | J02.02 | Workspace and storage stability | VERIFIED | Workspace controller suite passed 8/8 in run `40666608339`: active CV, create/duplicate, rename/archive, version save, reload, migration, and restore. Persistence/controller files were not changed by the later viewport commit. | Carry the verified behaviour into full workspace regression after J02.01. |
 | J02.03 | Workspace and storage stability | VERIFIED | Workspace persistence and storage recovery CI step passed in run `50980019932`, including the newly wired quota regression suite. | No remaining J02.03 action. |
 | J02.04 | Workspace and storage stability | VERIFIED | Unsupported workspace schema preservation test and existing unreadable-JSON/storage-read exception tests passed in the workspace persistence and storage recovery CI step of run `50980019932`. | No remaining J02.04 action. |
-| J02.05–J02.07 | Workspace and storage stability | PENDING | Version-history, multi-CV, and responsive workspace work remains to be certified across the complete candidate. | Continue after J02.03/J02.04. |
+| J02.05 | Workspace and storage stability | VERIFIED | Browser test in run `50983360750` passed version save, unchanged-save deduplication, history listing, and restoring the baseline version. | No remaining action for the covered version-history flow. |
+| J02.06 | Workspace and storage stability | VERIFIED | Browser test in run `50983360750` passed multi-CV create, duplicate, switch, rename, archive, and reload persistence. | No remaining action for the tested multi-CV lifecycle. |
+| J02.07 | Workspace and storage stability | VERIFIED — core responsive flows | Mobile browser test passed More-menu dismissal, tool opening, Preview switching, and Version History access; desktop browser test passed the multi-CV workspace flow in run `50983360750`. | Include responsive workspace in final regression; viewport stability remains separately tracked as J02.01. |
 
 ### Execution note
 
