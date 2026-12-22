@@ -476,8 +476,12 @@ export function bindEditorActions(root, surface, options = {}) {
       throw error;
     }
   };
-  root.addEventListener('click', handler);
-  return Object.freeze({destroy:()=>root.removeEventListener('click', handler)});
+  // Observe command clicks in the capture phase on the owning document.
+  // This remains stable if the editor form/sections are replaced and runs
+  // before nested UI handlers can stop click propagation.
+  const eventTarget = root.ownerDocument || root;
+  eventTarget.addEventListener('click', handler, true);
+  return Object.freeze({destroy:()=>eventTarget.removeEventListener('click', handler, true)});
 }
 
 export function bindEditorLifecycle(root, lifecycle) {
