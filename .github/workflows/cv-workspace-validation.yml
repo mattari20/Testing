@@ -36,5 +36,7 @@ jobs:
         run: npm run test:m14 && npm run test:m15
       - name: Skills and Languages architecture validation
         run: npm run test:m110
+      - name: J03.09 undo and redo integrity validation
+        run: npm run test:j03-09
       - name: CV workspace version history and restore validation
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-browser
