@@ -21,7 +21,7 @@ const PALETTE = Object.freeze([
 ]);
 
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function attr(value){return esc(JSON.stringify(value));}
+function attr(value){return encodeURIComponent(JSON.stringify(value));}
 function labelFor(key){return LABELS[String(key)]||String(key).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());}
 function parseColorId(config){return String(config?.presentation?.themeColor||'navy');}
 function paletteById(id){return PALETTE.find(item=>item.id===id)||PALETTE[0];}
