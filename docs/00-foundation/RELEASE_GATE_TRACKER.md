@@ -68,3 +68,10 @@ Latest implementation/test fix commit: `59a14150fdfef2caa752db9733582de693ce9a11
 Earlier CI run [50994512875](https://github.com/mattari20/Testing/actions/runs/50994512875) exposed a syntax error in the newly added executor regression test. That test was rewritten with simpler fixtures. Exact-head rerun [50994666496](https://github.com/mattari20/Testing/actions/runs/50994666496) is running; validation is not yet passed.
 
 Acceptance: mark VERIFIED only after the exact-head CV Workspace Validation workflow passes its targeted editor command/surface and editor form/interaction steps. Do not merge before validation.
+
+
+### J03.02 validation clarification — 2026-12-22
+
+- The exact-head run `50995977751` passed targeted editor command/surface validation, editor form/interaction validation, production editor runtime validation, and native V2 renderer validation.
+- The workflow then failed in the shared browser workspace regression suite (run step: `CV workspace version history and restore validation`). Failures are unrelated to Education: mobile More menu/Preview interaction, multi-CV duplicate button visibility, and Add Skill viewport preservation (66px scroll delta).
+- Education implementation-specific checks passed; J03.02 remains BLOCKED from final verification by the shared workspace regression suite. Do not alter these unrelated behaviours inside the Education job. Track them under J02/J06 regression remediation.
