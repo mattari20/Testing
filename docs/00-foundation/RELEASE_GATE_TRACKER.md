@@ -55,3 +55,28 @@ These historical results remain tied to their recorded release boundary and do n
 - Remaining acceptance blocker: browser test `adding editor items preserves the current viewport without jumping to the section top` fails at “Add Skill”, consistently measuring `window.scrollY` 3545 before and 3479 after (66px shift), despite several restoration strategies. Keep PR #124 unmerged until this browser failure is fixed and the full exact-head workflow passes.
 - No PR approvals/reviews are recorded. Branch-protection/ruleset details could not be read by the GitHub integration, so protections are not fully verified.
 - Hostinger V2 destination `/public_html/cv-builder-v2/` remains unverified; no deployment was made. CV Builder V1 and Institutes Directory paths were not changed.
+
+
+## Job-based execution register — 2026-12-22
+
+Project tracking is task/job based. Pull requests are implementation containers only; they are not the project roadmap.
+
+| Job | Workstream | Status | Evidence / current result | Next action |
+|---|---|---|---|---|
+| J01.01 | Platform and deployment safety | COMPLETE — existing workflow retained | Decision confirmed: retain the simple existing deployment workflow. Proposed guarded workflow PR #125 was closed without merge; no deployment was triggered. | No workflow hardening added to the normal development path. Verify the V2-only destination when a production deployment is actually planned. |
+| J02.01 | Workspace and storage stability | IN PROGRESS | Root cause isolated: viewport restoration searched for a Skills button using the word `skills`, while the rendered target stores the section ID. Generic active-control restoration committed on PR #124 branch at `747d33c897fe321fddf357d77792f1c966984a91`. | Run the browser regression suite against this exact head and correct any remaining failures. |
+| J02.02 | Workspace and storage stability | VERIFIED | Workspace controller suite passed 8/8 in run `40666608339`: active CV, create/duplicate, rename/archive, version save, reload, migration, and restore. Persistence/controller files were not changed by the later viewport commit. | Carry the verified behaviour into full workspace regression after J02.01. |
+| J02.03 | Workspace and storage stability | PENDING VALIDATION | Quota recovery, persistent quota failure, non-quota write failure, and storage-read exception tests exist in `tests/m1000-m1059/cv-workspace-quota.test.js`. | Ensure the suite is included in CI and pass it on the current candidate. |
+| J02.04 | Workspace and storage stability | PENDING | Corrupt/unreadable storage handling requires explicit end-to-end acceptance evidence. | Audit recovery behaviour and add/run focused tests. |
+| J02.05–J02.07 | Workspace and storage stability | PENDING | Version-history, multi-CV, and responsive workspace work remains to be certified across the complete candidate. | Continue after J02.03/J02.04. |
+
+### Execution note
+
+The latest available browser run was against the earlier PR #124 head and failed the Add Skill viewport-preservation check by 66 px. The generic anchor repair is committed, but no fresh Actions result is yet available for commit `747d33c897fe321fddf357d77792f1c966984a91`. Therefore J02.01 is not marked verified and PR #124 is not merged. Do not treat earlier passing checks as evidence for the new viewport code.
+
+### Immediate next jobs
+
+1. Complete J02.01 with a passing exact-head mobile browser run.
+2. Complete J02.03 by running the quota/storage-failure regression suite in CI.
+3. Complete J02.04 corrupt-storage recovery acceptance.
+4. Continue the remaining workspace jobs, then move to Workstream 03 — Editor and Data Integrity.
