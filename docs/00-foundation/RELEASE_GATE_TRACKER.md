@@ -201,3 +201,15 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - No visual redesign, template source change, layout algorithm change, or export certification is included.
 - Branch: feat/j04-03-templates-4-6-certification.
 - Exact-head CI must pass before marking J04.03 verified.
+
+
+## J04.04 — Template Group 7–9 Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited T05 Simple CV Graphic/Web Designer, T06 Professional CV Graphic Designer, and T07 Professional CV Store Manager/Incharge against their Native V2 catalog entries and HTML root metadata.
+- Added regression checks for catalog/HTML template ID and version parity, declared photo support, and non-empty supported-section metadata.
+- Added a dedicated test:j04-04 CI step.
+- No visual redesign, template source change, layout algorithm change, or export certification is included.
+- Branch: feat/j04-04-templates-7-9-certification.
+- Exact-head CI must pass before marking J04.04 verified.
