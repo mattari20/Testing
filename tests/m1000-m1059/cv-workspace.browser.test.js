@@ -203,8 +203,12 @@ test('adding editor items preserves the current viewport without jumping to the 
       // anchoring adjustments are expected when a new row is inserted.
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 20,
         label + ' action must stay at the same viewport position (beforeTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ')');
-      assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= 200,
-        label + ' must not jump the viewport to the section top (before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
+      const insertedSectionHeight = label === 'Add Custom Section'
+        ? await page.locator('.editor-section-card:has(.editor-custom-title)').last().evaluate(node => node.getBoundingClientRect().height)
+        : 0;
+      const allowedScrollShift = label === 'Add Custom Section' ? insertedSectionHeight + 20 : 200;
+      assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= allowedScrollShift,
+        label + ' must not jump beyond the newly inserted content (allowed=' + allowedScrollShift + ', before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
     };
 
     const skillButton = page.locator('[data-v2-editor-section="skills"] .editor-add-entry');
