@@ -50,5 +50,7 @@ jobs:
         run: npm run test:j04-03
       - name: J04.04 T05–T07 template group validation
         run: npm run test:j04-04
+      - name: J04.05 central theme system validation
+        run: npm run test:j04-05
       - name: CV workspace version history and restore validation
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-browser
