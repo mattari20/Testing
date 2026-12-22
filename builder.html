@@ -319,6 +319,9 @@
   .v2-preview-stage>[data-v2-template-root]{transform:none!important;margin:0!important;box-shadow:none!important}
 }
 
+    /* Prevent browser scroll anchoring from moving the viewport when editor entries are inserted. */
+    @media(max-width:760px){ [data-v2-editor-form]{overflow-anchor:none} }
+
     /* Mobile More menu stays in document flow: an open floating panel must
        never sit above the editor, preview tabs, or version-history controls. */
     @media(max-width:760px){
@@ -683,17 +686,14 @@
     // Start collapsed on mobile; keep tools inline on desktop where the More
     // summary is hidden. This prevents the fixed mobile panel blocking the page.
     if (toolbarMenu) toolbarMenu.open = !isCompactToolbar();
+    // Workspace actions are inline on desktop; open their details container there.
+    // On mobile the user opens the compact Workspace actions disclosure manually.
+    if (workspaceMenu) workspaceMenu.open = !isCompactToolbar();
     const closeToolbarMenu = () => { if (isCompactToolbar() && toolbarMenu?.open) toolbarMenu.open = false; };
     const closeWorkspaceMenu = () => { if (workspaceMenu?.open) workspaceMenu.open = false; };
     toolbarMenu?.addEventListener('click', event => {
       if (event.target.closest('button')) closeToolbarMenu();
     });
-    // Capture pointer interaction so the panel dismisses even if another
-    // component stops bubbling click events.
-    document.addEventListener('pointerdown', event => {
-      if (toolbarMenu && !toolbarMenu.contains(event.target)) closeToolbarMenu();
-      if (workspaceMenu && !workspaceMenu.contains(event.target)) closeWorkspaceMenu();
-    }, true);
     document.addEventListener('click', event => {
       if (toolbarMenu && !toolbarMenu.contains(event.target)) closeToolbarMenu();
       if (workspaceMenu && !workspaceMenu.contains(event.target)) closeWorkspaceMenu();
