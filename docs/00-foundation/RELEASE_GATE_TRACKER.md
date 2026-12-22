@@ -213,3 +213,16 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - No visual redesign, template source change, layout algorithm change, or export certification is included.
 - Branch: feat/j04-04-templates-7-9-certification.
 - Exact-head CI must pass before marking J04.04 verified.
+
+
+## J04.05 — Central Theme System (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited the shared CV Editor design-token module and generated editor stylesheet.
+- Added tests for required token groups, page dimensions, mapping of central color/radius tokens into CSS custom properties, responsive breakpoints, print behavior, and reduced-motion support.
+- Confirmed the stylesheet factory requires a document host and emits the V2 style marker.
+- No token values, template designs, or global visual styles were changed in this certification job.
+- Added a dedicated test:j04-05 CI step.
+- Branch: feat/j04-05-theme-system-certification.
+- Exact-head CI must pass before marking J04.05 verified.
