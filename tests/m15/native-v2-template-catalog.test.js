@@ -5,7 +5,7 @@ import { listNativeV2Templates, getNativeV2Template } from '../../src/templates/
 const all = listNativeV2Templates();
 assert.equal(all.length, 9);
 for (const template of all) {
-  assert.ok(['2.0.0','2.1.0','2.2.2'].includes(template.version));
+  assert.ok(['2.0.0','2.1.1','2.2.2'].includes(template.version));
   assert.equal(template.status, 'published');
   assert.equal(template.compatibility, 'v2-compatible');
   assert.ok(template.sourcePath.startsWith('src/templates/assets/v2/'));
@@ -16,7 +16,7 @@ assert.equal(getNativeV2Template('t07-professional-cv-store-manager-incharge_mod
 console.log('Native V2 template catalog tests passed.');
 
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_ats').version, '2.2.2');
-assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_simple').version, '2.1.0');
+assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_simple').version, '2.1.1');
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_ats').v1BaselineId, undefined);
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_simple').v1BaselineId, undefined);
 
@@ -58,3 +58,22 @@ for (const template of all) {
   assert.ok(template.capabilities && typeof template.capabilities.browserMeasurement === 'string', template.id + ' must declare browser measurement status');
   assert.ok(template.discovery && Array.isArray(template.discovery.tags), template.id + ' must declare discovery tags');
 }
+
+
+// J04.02: T01 variants must keep catalog metadata aligned with their HTML roots.
+for (const id of [
+  't01-modern-minimalist-cv-design_ats',
+  't01-modern-minimalist-cv-design_simple',
+  't01-modern-minimalist-cv-design_modern'
+]) {
+  const template = getNativeV2Template(id);
+  const assetPath = String(template.sourcePath).split('?')[0];
+  const html = fs.readFileSync(new URL('../../' + assetPath, import.meta.url), 'utf8');
+  const rootId = html.match(/data-v2-template-id="([^"]+)"/)?.[1];
+  const rootVersion = html.match(/data-v2-template-version="([^"]+)"/)?.[1];
+  assert.equal(rootId, template.id, id + ' HTML root ID must match catalog ID');
+  assert.equal(rootVersion, template.version, id + ' HTML root version must match catalog version');
+}
+assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_ats').photo.supported, false);
+assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_simple').photo.supported, true);
+assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_modern').photo.supported, true);
