@@ -56,5 +56,7 @@ jobs:
         run: npm run test:j04-06
       - name: J04.07 long-content layout validation
         run: npm run test:j04-07
+      - name: J04.08 A4 layout and print validation
+        run: npm run test:j04-08
       - name: CV workspace version history and restore validation
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-browser
