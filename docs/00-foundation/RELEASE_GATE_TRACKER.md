@@ -189,3 +189,15 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - No template visual redesign, layout algorithm change, export certification, or release approval is included.
 - Branch: feat/j04-02-templates-1-3-certification.
 - Exact-head CI must pass before marking J04.02 verified.
+
+
+## J04.03 — Template Group 4–6 Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited T02 Professional, T03 Professional, and T04 Modern Blue Corporate against their Native V2 catalog entries and HTML root metadata.
+- Added regression checks for catalog/HTML template ID and version parity, declared photo support, and non-empty supported-section metadata.
+- Added a dedicated test:j04-03 CI step.
+- No visual redesign, template source change, layout algorithm change, or export certification is included.
+- Branch: feat/j04-03-templates-4-6-certification.
+- Exact-head CI must pass before marking J04.03 verified.
