@@ -231,3 +231,43 @@ test('language migration trims names, clamps proficiency, and preserves explicit
   assert.equal(migrated.entries[1].visibility,false);
   assert.deepEqual(migrated.entries[0].metadata,{origin:'manual'});
 });
+
+
+test('partially migrated sections retain legacy field values without duplicating existing entries',()=>{
+  const section={
+    id:'skills-mixed',type:'skills',title:'Skills',repeatable:true,
+    fields:[
+      {id:'legacy-a',value:'JavaScript, HTML, CSS'},
+      {id:'legacy-hidden',value:'Private Skill',visibility:false}
+    ],
+    entries:[
+      {id:'existing-js',values:{skill:'JavaScript',proficiency:4},metadata:{source:'modern'}},
+      {id:'existing-js-duplicate',values:{skill:'JavaScript',proficiency:2},metadata:{source:'separate-entry'}}
+    ],
+    metadata:{migratedAt:'2026-01-01T00:00:00.000Z',custom:'preserve'}
+  };
+  const migrated=migrateSkillsLanguagesSection(section);
+  assert.deepEqual(migrated.entries.map(entry=>entry.values.skill),['JavaScript','JavaScript','HTML','CSS']);
+  assert.deepEqual(migrated.entries.slice(0,2).map(entry=>entry.id),['existing-js','existing-js-duplicate']);
+  assert.equal(migrated.entries[0].values.proficiency,4);
+  assert.deepEqual(migrated.entries[0].metadata,{source:'modern'});
+  assert.deepEqual(migrated.entries.slice(2).map(entry=>entry.metadata.migratedFromFieldId),['legacy-a','legacy-a']);
+  assert.equal(migrated.entries.some(entry=>entry.values.skill==='Private Skill'),false);
+  assert.equal(migrated.metadata.migratedAt,'2026-01-01T00:00:00.000Z');
+  assert.equal(migrated.metadata.custom,'preserve');
+});
+
+test('partially migrated language sections preserve existing proficiency and import missing legacy values',()=>{
+  const migrated=migrateSkillsLanguagesSection({
+    id:'languages-mixed',type:'languages',title:'Languages',repeatable:true,
+    fields:[{id:'legacy-languages',value:'English, Urdu, Punjabi'}],
+    entries:[{id:'language-english',values:{language:'English',proficiency:5},metadata:{source:'user'}}],
+    metadata:{migratedAt:'2026-02-01T00:00:00.000Z'}
+  });
+  assert.deepEqual(migrated.entries.map(entry=>entry.values.language),['English','Urdu','Punjabi']);
+  assert.equal(migrated.entries[0].values.proficiency,5);
+  assert.equal(migrated.entries[0].id,'language-english');
+  assert.deepEqual(migrated.entries[0].metadata,{source:'user'});
+  assert.deepEqual(migrated.entries.slice(1).map(entry=>entry.metadata.migratedFromFieldId),['legacy-languages','legacy-languages']);
+  assert.equal(migrated.metadata.migratedAt,'2026-02-01T00:00:00.000Z');
+});
