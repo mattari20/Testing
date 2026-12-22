@@ -43,3 +43,27 @@ These historical results remain tied to their recorded release boundary and do n
 - CV Builder V2 E2E Contract: SUCCESS — run `36898954947`
 - Native V2 browser artifact contains 9 current templates, including T01 ATS `2.1.0` and T01 Simple `2.1.0`, with ready render status and collected pagination evidence.
 - Full repository test suite now passes in CI with Playwright/Chromium provisioned by the validation workflow.
+
+
+## J03.01 — Personal Information Integrity (2026-12-22)
+
+Status: IN PROGRESS — implementation and regression tests committed; exact-head CI validation pending.
+
+Scope delivered:
+- Email identity field renders as `type=email` with email autocomplete.
+- Phone and WhatsApp render as telephone controls with telephone input mode.
+- Website and LinkedIn render as URL controls with URL autocomplete.
+- Full name, professional title, and location receive appropriate browser autocomplete tokens.
+- Custom identity fields remain text controls; existing storage keys and profile data are unchanged.
+- Date-of-birth picker and display bindings remain unchanged.
+
+Regression coverage:
+- `tests/m72/editor-form-renderer.test.js`: semantic control types, autocomplete, and date-of-birth binding.
+- `tests/m64/editor-command-executor.test.js`: canonical identity update, optional identity field add/remove, and protection of core identity fields.
+- `.github/workflows/cv-workspace-validation.yml`: production-targeted pull requests now run the editor/workspace validation workflow.
+
+Implementation PR: [#126](https://github.com/mattari20/Testing/pull/126).
+Latest commit: `acaa23464e0b39885cd9b22d52dc412ce7f752b8`.
+CI run: `50993850043` — queued at the time of this update.
+
+Acceptance: mark VERIFIED only after the exact-head workflow passes the editor form/interaction step and the targeted command executor tests. Do not merge before validation.
