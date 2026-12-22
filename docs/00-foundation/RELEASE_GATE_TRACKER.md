@@ -250,3 +250,14 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added a dedicated test:j04-07 CI step.
 - Branch: feat/j04-07-long-content-layout-certification.
 - Exact-head CI and browser pagination evidence are required before marking verified.
+
+
+## J04.08 — A4 Layout and Print Certification (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Added regression checks for exact A4 page dimensions (210mm × 297mm), preview page geometry, print-specific dimensions, page-break behaviour, and removal of editor-only chrome during print.
+- Reused existing design tokens and print stylesheet; no template-specific dimensions or visual styles were changed.
+- Added a dedicated test:j04-08 CI step.
+- Branch: feat/j04-08-a4-layout-certification.
+- Exact-head CI and actual browser/PDF output evidence remain required before marking verified.
