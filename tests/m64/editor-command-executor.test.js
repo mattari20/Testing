@@ -86,3 +86,72 @@ test('hiding an achievement keeps its content in the canonical profile',()=>{
   assert.equal(out.application.targetedCV.configuration.hiddenEntries.includes('achievements:award-1'),true);
   assert.deepEqual(entry.values,{title:'Dean List',date:'2025',description:'Academic distinction'});
 });
+
+
+test('custom section management trims titles and preserves section data on rename',()=>{
+  const s=createEditorSession({profileData:{careerData:{sections:[
+    {id:'custom-1',type:'custom',title:'Old Title',fields:[{id:'field-1',label:'Award',value:'Gold'}],metadata:{source:'user'}}
+  ]}}});
+  const out=executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.SET_SECTION_TITLE,
+    target:{sectionId:'custom-1'},
+    payload:{title:'  Awards & Honours  '}
+  }));
+  const section=out.application.masterProfile.careerData.sections[0];
+  assert.equal(section.title,'Awards & Honours');
+  assert.equal(section.fields[0].value,'Gold');
+  assert.deepEqual(section.metadata,{source:'user'});
+});
+
+test('section management rejects blank titles, duplicate IDs, and attempts to add core sections',()=>{
+  const s=createEditorSession({profileData:{careerData:{sections:[{id:'custom-1',type:'custom',title:'Awards'}]}}});
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.ADD_SECTION,payload:{id:'custom-2',type:'custom',title:'   '}
+  })),/Section title is required/);
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.ADD_SECTION,payload:{id:'custom-1',type:'custom',title:'Duplicate'}
+  })),/Section ID already exists/);
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.ADD_SECTION,payload:{id:'skills-copy',type:'skills',title:'Skills'}
+  })),/Only custom sections/);
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.SET_SECTION_TITLE,target:{sectionId:'custom-1'},payload:{title:'  '}
+  })),/Section title cannot be empty/);
+});
+
+test('section removal protects core sections and clears targeted section settings',()=>{
+  const s=createEditorSession({profileData:{careerData:{sections:[
+    {id:'summary',type:'summary',title:'Summary',fields:[{id:'summary-field',label:'Summary',value:'Keep'}]},
+    {id:'custom-1',type:'custom',title:'Awards',fields:[{id:'award',label:'Award',value:'Gold'}]}
+  ]}});
+  s.application.targetedCV.configuration.hiddenSections=['custom-1'];
+  s.application.targetedCV.configuration.sectionOrder=['summary','custom-1'];
+  s.application.targetedCV.configuration.fieldOrder['custom-1']=['award'];
+  s.application.targetedCV.configuration.hiddenFields=['custom-1:award'];
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.REMOVE_SECTION,target:{sectionId:'summary'}
+  })),/Core CV sections cannot be removed/);
+  const out=executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.REMOVE_SECTION,target:{sectionId:'custom-1'}
+  }));
+  assert.deepEqual(out.application.masterProfile.careerData.sections.map(x=>x.id),['summary']);
+  assert.equal(out.application.targetedCV.configuration.hiddenSections.includes('custom-1'),false);
+  assert.equal(out.application.targetedCV.configuration.hiddenFields.some(x=>x.startsWith('custom-1:')),false);
+  assert.equal(out.application.targetedCV.configuration.sectionOrder.includes('custom-1'),false);
+});
+
+test('section reordering requires every existing section exactly once',()=>{
+  const s=createEditorSession({profileData:{careerData:{sections:[
+    {id:'one',type:'custom',title:'One'},{id:'two',type:'custom',title:'Two'}
+  ]}}});
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.REORDER,target:{kind:'section'},payload:{order:['one','one']}
+  })),/every existing section exactly once/);
+  assert.throws(()=>executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.REORDER,target:{kind:'section'},payload:{order:['one','unknown']}
+  })),/every existing section exactly once/);
+  const out=executeEditorCommand(s,createEditorCommand({
+    type:COMMAND_TYPE.REORDER,target:{kind:'section'},payload:{order:['two','one']}
+  }));
+  assert.deepEqual(out.application.targetedCV.configuration.sectionOrder,['two','one']);
+});
