@@ -27,7 +27,7 @@ test('education entries expose accessible qualification, institution and date co
     }]
   }]}}});
   const r=renderEditorForm(e,e.getState().session.application.masterProfile);
-  assert.match(r.html,/aria-label="Degree / Qualification"/);
+  assert.match(r.html,/aria-label="Degree \/ Qualification"/);
   assert.match(r.html,/autocomplete="organization" aria-label="Institution" placeholder="Institution"/);
   assert.match(r.html,/aria-label="Dates" placeholder="e\.g\. 2019 – 2023"/);
   assert.match(r.html,/data-v2-editor-command="add-entry"/);
