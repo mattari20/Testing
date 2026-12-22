@@ -448,10 +448,15 @@ export function bindEditorActions(root, surface) {
       }
       const anchor = state.anchor;
       if (!anchor) return;
-      const replacement = [...root.querySelectorAll('[data-v2-editor-command]')].find(node =>
+      const commandNodes = [...root.querySelectorAll('[data-v2-editor-command]')];
+      const replacement = commandNodes.find(node =>
         node.dataset.v2EditorCommand === anchor.command &&
         node.dataset.v2Target === anchor.target &&
         node.dataset.v2Payload === anchor.payload
+      ) || commandNodes.find(node =>
+        anchor.className && typeof node.className === 'string' &&
+        node.className === anchor.className &&
+        node.dataset.v2EditorCommand === anchor.command
       );
       if (replacement?.isConnected) {
         const rect = replacement.getBoundingClientRect();
