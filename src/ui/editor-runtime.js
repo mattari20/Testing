@@ -51,28 +51,11 @@ export function mountV2EditorRuntime(root, input = {}) {
     input.sessionGuard || {}
   );
 
+  let pendingViewportAnchor = null;
   const render = () => {
-    // Capture the active control's viewport anchor before replacing its parent form.
-    // Keeping the clicked action at a fixed viewport coordinate is more robust than
-    // restoring document scroll alone when the browser adjusts scroll for new content.
     const view = root.ownerDocument?.defaultView;
-    const active = root.ownerDocument.activeElement;
-    const activeAnchor = active && root.contains(active)
-      ? {
-          top:active.getBoundingClientRect().top,
-          left:active.getBoundingClientRect().left,
-          id:active.id || '',
-          command:active.dataset?.v2EditorCommand || '',
-          target:active.dataset?.v2Target || '',
-          payload:active.dataset?.v2Payload || '',
-          field:active.dataset?.v2EditorField || '',
-          entryField:active.dataset?.v2EditorEntryField || '',
-          className:typeof active.className === 'string' ? active.className : ''
-        }
-      : null;
-    const preserveViewport = Boolean(view && activeAnchor);
-    const scrollX = preserveViewport ? view.scrollX : null;
-    const scrollY = preserveViewport ? view.scrollY : null;
+    const anchor = pendingViewportAnchor;
+    pendingViewportAnchor = null;
     fieldBinding?.destroy();
     actionBinding?.destroy();
     reorderBinding?.destroy();
@@ -84,44 +67,52 @@ export function mountV2EditorRuntime(root, input = {}) {
       holder.innerHTML = renderEditorForm(mounted.surface, profile, { photoShape: input.photoShape || root.getAttribute('data-v2-photo-shape') || 'circle' }).html;
       form.replaceChildren(...holder.childNodes);
       fieldBinding = bindEditorFields(form, mounted.surface);
-      actionBinding = bindEditorActions(form, mounted.surface);
+      actionBinding = bindEditorActions(form, mounted.surface, {
+        onBeforeDispatch: ({element,type,target,payload}) => {
+          const rect = element.getBoundingClientRect();
+          pendingViewportAnchor = {
+            top:rect.top,
+            left:rect.left,
+            id:element.id || '',
+            command:String(type || ''),
+            target:JSON.stringify(target || {}),
+            payload:JSON.stringify(payload || {}),
+            className:typeof element.className === 'string' ? element.className : ''
+          };
+        }
+      });
       reorderBinding = bindEditorReorder(form, mounted.surface);
     }
-    if (preserveViewport) {
-      const restoreViewport = () => {
+    if (anchor && view) {
+      const findReplacement = () => {
+        if (!form) return null;
+        const commands = [...form.querySelectorAll('[data-v2-editor-command]')];
+        if (anchor.id) {
+          const byId = [...form.querySelectorAll('[id]')].find(node => node.id === anchor.id);
+          if (byId) return byId;
+        }
+        return commands.find(node =>
+          node.dataset.v2EditorCommand === anchor.command &&
+          node.dataset.v2Target === anchor.target &&
+          node.dataset.v2Payload === anchor.payload
+        ) || commands.find(node =>
+          anchor.className && typeof node.className === 'string' &&
+          node.className === anchor.className &&
+          node.dataset.v2EditorCommand === anchor.command
+        ) || null;
+      };
+      const restore = () => {
         if (destroyed) return;
-        const replacementAnchor = (() => {
-          if (!form || !activeAnchor) return null;
-          if (activeAnchor.id) {
-            const byId = [...form.querySelectorAll('[id]')].find(node => node.id === activeAnchor.id);
-            if (byId) return byId;
-          }
-          if (activeAnchor.command) {
-            return [...form.querySelectorAll('[data-v2-editor-command]')].find(node =>
-              node.dataset.v2EditorCommand === activeAnchor.command &&
-              node.dataset.v2Target === activeAnchor.target &&
-              node.dataset.v2Payload === activeAnchor.payload
-            ) || null;
-          }
-          if (activeAnchor.field) {
-            return [...form.querySelectorAll('[data-v2-editor-field]')].find(node => node.dataset.v2EditorField === activeAnchor.field) || null;
-          }
-          if (activeAnchor.entryField) {
-            return [...form.querySelectorAll('[data-v2-editor-entry-field]')].find(node => node.dataset.v2EditorEntryField === activeAnchor.entryField) || null;
-          }
-          return null;
-        })();
-        if (Number.isFinite(scrollX) && Number.isFinite(scrollY)) view.scrollTo({ left:scrollX, top:scrollY, behavior:'instant' });
-        // Reposition relative to the action control after the newly rendered form
-        // exists; this compensates for browser anchoring that changes the window
-        // scroll even after the original coordinates were restored.
-        if (replacementAnchor && activeAnchor && replacementAnchor.isConnected) {
-          const deltaY = replacementAnchor.getBoundingClientRect().top - activeAnchor.top;
-          if (Math.abs(deltaY) > 1) view.scrollBy({top:deltaY,left:0,behavior:'instant'});
+        const replacement = findReplacement();
+        if (!replacement?.isConnected) return;
+        const rect = replacement.getBoundingClientRect();
+        const deltaY = rect.top - anchor.top;
+        const deltaX = rect.left - anchor.left;
+        if (Math.abs(deltaY) > 1 || Math.abs(deltaX) > 1) {
+          view.scrollBy({top:deltaY,left:deltaX,behavior:'instant'});
         }
       };
-      restoreViewport();
-      view.requestAnimationFrame(() => view.requestAnimationFrame(restoreViewport));
+      view.requestAnimationFrame(() => view.requestAnimationFrame(restore));
     }
     return state;
   };
