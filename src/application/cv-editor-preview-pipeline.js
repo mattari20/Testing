@@ -7,7 +7,7 @@ export function createCVEditorPreviewPipeline(options={}) {
  let destroyed=false;
  return Object.freeze({
   version:CV_EDITOR_PREVIEW_PIPELINE_VERSION,
-  render(){if(destroyed)return null;const s=runtime.getState();const template=templateProvider(s);if(!template)throw new Error('Preview template is required.');const snapshot={...clone(s.projection),targetedCVId:s.activeDocumentId};const req=createPreviewRequest({documentSnapshot:snapshot,template,pageModel:clone(s.layout?.pageModel||{}),presentation:{},viewport:{}});return createPreviewResult(req,s.layout||{pages:[],pageCount:0,hasOverflow:false,diagnostics:[]});},
+  render(){if(destroyed)return null;const s=runtime.getState();const templateState=clone(s);const template=templateProvider(templateState);if(!template)throw new Error('Preview template is required.');const snapshot={...clone(s.projection),targetedCVId:s.activeDocumentId};const req=createPreviewRequest({documentSnapshot:snapshot,template,pageModel:clone(s.layout?.pageModel||{}),presentation:{},viewport:{}});return createPreviewResult(req,clone(s.layout||{pages:[],pageCount:0,hasOverflow:false,diagnostics:[]}));},
   destroy(){destroyed=true;}
  });
 }
