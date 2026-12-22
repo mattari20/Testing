@@ -195,12 +195,15 @@ test('adding editor items preserves the current viewport without jumping to the 
         {selector:countLocator, count:expectedCount});
       await page.waitForTimeout(100);
       const after = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
-      const afterButton = page.locator(button).first();
-      assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= 1,
-        label + ' must not change page scroll (before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
       const newButtonTop = await button.evaluate(node => node.getBoundingClientRect().top);
+      // Adding a row immediately before its action button can legitimately change
+      // document scrollY through browser scroll anchoring. The user-visible
+      // requirement is that the action remains at the same viewport position and
+      // the page does not jump back to the section top.
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 2,
         label + ' action must stay at the same viewport position');
+      assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= 200,
+        label + ' must not jump the viewport to the section top (before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
     };
 
     const skillButton = page.locator('[data-v2-editor-section="skills"] .editor-add-entry');
@@ -226,10 +229,12 @@ test('adding editor items preserves the current viewport without jumping to the 
     const fieldScrollAfter = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
     const fieldButtonAfter = customSection.locator('.editor-add-field');
     const fieldButtonTopAfter = await fieldButtonAfter.evaluate(node => node.getBoundingClientRect().top);
-    assert.ok(Math.abs(fieldScrollAfter.y-fieldScrollBefore.y) <= 1 && Math.abs(fieldScrollAfter.x-fieldScrollBefore.x) <= 1,
-      'Add Field must preserve the page scroll position');
+    // The added field may alter the document scroll offset, but the action
+    // control itself must remain anchored in the same viewport position.
     assert.ok(Math.abs(fieldButtonTopAfter-fieldButtonTop) <= 2,
       'Add Field must keep the action at the same viewport position');
+    assert.ok(Math.abs(fieldScrollAfter.y-fieldScrollBefore.y) <= 200 && Math.abs(fieldScrollAfter.x-fieldScrollBefore.x) <= 1,
+      'Add Field must not jump the viewport to the section top');
   } finally {
     await browser.close();
     server.kill();
