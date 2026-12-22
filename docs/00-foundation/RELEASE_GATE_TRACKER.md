@@ -84,3 +84,25 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Implementation branch: `feat/j03-06-other-sections-data-integrity`.
 - Exact-head CI must pass targeted editor command/surface, editor form/interaction, and production runtime checks. Shared workspace browser regressions remain separately visible and are not to be waived or misattributed to this job.
 - Do not merge before validation.
+
+
+## J03.06 — Other Sections Data Integrity (2026-12-22, retest result)
+
+Status: IMPLEMENTED — targeted checks PASS; full workflow BLOCKED by shared workspace browser regressions.
+
+- Exact-head run `51004863884` on `346009f1c820171d6cdde7617143c7f52f71a6f7`: targeted editor command/surface, editor form/interaction, production editor runtime, native renderer, Skills/Languages architecture, and workspace controller (8/8) all passed.
+- Browser regression results: mobile More-menu dismissal passed; multi-CV lifecycle failed because `#duplicate-cv-btn` remained not visible; viewport preservation failed for the Add Custom Section action. These are workspace-level J02/J06 blockers, not failures in the J03.06 data-integrity assertions.
+- J03.06 remains unverified as a complete job until the exact-head workflow passes. Do not merge PR #131.
+
+## J03.07 — Section Management Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Section creation is restricted to custom sections with a non-empty trimmed title; explicit IDs must be unique.
+- Custom section rename rejects blank titles and preserves the existing field values and metadata. Core section headings remain fixed.
+- Section removal requires an existing custom section; core sections cannot be removed. Section-specific visibility and ordering configuration is cleaned when a custom section is removed.
+- Section reorder commands must contain every existing section exactly once; duplicate, unknown, or incomplete orders are rejected.
+- The custom section title control now has an accessible name and an 80-character limit.
+- Regression tests cover rename/data preservation, invalid creation/rename, core-section protection, cleanup on removal, and valid/invalid section ordering.
+- Implementation branch: `feat/j03-07-section-management-integrity`; PR #132: https://github.com/mattari20/Testing/pull/132.
+- PR #132 is stacked on the J03.06 branch. No merge or deployment is included. Exact-head CI must pass before J03.07 can be marked verified.
