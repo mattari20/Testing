@@ -164,3 +164,15 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Existing fresh-state render behavior and destroyed-pipeline fencing are retained.
 - No changes to preview layout algorithms, pagination rules, template content, or persisted profile data.
 - Shared workspace browser failures remain separately tracked under J02/J06.
+
+
+## J04.01 — Template Inventory (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited the current Native V2 catalog: nine entries (T01 ATS, T01 Simple, T01 Native, and T02–T07).
+- Recorded the catalog's IDs, versions, source paths, photo support, supported-section declarations, career/industry/style targeting, discovery tags, and capability evidence fields in the inventory artifact.
+- Explicitly distinguished catalog metadata from validation evidence: catalog entries may be published/compatible while export evidence and visual-equivalence fields remain pending.
+- Added catalog integrity tests for unique IDs, existing source assets, supported-section declarations, photo capability declarations, browser-measurement status, and discovery tags.
+- No template designs, catalog IDs, or published versions were changed.
+- The inventory does not claim that pending capability fields have passed release validation.
