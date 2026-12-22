@@ -64,7 +64,7 @@ Regression coverage added:
 - Hiding an education entry preserves its stored qualification values.
 
 Implementation PR: [#127](https://github.com/mattari20/Testing/pull/127).
-Latest commit: `280e880c5c32e3725abdebdf62a688af88f99147`.
-CI run: [50994512875](https://github.com/mattari20/Testing/actions/runs/50994512875) — in progress; dependency/browser setup was still running at the time of this tracker update.
+Latest implementation/test fix commit: `59a14150fdfef2caa752db9733582de693ce9a11`.
+Earlier CI run [50994512875](https://github.com/mattari20/Testing/actions/runs/50994512875) exposed a syntax error in the newly added executor regression test. That test was rewritten with simpler fixtures. Exact-head rerun [50994666496](https://github.com/mattari20/Testing/actions/runs/50994666496) is running; validation is not yet passed.
 
 Acceptance: mark VERIFIED only after the exact-head CV Workspace Validation workflow passes its targeted editor command/surface and editor form/interaction steps. Do not merge before validation.
