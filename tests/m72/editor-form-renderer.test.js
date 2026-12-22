@@ -68,3 +68,21 @@ test('Custom section fields expose their configured accessible names and safely 
   assert.match(html,/aria-label="Issuing Organization"[^>]*data-v2-editor-field="certificates:issuer"/);
   assert.match(html,/Safety &lt;Leadership&gt;/);
 });
+
+
+test('date of birth keeps valid calendar dates formatted and leaves invalid dates unchanged',()=>{
+  const e=createEditorSurface({profileData:{careerData:{identity:{fullName:'A',dateOfBirth:'2024-02-29'}}}});
+  const html=renderEditorForm(e,e.getState().session.application.masterProfile).html;
+  assert.match(html,/value="29th February, 2024"/);
+  const invalid=createEditorSurface({profileData:{careerData:{identity:{fullName:'A',dateOfBirth:'2025-02-29'}}}});
+  const invalidHtml=renderEditorForm(invalid,invalid.getState().session.application.masterProfile).html;
+  assert.match(invalidHtml,/value="2025-02-29"/);
+});
+
+test('profile photo input advertises only supported image types and the documented size ceiling',()=>{
+  const e=createEditorSurface({profileData:{careerData:{identity:{fullName:'A'},assets:[]}}});
+  const html=renderEditorForm(e,e.getState().session.application.masterProfile).html;
+  assert.match(html,/accept="image\/jpeg,image\/png,image\/webp"/);
+  assert.match(html,/data-v2-photo-max-bytes="2097152"/);
+  assert.match(html,/aria-label="Upload profile photo \(JPG, PNG or WebP, up to 2 MB\)"/);
+});
