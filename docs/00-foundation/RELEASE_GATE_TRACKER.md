@@ -82,3 +82,21 @@ The latest available browser run was against the earlier PR #124 head and failed
 2. Complete J02.03 by running the quota/storage-failure regression suite in CI.
 3. Complete J02.04 corrupt-storage recovery acceptance.
 4. Continue the remaining workspace jobs, then move to Workstream 03 — Editor and Data Integrity.
+
+
+### J02.01 — Central viewport-anchor repair (2026-12-22)
+
+The editor previously had two competing viewport-restoration paths: one in `bindEditorActions` and another in the runtime's full-form render cycle. Both attempted to restore scroll after the same synchronous dispatch/rerender, so their corrections could conflict.
+
+The repair centralizes ownership in `editor-runtime.js`:
+- `bindEditorActions` captures the actual clicked element before dispatch and reports its semantic command/target/payload identity and viewport coordinates through an `onBeforeDispatch` callback.
+- The runtime consumes that single pending anchor during the synchronous render, replaces the form, resolves the corresponding replacement action, and performs one post-layout correction after two animation frames.
+- The competing immediate and delayed restoration logic was removed from the DOM action controller.
+- The browser acceptance test now requires the clicked action to remain within 3 CSS pixels, rather than accepting a broad 20 px movement. For Add Custom Section, document scroll is assessed separately against the inserted section's height because preserving the bottom action's visual position legitimately requires a matching scroll offset change.
+
+Implementation commits:
+- `5f5ecb9832de0f108f2bc24e638374b09cd03182` — delegate viewport preservation to runtime.
+- `573e0877dba5dfa2d08678a3b5a6793797a8de57` — centralize capture and restoration.
+- `2d285b764619c49b8e0ab04bc36394f6a5013c95` — strict 3 px browser acceptance.
+
+Status remains IN PROGRESS until a fresh GitHub Actions run on the exact latest PR head passes the complete mobile browser suite. Do not merge J02.01 before that evidence is available.
