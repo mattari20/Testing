@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createMasterProfile, createTargetedCV } from '../../src/core/career-document-core.js';
 import { createCVApplication } from '../../src/application/cv-application.js';
 import { executeEditorCommand } from '../../src/application/editor-command-executor.js';
-import { createEditorCommand } from '../../src/application/editor-command-contract.js';
+import { createEditorCommand, COMMAND_TYPE } from '../../src/application/editor-command-contract.js';
+import { PROFICIENCY_LABELS, migrateSkillsLanguagesSection } from '../../src/core/skills-languages.js';
 import { getSkillsLanguagesPresentationContract, getAllowedProficiencyForListStyle, resolveSkillsLanguagesPresentation, UNIVERSAL_SKILLS_LANGUAGES_LIST_STYLES, UNIVERSAL_SKILLS_LANGUAGES_PROFICIENCY_STYLES } from '../../src/templates/skills-languages-presentation-contract.js';
 
 const oldProfileData = {
@@ -160,4 +161,73 @@ test('changing a non-rating style clamps existing Skills and Languages ratings t
     type:'set-list-style',target:{sectionType:'languages'},payload:{sectionType:'languages',style:'pills'}
   }));
   assert.equal(app.targetedCV.configuration.presentation.ratings.languages.style,'off');
+});
+
+
+test('Languages use the dedicated six-level proficiency vocabulary', () => {
+  assert.deepEqual(PROFICIENCY_LABELS.languages, [
+    '', 'Basic', 'Conversational', 'Proficient', 'Fluent', 'Native / Bilingual'
+  ]);
+});
+
+test('language proficiency updates only the selected entry when names are duplicated', () => {
+  const app=createCVApplication({
+    profileData:{careerData:{sections:[
+      {id:'skills',type:'skills',fields:[],entries:[],repeatable:true},
+      {id:'languages',type:'languages',fields:[],entries:[
+        {id:'lang-english-uk',values:{language:'English',proficiency:3}},
+        {id:'lang-english-us',values:{language:'English',proficiency:5}}
+      ],repeatable:true}
+    ]}},
+    cvData:{configuration:{template:{id:'t03-professional-cv-design_modern',version:'2.0.0'}}}
+  });
+  executeEditorCommand({application:{masterProfile:app.masterProfile,targetedCV:app.targetedCV}},createEditorCommand({
+    type:COMMAND_TYPE.SET_ITEM_RATING,
+    target:{sectionType:'languages',entryId:'lang-english-uk'},
+    payload:{sectionType:'languages',entryId:'lang-english-uk',rating:4}
+  }));
+  const entries=app.masterProfile.careerData.sections.find(s=>s.type==='languages').entries;
+  assert.equal(entries[0].values.proficiency,4);
+  assert.equal(entries[1].values.proficiency,5);
+});
+
+test('hiding a language preserves its name, proficiency, order, and metadata', () => {
+  const app=createCVApplication({
+    profileData:{careerData:{sections:[
+      {id:'skills',type:'skills',fields:[],entries:[],repeatable:true},
+      {id:'languages',type:'languages',fields:[],entries:[
+        {id:'lang-urdu',values:{language:'Urdu',proficiency:5},order:7,metadata:{source:'user'},visibility:true}
+      ],repeatable:true}
+    ]}},
+    cvData:{configuration:{template:{id:'t03-professional-cv-design_modern',version:'2.0.0'}}}
+  });
+  executeEditorCommand({application:{masterProfile:app.masterProfile,targetedCV:app.targetedCV}},createEditorCommand({
+    type:COMMAND_TYPE.SET_VISIBILITY,
+    target:{kind:'entry',sectionId:'languages',entryId:'lang-urdu'},
+    payload:{visible:false}
+  }));
+  const entry=app.masterProfile.careerData.sections.find(s=>s.type==='languages').entries[0];
+  assert.equal(app.targetedCV.configuration.hiddenEntries.includes('languages:lang-urdu'),true);
+  assert.equal(entry.values.language,'Urdu');
+  assert.equal(entry.values.proficiency,5);
+  assert.deepEqual(entry.metadata,{source:'user'});
+});
+
+test('language migration trims names, clamps proficiency, and preserves explicit entry identity', () => {
+  const migrated=migrateSkillsLanguagesSection({
+    id:'languages',
+    type:'languages',
+    title:'Languages',
+    repeatable:true,
+    fields:[],
+    entries:[
+      {id:'lang-1',values:{language:'  English  ',proficiency:9},visibility:true,metadata:{origin:'manual'}},
+      {id:'lang-2',values:{language:'Urdu',proficiency:2},visibility:false,metadata:{origin:'import'}}
+    ]
+  });
+  assert.deepEqual(migrated.entries.map(entry=>entry.id),['lang-1','lang-2']);
+  assert.deepEqual(migrated.entries.map(entry=>entry.values.language),['English','Urdu']);
+  assert.deepEqual(migrated.entries.map(entry=>entry.values.proficiency),[5,2]);
+  assert.equal(migrated.entries[1].visibility,false);
+  assert.deepEqual(migrated.entries[0].metadata,{origin:'manual'});
 });
