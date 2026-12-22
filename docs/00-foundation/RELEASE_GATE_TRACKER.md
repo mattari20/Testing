@@ -127,3 +127,17 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Branch: `feat/j03-08-data-migration-integrity`; PR #133: https://github.com/mattari20/Testing/pull/133.
 - No schema version bump, destructive migration, or deployment.
 - Exact-head CI is required before marking J03.08 verified.
+
+
+## J03.09 — Undo/Redo Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Hardened the existing command-history boundary without replacing the editor command architecture.
+- A command that throws after a partial mutation now attempts to restore its pre-command snapshot and is not added to history.
+- If undo or redo snapshot restoration fails, its history record remains available for retry instead of being lost.
+- Retained bounded history, redo invalidation after a new command, cloned snapshot isolation, clear, and destroy fencing.
+- Added regression coverage for partial command failure rollback, undo/redo restore failure recovery, history-record isolation, and clearing both stacks.
+- Added a dedicated `test:j03-09` CI step.
+- Implementation branch: `feat/j03-09-undo-redo-integrity`. This job is stacked on J03.08; no merge or deployment is included.
+- Existing shared workspace browser failures remain separate J02/J06 blockers and are not waived by this job.
