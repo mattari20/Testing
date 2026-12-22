@@ -226,3 +226,16 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added a dedicated test:j04-05 CI step.
 - Branch: feat/j04-05-theme-system-certification.
 - Exact-head CI must pass before marking J04.05 verified.
+
+
+## J04.06 — Skills and Languages Presentation Styles (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Added coverage that every current Native V2 catalog template exposes the universal Skills and Languages list-style and proficiency-style vocabulary.
+- Added compatibility checks confirming tags, pills, compact, and inline list styles constrain proficiency display to Off, while bullets and stacked support the full declared proficiency vocabulary.
+- Added normalization checks for invalid saved styles, per-template defaults, and preservation of unrelated presentation settings.
+- No canonical skill/language values, entry IDs, proficiency data, or template-specific default contracts were changed.
+- Added a dedicated test:j04-06 CI step.
+- Branch: feat/j04-06-skills-languages-style-certification.
+- Exact-head CI must pass before marking J04.06 verified.
