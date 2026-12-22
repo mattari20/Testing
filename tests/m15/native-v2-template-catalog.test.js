@@ -45,3 +45,16 @@ assert.ok(atsHtml.includes('data-v2-value="identity.cnic"'));
 assert.ok(atsHtml.includes('data-v2-value="identity.religion"'));
 assert.ok(atsHtml.indexOf('class="ats-header"') < atsHtml.indexOf('ats-personal-section'));
 assert.ok(atsHtml.indexOf('ats-personal-section') < atsHtml.indexOf('data-v2-section="summary"'));
+
+
+const ids = all.map(template => template.id);
+assert.equal(new Set(ids).size, ids.length, 'Native V2 template IDs must be unique');
+for (const template of all) {
+  const sourcePath = String(template.sourcePath || '').split('?')[0];
+  assert.ok(sourcePath, template.id + ' must declare a source path');
+  assert.ok(fs.existsSync(new URL('../../' + sourcePath, import.meta.url)), template.id + ' source file must exist');
+  assert.ok(Array.isArray(template.supportedSections), template.id + ' must declare supported sections');
+  assert.ok(template.photo && typeof template.photo.supported === 'boolean', template.id + ' must declare photo support');
+  assert.ok(template.capabilities && typeof template.capabilities.browserMeasurement === 'string', template.id + ' must declare browser measurement status');
+  assert.ok(template.discovery && Array.isArray(template.discovery.tags), template.id + ' must declare discovery tags');
+}
