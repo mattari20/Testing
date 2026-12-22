@@ -8,7 +8,7 @@ import { createEditorLifecycleController } from '../application/editor-lifecycle
 import { createEditorCommand } from '../application/editor-command-contract.js';
 import { createEditorSessionGuard } from './editor-session-guard.js';
 
-export const EDITOR_RUNTIME_VERSION = '1.18.0';
+export const EDITOR_RUNTIME_VERSION = '1.19.0';
 
 export function mountV2EditorRuntime(root, input = {}) {
   if (!root) throw new Error('Editor root is required.');
@@ -75,7 +75,12 @@ export function mountV2EditorRuntime(root, input = {}) {
       const sectionId = String(command?.target?.sectionId || '');
       const currentSection = sectionId ? [...form.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
       const nextSection = sectionId ? [...holder.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
-      if (currentSection && nextSection) {
+      if (currentSection && nextSection && (command?.type === 'add-entry' || command?.type === 'add-field')) {
+        const regionName = command.type === 'add-entry' ? 'entries' : 'fields';
+        const currentRegion = currentSection.querySelector('[data-v2-editor-' + regionName + ']');
+        const nextRegion = nextSection.querySelector('[data-v2-editor-' + regionName + ']');
+        if (currentRegion && nextRegion) currentRegion.replaceWith(nextRegion);
+      } else if (currentSection && nextSection) {
         const active = anchor?.element?.isConnected && currentSection.contains(anchor.element) ? anchor.element : null;
         if (active) {
           const nextAction = [...nextSection.querySelectorAll('[data-v2-editor-command]')].find(node => node.dataset.v2EditorCommand === active.dataset.v2EditorCommand && node.dataset.v2Target === active.dataset.v2Target && node.dataset.v2Payload === active.dataset.v2Payload);
