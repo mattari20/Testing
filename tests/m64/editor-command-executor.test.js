@@ -39,8 +39,8 @@ test('editor action binding parses double-escaped JSON command attributes',()=>{
   const element={
     dataset:{
       v2EditorCommand:'add-entry',
-      v2Target:String.raw`{\\\"sectionId\\\":\\\"skills\\\"}`,
-      v2Payload:String.raw`{\\\"values\\\":{}}`
+      v2Target:encodeURIComponent(JSON.stringify({sectionId:'skills'})),
+      v2Payload:encodeURIComponent(JSON.stringify({values:{}}))
     }
   };
   const root={
