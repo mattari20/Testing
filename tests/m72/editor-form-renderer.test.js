@@ -44,5 +44,5 @@ test('personal information preserves hidden state and date-of-birth picker bindi
   const e=createEditorSurface({profileData:{careerData:{identity:{fullName:'A User',dateOfBirth:'1990-04-25'},sections:[]}}});
   const r=renderEditorForm(e,e.getState().session.application.masterProfile);
   assert.match(r.html,/data-v2-editor-identity-date-display="dateOfBirth"/);
-  assert.match(r.html,/data-v2-editor-identity-field="dateOfBirth"[^>]*type="date"/);
+  assert.match(r.html,/class="editor-identity-date-picker" type="date" data-v2-editor-identity-field="dateOfBirth"/);
 });
