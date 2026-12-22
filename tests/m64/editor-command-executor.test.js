@@ -13,11 +13,26 @@ test('editor executor mutates canonical field through a command',()=>{
 });
 
 test('education entry updates preserve other qualification data',()=>{
-  const s=createEditorSession({profileData:{careerData:{sections:[{
-    id:'education',type:'education',title:'Education',repeatable:true,entries:[{
-      id:'edu-1',values:{degree:'BS Computer Science',institution:'Punjab University',dates:'2019 - 2023',grade:'3.8 CGPA'}
-    }]
-  }]}}});
+  const profileData={
+    careerData:{
+      sections:[{
+        id:'education',
+        type:'education',
+        title:'Education',
+        repeatable:true,
+        entries:[{
+          id:'edu-1',
+          values:{
+            degree:'BS Computer Science',
+            institution:'Punjab University',
+            dates:'2019 - 2023',
+            grade:'3.8 CGPA'
+          }
+        }]
+      }]
+    }
+  };
+  const s=createEditorSession({profileData});
   const out=executeEditorCommand(s,createEditorCommand({
     type:COMMAND_TYPE.UPDATE_ENTRY,
     target:{sectionId:'education',entryId:'edu-1'},
@@ -32,11 +47,21 @@ test('education entry updates preserve other qualification data',()=>{
 });
 
 test('education entry visibility is controlled independently from stored qualification values',()=>{
-  const s=createEditorSession({profileData:{careerData:{sections:[{
-    id:'education',type:'education',title:'Education',repeatable:true,entries:[
-      {id:'edu-1',values:{degree:'BS',institution:'University',dates:'2019 - 2023'}}
-    ]}
-  }]}}});
+  const profileData={
+    careerData:{
+      sections:[{
+        id:'education',
+        type:'education',
+        title:'Education',
+        repeatable:true,
+        entries:[{
+          id:'edu-1',
+          values:{degree:'BS',institution:'University',dates:'2019 - 2023'}
+        }]
+      }]
+    }
+  };
+  const s=createEditorSession({profileData});
   const out=executeEditorCommand(s,createEditorCommand({
     type:COMMAND_TYPE.UPDATE_ENTRY,
     target:{sectionId:'education',entryId:'edu-1'},
