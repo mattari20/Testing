@@ -109,7 +109,7 @@ export function mountV2EditorRuntime(root, input = {}) {
         const deltaY = rect.top - anchor.top;
         const deltaX = rect.left - anchor.left;
         if (Math.abs(deltaY) > 1 || Math.abs(deltaX) > 1) {
-          view.scrollBy({top:deltaY,left:deltaX,behavior:'instant'});
+          view.scrollTo({top:view.scrollY + deltaY,left:view.scrollX + deltaX,behavior:'auto'});
         }
       };
       view.requestAnimationFrame(() => view.requestAnimationFrame(restore));
