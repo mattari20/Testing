@@ -141,3 +141,14 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added a dedicated `test:j03-09` CI step.
 - Implementation branch: `feat/j03-09-undo-redo-integrity`. This job is stacked on J03.08; no merge or deployment is included.
 - Existing shared workspace browser failures remain separate J02/J06 blockers and are not waived by this job.
+
+
+## J03.10 — Photo and Date Controls (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Date-of-birth display formatting now validates the actual calendar date before converting it to a long-form label; invalid dates remain unchanged rather than rolling into another month.
+- Profile photo file input now advertises the supported JPG/PNG/WebP types and exposes the documented 2 MB limit as a machine-readable attribute and accessible label.
+- Added regression checks for leap-day handling, invalid calendar dates, and photo input type/size semantics.
+- No profile schema or stored photo/date values are rewritten.
+- Shared workspace browser failures remain separately tracked under J02/J06.
