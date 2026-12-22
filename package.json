@@ -23,6 +23,7 @@
     "test:j04-03": "node --test tests/m15/native-v2-template-catalog.test.js",
     "test:j04-04": "node --test tests/m15/native-v2-template-catalog.test.js",
     "test:j04-05": "node --test tests/m15/theme-system.test.js",
+    "test:j04-06": "node --test tests/m15/skills-languages-style.test.js",
     "test:templates": "node --test tests/m3/template-engine.test.js tests/m10/template-compatibility-variants.test.js",
     "test:m11": "node --test tests/m11/document-assembly.test.js",
     "test:pipeline": "node --test tests/m11/document-assembly.test.js tests/m10/template-compatibility-variants.test.js",
