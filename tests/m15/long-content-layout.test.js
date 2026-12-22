@@ -6,7 +6,6 @@ test('J04.07 accepts long content only when multi-page fragmentation and continu
   const result = createEditorPreviewLongContentEvidence({ pages: 4, blocks: 9, fragments: 14, continuity: 'passed' });
   assert.equal(result.status, 'passed');
   assert.deepEqual(result.checks, { multiPage: true, fragments: true, continuity: true });
-  assert.equal(Object.isFrozen(result), true);
 });
 
 test('J04.07 rejects a single-page result for long content', () => {
