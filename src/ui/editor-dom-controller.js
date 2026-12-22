@@ -5,17 +5,20 @@ export const EDITOR_DOM_VERSION = '1.32.0';
 
 function parseJson(value, fallback={}) {
   if (!value) return fallback;
-  try { return JSON.parse(value); }
+  const raw = String(value);
+  // Current renderer emits URI-encoded JSON so quotes and backslashes cannot
+  // be transformed by HTML parsing or attribute escaping.
+  try {
+    const decoded = decodeURIComponent(raw);
+    if (decoded !== raw) return JSON.parse(decoded);
+  } catch {}
+  try { return JSON.parse(raw); }
   catch {
-    // Some legacy/template paths HTML-escape JSON attributes twice, leaving
-    // literal backslash-escaped quotes in dataset values. Decode that form
-    // defensively before giving up; never execute or evaluate attribute data.
+    // Backward compatibility for previously rendered double-escaped attributes.
     try {
-      const normalized = String(value).replace(/\\+"/g, '"').replace(/\\\\/g, '\\\\');
+      const normalized = raw.replace(/\\\\+"/g, '"');
       return JSON.parse(normalized);
-    } catch {
-      return fallback;
-    }
+    } catch { return fallback; }
   }
 }
 function formatMonthValue(value){
