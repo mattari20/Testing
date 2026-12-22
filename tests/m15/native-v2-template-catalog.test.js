@@ -93,3 +93,19 @@ for (const id of [
   assert.equal(template.photo.supported, true, id + ' must declare its supported profile-photo capability');
   assert.ok(template.supportedSections.length > 0, id + ' must declare supported sections');
 }
+
+
+// J04.04: T05–T07 catalog entries must match their native HTML root metadata.
+for (const id of [
+  't05-simple-cv-graphic-web-designer_modern',
+  't06-professional-cv-graphic-designer_modern',
+  't07-professional-cv-store-manager-incharge_modern'
+]) {
+  const template = getNativeV2Template(id);
+  const assetPath = String(template.sourcePath).split('?')[0];
+  const html = fs.readFileSync(new URL('../../' + assetPath, import.meta.url), 'utf8');
+  assert.equal(html.match(/data-v2-template-id="([^"]+)"/)?.[1], template.id, id + ' HTML root ID must match catalog ID');
+  assert.equal(html.match(/data-v2-template-version="([^"]+)"/)?.[1], template.version, id + ' HTML root version must match catalog version');
+  assert.equal(template.photo.supported, true, id + ' must declare its supported profile-photo capability');
+  assert.ok(template.supportedSections.length > 0, id + ' must declare supported sections');
+}
