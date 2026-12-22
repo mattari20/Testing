@@ -153,12 +153,13 @@ function renderEntry(sectionId,entry,index,entryIds,visible=true,configuration={
         '<input type="month" class="editor-month-picker-native" data-v2-month-picker="'+esc(key)+'" aria-label="Choose '+esc(labelFor(key))+'" value="'+esc(value)+'" min="1900-01" max="2100-12"></span>'
       : '';
     const showFieldLabel = index === 0;
-    const fieldHint = type==='skills' ? 'Skill' : type==='languages' ? 'Language' : labelFor(key);
+    const fieldHint = type==='skills' ? 'e.g. JavaScript, Project Management' : type==='languages' ? 'e.g. English, Urdu' : labelFor(key);
+    const entryAriaLabel = isSkillsLanguage ? (type==='skills'?'Skill':'Language') : labelFor(key);
     return '<label class="editor-entry-field">'+(showFieldLabel?'<span>'+esc(labelFor(key))+'</span>':'')+(isMonthField
       ? monthControls
       : inputType==='textarea'
         ? '<textarea rows="4" placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
-        : '<input type="'+inputType+'"'+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
+        : '<input type="'+inputType+'"'+(isSkillsLanguage?' aria-label="'+esc(entryAriaLabel)+'" autocomplete="off"':'')+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
   }).join(''):'<div class="editor-hidden-note">This entry is hidden from the CV.</div>';
   const proficiencyHtml=entryVisible&&isSkillsLanguage&&proficiencyStyle!=='off'
     ? '<label class="editor-entry-field editor-entry-proficiency">'+(index===0?'<span>Proficiency</span>':'')+'<select title="Proficiency" data-v2-editor-entry-rating data-v2-rating-section="'+esc(type)+'" data-v2-rating-entry="'+esc(entry.id)+'" aria-label="'+esc(valueKey)+' proficiency level">'+
