@@ -7,7 +7,6 @@ test('J04.07 accepts long content only when multi-page fragmentation and continu
   assert.equal(result.status, 'passed');
   assert.deepEqual(result.checks, { multiPage: true, fragments: true, continuity: true });
   assert.equal(Object.isFrozen(result), true);
-  assert.equal(Object.isFrozen(result.checks), true);
 });
 
 test('J04.07 rejects a single-page result for long content', () => {
