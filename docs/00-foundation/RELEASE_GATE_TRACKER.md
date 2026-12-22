@@ -60,7 +60,7 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 
 ## J03.05 — Languages Data Integrity (2026-12-22)
 
-Status: IMPLEMENTED — exact-head CI validation pending.
+Status: TARGETED VALIDATION PASS — full workflow blocked by shared workspace browser regressions.
 
 - Audited the shared canonical Skills/Languages entry model and retained the existing language key, per-entry proficiency storage, stable entry IDs, visibility, order, and metadata contracts.
 - Added language-specific regression coverage for the six-level proficiency vocabulary, duplicate language names with independent per-entry proficiency, hide-without-data-loss behaviour, and migration trimming/clamping while preserving identity and metadata.
@@ -68,5 +68,19 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - No schema migration, destructive deduplication, template contract change, or rewrite of existing user data was introduced.
 - Implementation branch: `feat/j03-05-language-data-integrity`.
 - J03.04 Skills renderer/form and targeted command checks passed on exact head `2014e924f58bf40263fcfc13496a5f3bcff5466f`; overall workflow remains blocked by the three shared workspace browser regressions (mobile More/Preview interaction, duplicate-CV button visibility, and Add Skill viewport movement). These are tracked under J02/J06 and are not attributed to Skills or Languages.
-- Acceptance for J03.05: `npm run test:m110` and the editor targeted/form checks must pass on the exact PR head. The shared workspace browser regression gate remains visible and must not be waived or misreported.
+- Exact-head run `51001372077` passed targeted editor command/surface, editor form/interaction, production runtime, native renderer, and Skills/Languages architecture validation. Final workspace browser step failed on the three known shared regressions: More/Preview tab response, duplicate-CV button visibility, and Add Skill viewport movement. J03.05-specific checks passed; overall release workflow remains blocked.
+- Do not merge before validation.
+
+
+## J03.06 — Other Sections Data Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited the generic repeatable-entry and custom-field renderer paths used by Projects, Achievements, Certificates, and user-defined sections.
+- Added explicit accessible names to generic entry text inputs and textareas, and to custom-section field value controls. Existing field keys, entry values, command targets, ordering, visibility, and metadata remain unchanged.
+- Added renderer regressions for Projects/Achievements fields and custom Certificate fields, including safe HTML escaping.
+- Added command-executor regressions proving project updates preserve unrelated entry values and metadata, and hiding achievements does not delete canonical content.
+- No schema migration, field-key rewrite, automatic deduplication, or destructive data conversion introduced.
+- Implementation branch: `feat/j03-06-other-sections-data-integrity`.
+- Exact-head CI must pass targeted editor command/surface, editor form/interaction, and production runtime checks. Shared workspace browser regressions remain separately visible and are not to be waived or misattributed to this job.
 - Do not merge before validation.
