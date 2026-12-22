@@ -201,7 +201,7 @@ test('adding editor items preserves the current viewport without jumping to the 
       // requirement is that the action remains at the same viewport position and
       // the page does not jump back to the section top.
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 2,
-        label + ' action must stay at the same viewport position');
+        label + ' action must stay at the same viewport position (beforeTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ')');
       assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= 200,
         label + ' must not jump the viewport to the section top (before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
     };
