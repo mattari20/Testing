@@ -446,13 +446,24 @@ export function bindEditorActions(root, surface, options = {}) {
   };
 
   const handler = event => {
-    // Resolve the command from the composed event path first. This handles
-    // clicks originating on nested SVG/icon nodes and keeps delegation robust
-    // when the editor replaces a section during the same interaction.
+    // Temporary, explicit event-pipeline diagnostics: distinguish an event
+    // not reaching the root from selector resolution and command dispatch.
+    if (root.dataset) {
+      root.dataset.v2ActionClickSeen = String(Number(root.dataset.v2ActionClickSeen || 0) + 1);
+      root.dataset.v2ActionMatched = 'false';
+      root.dataset.v2ActionDispatch = 'not-started';
+    }
     const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
     const element = path.find(node => node?.matches?.('[data-v2-editor-command]'))
       || event.target?.closest?.('[data-v2-editor-command]');
-    if (!element || !root.contains(element)) return;
+    if (!element || !root.contains(element)) {
+      if (root.dataset) root.dataset.v2ActionResolution = 'no-command-in-event-path';
+      return;
+    }
+    if (root.dataset) {
+      root.dataset.v2ActionMatched = 'true';
+      root.dataset.v2ActionResolution = element.dataset.v2EditorCommand || 'unknown';
+    }
     const type = element.dataset.v2EditorCommand;
     const targetSelector = element.dataset.v2Target || '{}';
     const target = parseJson(targetSelector);
@@ -463,6 +474,7 @@ export function bindEditorActions(root, surface, options = {}) {
       : root.querySelector?.('[data-v2-editor-form]');
     try {
       const nextState = surface.dispatch({type,target,payload});
+      if (root.dataset) root.dataset.v2ActionDispatch = 'completed:' + type;
       if (diagnosticRoot?.dataset) {
         diagnosticRoot.dataset.v2LastEditorAction = JSON.stringify({
           type,
@@ -474,6 +486,7 @@ export function bindEditorActions(root, surface, options = {}) {
         delete diagnosticRoot.dataset.v2LastEditorActionError;
       }
     } catch (error) {
+      if (root.dataset) root.dataset.v2ActionDispatch = 'error:' + String(error?.message || error);
       if (diagnosticRoot?.dataset) {
         diagnosticRoot.dataset.v2LastEditorActionError = String(error?.stack || error?.message || error);
         diagnosticRoot.dataset.v2LastEditorAction = JSON.stringify({type,target,payload});
