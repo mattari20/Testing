@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - release/cv-builder-v2-production
+  pull_request:
+    branches:
+      - release/cv-builder-v2-production
   workflow_dispatch:
 
 permissions:
