@@ -198,10 +198,10 @@ test('adding editor items preserves the current viewport without jumping to the 
       const newButtonTop = await button.evaluate(node => node.getBoundingClientRect().top);
       // Adding a row immediately before its action button can legitimately change
       // document scrollY through browser scroll anchoring. The user-visible
-      // requirement is that the action remains within a 20px viewport tolerance
+      // requirement is that the action remains within a 3px viewport tolerance
       // and the page does not jump back to the section top. Small layout/scroll
       // anchoring adjustments are expected when a new row is inserted.
-      assert.ok(Math.abs(newButtonTop-buttonTop) <= 20,
+      assert.ok(Math.abs(newButtonTop-buttonTop) <= 3,
         label + ' action must stay at the same viewport position (beforeTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ')');
       const insertedSectionHeight = label === 'Add Custom Section'
         ? await page.locator('.editor-section-card:has(.editor-custom-title)').last().evaluate(node => node.getBoundingClientRect().height)
