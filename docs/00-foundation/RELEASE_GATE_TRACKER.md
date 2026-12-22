@@ -239,3 +239,14 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added a dedicated test:j04-06 CI step.
 - Branch: feat/j04-06-skills-languages-style-certification.
 - Exact-head CI must pass before marking J04.06 verified.
+
+
+## J04.07 — Long-Content Layout Certification (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Added tests for multi-page long-content evidence, fragment counts beyond source blocks, pagination continuity, immutable evidence results, and rejection of incomplete/malformed evidence.
+- Reused the existing long-content evidence contract; no template layout algorithm or content data was changed.
+- Added a dedicated test:j04-07 CI step.
+- Branch: feat/j04-07-long-content-layout-certification.
+- Exact-head CI and browser pagination evidence are required before marking verified.
