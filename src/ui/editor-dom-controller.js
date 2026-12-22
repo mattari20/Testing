@@ -469,6 +469,9 @@ export function bindEditorActions(root, surface, options = {}) {
       root.dataset.v2ActionLegacyCandidate = legacyCandidate ? legacyCandidate.tagName + '.' + String(legacyCandidate.className || '') : 'none';
       root.dataset.v2ActionContained = String(contained);
       root.dataset.v2ActionTarget = event.target?.nodeName || 'unknown';
+      root.dataset.v2ActionPathNodes = path.map(node => node?.nodeType === 1 ? node.tagName + (node.id ? '#' + node.id : '') + (typeof node.className === 'string' && node.className ? '.' + node.className.trim().replace(/\\s+/g,'.') : '') : String(node?.nodeName || node)).join(' > ');
+      root.dataset.v2ActionTargetMarkup = event.target?.outerHTML?.slice(0,500) || '';
+      root.dataset.v2ActionCoordinates = String(event.clientX) + ',' + String(event.clientY);
     }
     if (!element || !contained) {
       if (root.dataset) root.dataset.v2ActionResolution = !element ? 'no-command-candidate' : 'candidate-outside-bound-root';
