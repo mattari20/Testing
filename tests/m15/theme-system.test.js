@@ -46,10 +46,10 @@ test('J04.05 editor stylesheet maps central tokens to CSS custom properties', ()
 test('J04.05 stylesheet retains responsive, print, and reduced-motion rules', () => {
   const style = createCVEditorStyleSheet({ document: createDocumentStub() });
   assert.match(style.node.textContent, /@media\(max-width:1100px\)/);
-  assert.match(style.textContent, /@media\(max-width:900px\)/);
-  assert.match(style.textContent, /@media\(max-width:600px\)/);
-  assert.match(style.textContent, /prefers-reduced-motion:reduce/);
-  assert.match(style.textContent, /@media print/);
+  assert.match(style.node.textContent, /@media\(max-width:900px\)/);
+  assert.match(style.node.textContent, /@media\(max-width:600px\)/);
+  assert.match(style.node.textContent, /prefers-reduced-motion:reduce/);
+  assert.match(style.node.textContent, /@media print/);
 });
 
 test('J04.05 stylesheet requires a document host', () => {
