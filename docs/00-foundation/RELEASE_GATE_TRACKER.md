@@ -261,3 +261,14 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added a dedicated test:j04-08 CI step.
 - Branch: feat/j04-08-a4-layout-certification.
 - Exact-head CI and actual browser/PDF output evidence remain required before marking verified.
+
+
+## J04.09 — Responsive Editor Certification (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Added regression coverage for tablet/mobile breakpoints, single-column workspace layout, full-width editor and preview panels, mobile toolbar wrapping, touch-friendly form control sizing, and reduced-motion support.
+- Reused existing responsive stylesheet rules; no desktop layout or CSS token values were changed.
+- Added a dedicated test:j04-09 CI step.
+- Branch: feat/j04-09-responsive-editor-certification.
+- Exact-head CI and real mobile browser evidence remain required before marking verified.
