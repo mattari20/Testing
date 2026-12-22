@@ -56,3 +56,17 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Implementation branch: `feat/j03-04-skills-data-integrity`.
 - Acceptance: exact-head CV Workspace Validation must pass targeted editor command/surface and form/interaction checks. Shared workspace browser regressions remain separately tracked; they must not be misattributed to Skills.
 - Do not merge before validation.
+
+
+## J03.05 — Languages Data Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited the shared canonical Skills/Languages entry model and retained the existing language key, per-entry proficiency storage, stable entry IDs, visibility, order, and metadata contracts.
+- Added language-specific regression coverage for the six-level proficiency vocabulary, duplicate language names with independent per-entry proficiency, hide-without-data-loss behaviour, and migration trimming/clamping while preserving identity and metadata.
+- Added the existing Skills/Languages architecture suite to the CV Workspace Validation workflow as a dedicated CI step.
+- No schema migration, destructive deduplication, template contract change, or rewrite of existing user data was introduced.
+- Implementation branch: `feat/j03-05-language-data-integrity`.
+- J03.04 Skills renderer/form and targeted command checks passed on exact head `2014e924f58bf40263fcfc13496a5f3bcff5466f`; overall workflow remains blocked by the three shared workspace browser regressions (mobile More/Preview interaction, duplicate-CV button visibility, and Add Skill viewport movement). These are tracked under J02/J06 and are not attributed to Skills or Languages.
+- Acceptance for J03.05: `npm run test:m110` and the editor targeted/form checks must pass on the exact PR head. The shared workspace browser regression gate remains visible and must not be waived or misreported.
+- Do not merge before validation.
