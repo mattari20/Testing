@@ -17,6 +17,7 @@ export function mountV2EditorRuntime(root, input = {}) {
   let actionBinding = null;
   let reorderBinding = null;
   let lifecycleBinding = null;
+  let destroyed = false;
   const previewRoot = input.preview === true ? root.querySelector('[data-v2-editor-preview-root]') : null;
   const previewRuntime = previewRoot
     ? createEditorLivePreviewRuntime(mounted.surface, previewRoot, input.previewOptions || {})
@@ -57,7 +58,17 @@ export function mountV2EditorRuntime(root, input = {}) {
     const view = root.ownerDocument?.defaultView;
     const active = root.ownerDocument.activeElement;
     const activeAnchor = active && root.contains(active)
-      ? { node:active, top:active.getBoundingClientRect().top, left:active.getBoundingClientRect().left }
+      ? {
+          top:active.getBoundingClientRect().top,
+          left:active.getBoundingClientRect().left,
+          id:active.id || '',
+          command:active.dataset?.v2EditorCommand || '',
+          target:active.dataset?.v2Target || '',
+          payload:active.dataset?.v2Payload || '',
+          field:active.dataset?.v2EditorField || '',
+          entryField:active.dataset?.v2EditorEntryField || '',
+          className:typeof active.className === 'string' ? active.className : ''
+        }
       : null;
     const preserveViewport = Boolean(view && activeAnchor);
     const scrollX = preserveViewport ? view.scrollX : null;
@@ -79,9 +90,27 @@ export function mountV2EditorRuntime(root, input = {}) {
     if (preserveViewport) {
       const restoreViewport = () => {
         if (destroyed) return;
-        const replacementAnchor = form?.querySelector(
-          '[data-v2-editor-command="add-entry"][data-v2-target*="skills"]'
-        );
+        const replacementAnchor = (() => {
+          if (!form || !activeAnchor) return null;
+          if (activeAnchor.id) {
+            const byId = [...form.querySelectorAll('[id]')].find(node => node.id === activeAnchor.id);
+            if (byId) return byId;
+          }
+          if (activeAnchor.command) {
+            return [...form.querySelectorAll('[data-v2-editor-command]')].find(node =>
+              node.dataset.v2EditorCommand === activeAnchor.command &&
+              node.dataset.v2Target === activeAnchor.target &&
+              node.dataset.v2Payload === activeAnchor.payload
+            ) || null;
+          }
+          if (activeAnchor.field) {
+            return [...form.querySelectorAll('[data-v2-editor-field]')].find(node => node.dataset.v2EditorField === activeAnchor.field) || null;
+          }
+          if (activeAnchor.entryField) {
+            return [...form.querySelectorAll('[data-v2-editor-entry-field]')].find(node => node.dataset.v2EditorEntryField === activeAnchor.entryField) || null;
+          }
+          return null;
+        })();
         if (Number.isFinite(scrollX) && Number.isFinite(scrollY)) view.scrollTo({ left:scrollX, top:scrollY, behavior:'instant' });
         // Reposition relative to the action control after the newly rendered form
         // exists; this compensates for browser anchoring that changes the window
@@ -198,6 +227,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     },
     render,
     destroy() {
+      destroyed = true;
       recoveryController?.flush();
       sessionGuard.destroy();
       lifecycleController.destroy();
