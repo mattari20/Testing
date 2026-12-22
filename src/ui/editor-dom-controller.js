@@ -454,10 +454,19 @@ export function bindEditorActions(root, surface, options = {}) {
       root.dataset.v2ActionDispatch = 'not-started';
     }
     const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
-    const element = path.find(node => node?.matches?.('[data-v2-editor-command]'))
-      || event.target?.closest?.('[data-v2-editor-command]');
-    if (!element || !root.contains(element)) {
-      if (root.dataset) root.dataset.v2ActionResolution = 'no-command-in-event-path';
+    const pathCandidate = path.find(node => node?.matches?.('[data-v2-editor-command]')) || null;
+    const targetCandidate = event.target?.closest?.('[data-v2-editor-command]') || null;
+    const element = pathCandidate || targetCandidate;
+    const contained = Boolean(element && root.contains(element));
+    if (root.dataset) {
+      root.dataset.v2ActionPathLength = String(path.length);
+      root.dataset.v2ActionPathCandidate = pathCandidate ? pathCandidate.tagName + '.' + String(pathCandidate.className || '') : 'none';
+      root.dataset.v2ActionTargetCandidate = targetCandidate ? targetCandidate.tagName + '.' + String(targetCandidate.className || '') : 'none';
+      root.dataset.v2ActionContained = String(contained);
+      root.dataset.v2ActionTarget = event.target?.nodeName || 'unknown';
+    }
+    if (!element || !contained) {
+      if (root.dataset) root.dataset.v2ActionResolution = !element ? 'no-command-candidate' : 'candidate-outside-bound-root';
       return;
     }
     if (root.dataset) {
