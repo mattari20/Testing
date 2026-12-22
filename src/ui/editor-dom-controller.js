@@ -446,7 +446,12 @@ export function bindEditorActions(root, surface, options = {}) {
   };
 
   const handler = event => {
-    const element = event.target?.closest?.('[data-v2-editor-command]');
+    // Resolve the command from the composed event path first. This handles
+    // clicks originating on nested SVG/icon nodes and keeps delegation robust
+    // when the editor replaces a section during the same interaction.
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    const element = path.find(node => node?.matches?.('[data-v2-editor-command]'))
+      || event.target?.closest?.('[data-v2-editor-command]');
     if (!element || !root.contains(element)) return;
     const type = element.dataset.v2EditorCommand;
     const targetSelector = element.dataset.v2Target || '{}';
