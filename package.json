@@ -16,6 +16,7 @@
     "test:m10": "node --test tests/m10/template-compatibility-variants.test.js",
     "test:m110": "node --test tests/m110/skills-languages-architecture.test.js",
     "test:j03-09": "node --test tests/m1848-m1927/cv-editor-command-history.test.js",
+    "test:j03-10": "node --test tests/m72/editor-form-renderer.test.js",
     "test:templates": "node --test tests/m3/template-engine.test.js tests/m10/template-compatibility-variants.test.js",
     "test:m11": "node --test tests/m11/document-assembly.test.js",
     "test:pipeline": "node --test tests/m11/document-assembly.test.js tests/m10/template-compatibility-variants.test.js",
