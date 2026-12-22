@@ -176,3 +176,16 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Added catalog integrity tests for unique IDs, existing source assets, supported-section declarations, photo capability declarations, browser-measurement status, and discovery tags.
 - No template designs, catalog IDs, or published versions were changed.
 - The inventory does not claim that pending capability fields have passed release validation.
+
+
+## J04.02 — Template Group 1–3 Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Audited the three T01 variants (ATS, Simple, and Native) against their actual HTML template-root metadata.
+- Found a catalog/asset version mismatch: T01 Simple catalog version was 2.1.0 while its HTML root declares 2.1.1. Updated the catalog to match the shipped asset; no HTML design or stored CV data was changed.
+- Added regression checks that each T01 variant's HTML root ID and version match the catalog, and that photo support declarations match the catalog's explicit values.
+- Added a dedicated test:j04-02 CI step.
+- No template visual redesign, layout algorithm change, export certification, or release approval is included.
+- Branch: feat/j04-02-templates-1-3-certification.
+- Exact-head CI must pass before marking J04.02 verified.
