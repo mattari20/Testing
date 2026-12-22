@@ -453,7 +453,21 @@ export function bindEditorActions(root, surface, options = {}) {
     const target = parseJson(targetSelector);
     const payload = parseJson(element.dataset.v2Payload);
     onBeforeDispatch?.({element,type,target,payload});
-    surface.dispatch({type,target,payload});
+    try {
+      const nextState = surface.dispatch({type,target,payload});
+      root.dataset.v2LastEditorAction = JSON.stringify({
+        type,
+        target,
+        payload,
+        sectionCounts: (nextState?.session?.application?.masterProfile?.careerData?.sections || [])
+          .map(section => ({id:section.id, entries:Array.isArray(section.entries) ? section.entries.length : 0, fields:Array.isArray(section.fields) ? section.fields.length : 0}))
+      });
+      delete root.dataset.v2LastEditorActionError;
+    } catch (error) {
+      root.dataset.v2LastEditorActionError = String(error?.stack || error?.message || error);
+      root.dataset.v2LastEditorAction = JSON.stringify({type,target,payload});
+      throw error;
+    }
   };
   root.addEventListener('click', handler);
   return Object.freeze({destroy:()=>root.removeEventListener('click', handler)});
