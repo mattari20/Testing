@@ -481,12 +481,12 @@ export function bindEditorActions(root, surface, options = {}) {
       throw error;
     }
   };
-  // Observe command clicks in the capture phase on the owning document.
-  // This remains stable if the editor form/sections are replaced and runs
-  // before nested UI handlers can stop click propagation.
-  const eventTarget = root.ownerDocument || root;
-  eventTarget.addEventListener('click', handler, true);
-  return Object.freeze({destroy:()=>eventTarget.removeEventListener('click', handler, true)});
+  // Capture commands at the stable editor root. This guarantees the
+  // listener is on the same DOM tree as the controls and runs before any
+  // descendant handler can stop propagation. The form may be re-rendered,
+  // but the editor root remains mounted.
+  root.addEventListener('click', handler, true);
+  return Object.freeze({destroy:()=>root.removeEventListener('click', handler, true)});
 }
 
 export function bindEditorLifecycle(root, lifecycle) {
