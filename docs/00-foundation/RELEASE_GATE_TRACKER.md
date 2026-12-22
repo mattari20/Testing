@@ -43,3 +43,24 @@ These historical results remain tied to their recorded release boundary and do n
 - CV Builder V2 E2E Contract: SUCCESS — run `36898954947`
 - Native V2 browser artifact contains 9 current templates, including T01 ATS `2.1.0` and T01 Simple `2.1.0`, with ready render status and collected pagination evidence.
 - Full repository test suite now passes in CI with Playwright/Chromium provisioned by the validation workflow.
+
+
+## J03.03 — Experience Data Integrity (2026-12-22)
+
+Status: IMPLEMENTATION COMPLETE — exact-head CI validation pending.
+
+Audit and implementation:
+- Experience entries retain the existing canonical repeatable-entry structure and existing role, company, startDate, endDate, and description keys.
+- Role and company controls now expose appropriate browser autocomplete tokens; all experience controls expose explicit accessible names.
+- Start/end date hints clarify accepted month/year and current-role text without rewriting legacy stored values.
+- Experience ordering now uses the end date when available, supports YYYY-MM and Month YYYY values, and places explicitly current roles (Present/Current/Now) first. Existing legacy date text remains a fallback.
+- Renderer version: 1.35.0.
+
+Regression coverage:
+- Accessible role, company, start/end date, and description controls.
+- Organization and organization-title autocomplete.
+- Chronological ordering by end month and explicit current-role ordering.
+
+Implementation branch: `feat/j03-03-experience-data-integrity`.
+Latest implementation/test commit: `ea0b7bc9ec2f2e11bf9b9388951988fc03cca128`.
+Acceptance: mark VERIFIED only after exact-head CV Workspace Validation passes targeted editor command/surface and editor form/interaction validation. Do not merge before validation.
