@@ -456,12 +456,17 @@ export function bindEditorActions(root, surface, options = {}) {
     const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
     const pathCandidate = path.find(node => node?.matches?.('[data-v2-editor-command]')) || null;
     const targetCandidate = event.target?.closest?.('[data-v2-editor-command]') || null;
-    const element = pathCandidate || targetCandidate;
+    // Older/alternate renderer markup can retain the semantic action class
+    // without the command data attributes. Resolve those known add controls
+    // from their nearest section rather than silently dropping the action.
+    const legacyCandidate = event.target?.closest?.('.editor-add-entry, .editor-add-field, .editor-add-section') || null;
+    const element = pathCandidate || targetCandidate || legacyCandidate;
     const contained = Boolean(element && root.contains(element));
     if (root.dataset) {
       root.dataset.v2ActionPathLength = String(path.length);
       root.dataset.v2ActionPathCandidate = pathCandidate ? pathCandidate.tagName + '.' + String(pathCandidate.className || '') : 'none';
       root.dataset.v2ActionTargetCandidate = targetCandidate ? targetCandidate.tagName + '.' + String(targetCandidate.className || '') : 'none';
+      root.dataset.v2ActionLegacyCandidate = legacyCandidate ? legacyCandidate.tagName + '.' + String(legacyCandidate.className || '') : 'none';
       root.dataset.v2ActionContained = String(contained);
       root.dataset.v2ActionTarget = event.target?.nodeName || 'unknown';
     }
@@ -469,14 +474,20 @@ export function bindEditorActions(root, surface, options = {}) {
       if (root.dataset) root.dataset.v2ActionResolution = !element ? 'no-command-candidate' : 'candidate-outside-bound-root';
       return;
     }
+    const inferredType = element.classList?.contains('editor-add-entry') ? 'add-entry'
+      : element.classList?.contains('editor-add-field') ? 'add-field'
+      : element.classList?.contains('editor-add-section') ? 'add-section' : '';
+    const section = element.closest?.('[data-v2-editor-section]');
+    const type = element.dataset.v2EditorCommand || inferredType;
+    const target = element.dataset.v2Target ? parseJson(element.dataset.v2Target)
+      : (section ? {sectionId:section.dataset.v2EditorSection} : {});
+    const payload = element.dataset.v2Payload ? parseJson(element.dataset.v2Payload)
+      : (type === 'add-entry' ? {values:{}} : type === 'add-field' ? {type:'text',label:'New Field',value:''} : {title:'New Section',type:'custom',repeatable:false});
+    if (!type) return;
     if (root.dataset) {
       root.dataset.v2ActionMatched = 'true';
-      root.dataset.v2ActionResolution = element.dataset.v2EditorCommand || 'unknown';
+      root.dataset.v2ActionResolution = type + (element.dataset.v2EditorCommand ? ':data-command' : ':semantic-fallback');
     }
-    const type = element.dataset.v2EditorCommand;
-    const targetSelector = element.dataset.v2Target || '{}';
-    const target = parseJson(targetSelector);
-    const payload = parseJson(element.dataset.v2Payload);
     onBeforeDispatch?.({element,type,target,payload});
     const diagnosticRoot = root.matches?.('[data-v2-editor-form]')
       ? root
