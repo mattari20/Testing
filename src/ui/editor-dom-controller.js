@@ -4,8 +4,19 @@ import { getSkillsLanguagesPresentationContract, getAllowedProficiencyForListSty
 export const EDITOR_DOM_VERSION = '1.32.0';
 
 function parseJson(value, fallback={}) {
-  try { return value ? JSON.parse(value) : fallback; }
-  catch { return fallback; }
+  if (!value) return fallback;
+  try { return JSON.parse(value); }
+  catch {
+    // Some legacy/template paths HTML-escape JSON attributes twice, leaving
+    // literal backslash-escaped quotes in dataset values. Decode that form
+    // defensively before giving up; never execute or evaluate attribute data.
+    try {
+      const normalized = String(value).replace(/\\+"/g, '"').replace(/\\\\/g, '\\\\');
+      return JSON.parse(normalized);
+    } catch {
+      return fallback;
+    }
+  }
 }
 function formatMonthValue(value){
   const raw=String(value||'').trim();
