@@ -106,3 +106,24 @@ Status: IMPLEMENTED — exact-head CI validation pending.
 - Regression tests cover rename/data preservation, invalid creation/rename, core-section protection, cleanup on removal, and valid/invalid section ordering.
 - Implementation branch: `feat/j03-07-section-management-integrity`; PR #132: https://github.com/mattari20/Testing/pull/132.
 - PR #132 is stacked on the J03.06 branch. No merge or deployment is included. Exact-head CI must pass before J03.07 can be marked verified.
+
+
+## J03.07 — Section Management Integrity (2026-12-22, retest update)
+
+- Initial exact-head run `51005840223` failed before downstream suites because the new section-removal test fixture had a JavaScript syntax error (missing closing brace). This was a test-fixture defect, not a product runtime failure.
+- Corrected the fixture in commit `c52f38969ba134de9862b420eda782ce56fa26b4`.
+- New exact-head workflow run `51006339881` was observed in progress at the time of this update. J03.07 remains unverified until that run completes successfully.
+- PR #132 remains open and unmerged.
+
+## J03.08 — Data Migration Integrity (2026-12-22)
+
+Status: IMPLEMENTED — exact-head CI validation pending.
+
+- Identified a mixed-format migration gap: legacy field values were migrated only when no current entries existed, so partially migrated Skills/Languages sections could silently omit values still stored in legacy fields.
+- Updated migration to import visible legacy values alongside current entries, skip case-insensitive values already represented, and retain separate current entries even when their names duplicate.
+- Preserved existing current entry IDs, proficiency, and metadata; hidden legacy fields are not promoted into visible entries.
+- Preserved an existing migration timestamp across repeated normalization passes.
+- Added regression tests for mixed Skills and Languages sections, duplicate-name entries, retained IDs/proficiency/metadata, hidden legacy values, and stable migration timestamps.
+- Branch: `feat/j03-08-data-migration-integrity`; PR #133: https://github.com/mattari20/Testing/pull/133.
+- No schema version bump, destructive migration, or deployment.
+- Exact-head CI is required before marking J03.08 verified.
