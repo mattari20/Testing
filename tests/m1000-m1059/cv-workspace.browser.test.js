@@ -248,8 +248,20 @@ test('adding editor items preserves the current viewport without jumping to the 
           display: getComputedStyle(node).display
         };
       });
-      const buttonTop = await button.evaluate(node => node.getBoundingClientRect().top);
+      // Playwright may perform a final scroll adjustment between its
+      // actionability check and dispatching pointerdown. The runtime's
+      // preservation contract begins at the actual user interaction, so
+      // capture the control geometry at pointerdown rather than comparing
+      // against a potentially stale pre-actionability measurement.
+      await button.evaluate(node => {
+        node.dataset.viewportPointerDownTop = '';
+        node.addEventListener('pointerdown', () => {
+          node.dataset.viewportPointerDownTop = String(node.getBoundingClientRect().top);
+        }, {once:true, capture:true});
+      });
+      const buttonTopBeforeActionability = await button.evaluate(node => node.getBoundingClientRect().top);
       await button.click();
+      const buttonTop = await button.evaluate(node => Number(node.dataset.viewportPointerDownTop));
       try {
         await page.waitForFunction(({selector,count}) => document.querySelectorAll(selector).length === count,
           {selector:countLocator, count:expectedCount}, {timeout:5000});
@@ -290,8 +302,8 @@ test('adding editor items preserves the current viewport without jumping to the 
           activeElement: document.activeElement?.outerHTML?.slice(0,300) || null
         };
       });
-      assert.ok(Math.abs(newButtonTop-buttonTop) <= 3,
-        label + ' action must stay at the same viewport position (beforeTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ', viewportDiagnostics=' + JSON.stringify(viewportDiagnostics) + ')');
+      assert.ok(Number.isFinite(buttonTop) && Math.abs(newButtonTop-buttonTop) <= 3,
+        label + ' action must stay at the same viewport position from pointerdown (preActionabilityTop=' + buttonTopBeforeActionability + ', pointerDownTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ', viewportDiagnostics=' + JSON.stringify(viewportDiagnostics) + ')');
       const insertedSectionHeight = label === 'Add Custom Section'
         ? await page.locator('.editor-section-card:has(.editor-custom-title)').last().evaluate(node => node.getBoundingClientRect().height)
         : 0;
