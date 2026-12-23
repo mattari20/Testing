@@ -60,6 +60,30 @@ export function mountV2EditorRuntime(root, input = {}) {
   );
 
   let pendingViewportAnchor = null;
+  const viewportEventTrace = [];
+  const recordViewportEvent = (phase, event = null) => {
+    const target = event?.target?.closest?.('[data-v2-editor-command]') || null;
+    const rect = target?.getBoundingClientRect?.();
+    viewportEventTrace.push({
+      phase,
+      eventType:event?.type || null,
+      command:target?.dataset?.v2EditorCommand || null,
+      target:target?.dataset?.v2Target || null,
+      top:rect ? Number(rect.top.toFixed(2)) : null,
+      scrollY:root.ownerDocument?.defaultView?.scrollY ?? null,
+      time:Math.round(root.ownerDocument?.defaultView?.performance?.now?.() || 0)
+    });
+    if (viewportEventTrace.length > 30) viewportEventTrace.shift();
+    root.dataset.v2ViewportEvents = JSON.stringify(viewportEventTrace);
+  };
+  const tracePointerDown = event => recordViewportEvent('pointerdown-capture', event);
+  const tracePointerUp = event => recordViewportEvent('pointerup-capture', event);
+  const traceClick = event => recordViewportEvent('click-capture', event);
+  const traceScroll = () => recordViewportEvent('window-scroll');
+  root.addEventListener('pointerdown', tracePointerDown, true);
+  root.addEventListener('pointerup', tracePointerUp, true);
+  root.addEventListener('click', traceClick, true);
+  root.ownerDocument?.defaultView?.addEventListener('scroll', traceScroll, {passive:true});
   // Capture the action's viewport geometry at pointer-down, before focus and
   // click default behaviour can cause the browser to adjust the document.
   // The command dispatcher runs later in the click event; measuring there can
@@ -117,6 +141,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     const profile = state.session.application.masterProfile;
     const form = root.querySelector('[data-v2-editor-form]');
     if (form) {
+      recordViewportEvent('render-before-dom-update');
       const holder = root.ownerDocument.createElement('div');
       holder.innerHTML = renderEditorForm(mounted.surface, profile, { photoShape: input.photoShape || root.getAttribute('data-v2-photo-shape') || 'circle' }).html;
       const sectionId = String(command?.target?.sectionId || '');
@@ -148,6 +173,7 @@ export function mountV2EditorRuntime(root, input = {}) {
         form.replaceChildren(...holder.childNodes);
       }
       bindForm(form);
+      recordViewportEvent('render-after-dom-update');
     }
     if (anchor && view) view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
       const connected = Boolean(anchor.element?.isConnected);
@@ -274,6 +300,10 @@ export function mountV2EditorRuntime(root, input = {}) {
       fieldBinding?.destroy();
       actionBinding?.destroy();
       root.removeEventListener('pointerdown', captureViewportPointerDown, true);
+      root.removeEventListener('pointerdown', tracePointerDown, true);
+      root.removeEventListener('pointerup', tracePointerUp, true);
+      root.removeEventListener('click', traceClick, true);
+      root.ownerDocument?.defaultView?.removeEventListener('scroll', traceScroll);
       reorderBinding?.destroy();
       lifecycleBinding?.destroy();
       previewRuntime?.destroy();
