@@ -100,3 +100,12 @@ Implementation commits:
 - `2d285b764619c49b8e0ab04bc36394f6a5013c95` — strict 3 px browser acceptance.
 
 Status remains IN PROGRESS until a fresh GitHub Actions run on the exact latest PR head passes the complete mobile browser suite. Do not merge J02.01 before that evidence is available.
+
+
+### J02.01 — Final responsive menu and viewport acceptance amendment (2026-12-23)
+
+- Restored the actual collapsed state of the mobile workspace disclosure: closed menus hide their action controls.
+- Prevented outside-click dismissal specifically when the user activates an editor command (Add Skill, Add Language, Add Field, or Add Section). This keeps the workspace panel from collapsing during the structural edit that must preserve the active control's viewport position. Other outside taps continue to dismiss the menu.
+- Replaced the broad 200px scroll allowance in the browser acceptance test with a measured bound: permitted document scroll movement is limited to the observed document-height growth caused by the inserted content, plus 3px. The separate 3px active-control viewport-position assertion remains in place.
+- Commits: `9c4ac90a0b9a87abc704bb923de13b256b2e29ef` (workspace menu behaviour); `9cb47d09b0de578b53949a07821f58d75e60cace` (measured viewport acceptance).
+- Validation status: awaiting a fresh GitHub Actions run on the amended PR head. Do not mark J02.01 complete or merge until the full workflow passes on that exact head.
