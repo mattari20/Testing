@@ -229,7 +229,10 @@ test('adding editor items preserves the current viewport without jumping to the 
 
     const checkViewportPreserved = async (button, countLocator, expectedCount, label) => {
       await button.scrollIntoViewIfNeeded();
-      const before = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
+      const before = await page.evaluate(() => ({
+        x:window.scrollX,y:window.scrollY,
+        documentHeight:document.documentElement.scrollHeight
+      }));
       const clickGeometry = await button.evaluate(node => {
         const rect = node.getBoundingClientRect();
         const x = rect.left + rect.width / 2;
@@ -283,7 +286,10 @@ test('adding editor items preserves the current viewport without jumping to the 
         throw new Error(label + ' did not produce expected content; clickGeometry=' + JSON.stringify(clickGeometry) + '; diagnostics=' + JSON.stringify(diagnostics) + '; original=' + error.message);
       }
       await page.waitForTimeout(100);
-      const after = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
+      const after = await page.evaluate(() => ({
+        x:window.scrollX,y:window.scrollY,
+        documentHeight:document.documentElement.scrollHeight
+      }));
       const newButtonTop = await button.evaluate(node => node.getBoundingClientRect().top);
       // Adding a row immediately before its action button can legitimately change
       // document scrollY through browser scroll anchoring. The user-visible
@@ -304,12 +310,10 @@ test('adding editor items preserves the current viewport without jumping to the 
       });
       assert.ok(Number.isFinite(buttonTop) && Math.abs(newButtonTop-buttonTop) <= 3,
         label + ' action must stay at the same viewport position from pointerdown (preActionabilityTop=' + buttonTopBeforeActionability + ', pointerDownTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ', viewportDiagnostics=' + JSON.stringify(viewportDiagnostics) + ')');
-      const insertedSectionHeight = label === 'Add Custom Section'
-        ? await page.locator('.editor-section-card:has(.editor-custom-title)').last().evaluate(node => node.getBoundingClientRect().height)
-        : 0;
-      const allowedScrollShift = label === 'Add Custom Section' ? insertedSectionHeight + 20 : 200;
+      const documentGrowth = Math.max(0, after.documentHeight - before.documentHeight);
+      const allowedScrollShift = documentGrowth + 3;
       assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= allowedScrollShift,
-        label + ' must not jump beyond the newly inserted content (allowed=' + allowedScrollShift + ', before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
+        label + ' must not scroll farther than the actual document growth (growth=' + documentGrowth + 'px, allowed=' + allowedScrollShift + 'px, before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
     };
 
     const skillButton = page.locator('[data-v2-editor-section="skills"] .editor-add-entry');
