@@ -225,6 +225,7 @@ test('adding editor items preserves the current viewport without jumping to the 
           sectionHeight: section?.getBoundingClientRect().height, previous: section?.previousElementSibling?.outerHTML.slice(0, 500),
           previousHeight: section?.previousElementSibling?.getBoundingClientRect().height, ancestors, siblings,
           scrollHeight: document.documentElement.scrollHeight, clientHeight: document.documentElement.clientHeight,
+          appShellChildren:(()=>{const host=document.querySelector('.app-shell');return [...(host?.children||[])].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {tag:el.tagName,className:String(el.className||'').slice(0,80),top:r.top,height:r.height,display:s.display,position:s.position,marginTop:s.marginTop,gridRow:s.gridRow};});})(),
           active: document.activeElement?.outerHTML?.slice(0, 250)};
       });
       console.log('[viewport-diagnostic]', label, JSON.stringify({buttonTop, before, after, beforeGeometry, diagnostics}));
