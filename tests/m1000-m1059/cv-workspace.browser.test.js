@@ -251,7 +251,7 @@ test('adding editor items preserves the current viewport without jumping to the 
     const addSection = page.locator('.editor-add-section');
     await addSection.scrollIntoViewIfNeeded();
     const sectionsBefore = await page.locator('[data-v2-editor-section]').count();
-    const existingSectionAnchor = page.locator('[data-v2-editor-section]').last();
+    const existingSectionAnchor = page.locator('[data-v2-editor-section]').nth(sectionsBefore - 1);
     const existingSectionTop = await existingSectionAnchor.evaluate(node => node.getBoundingClientRect().top);
     const customSectionScrollBefore = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
     await addSection.click();
