@@ -237,8 +237,19 @@ test('adding editor items preserves the current viewport without jumping to the 
       // requirement is that the action remains within a 3px viewport tolerance
       // and the page does not jump back to the section top. Small layout/scroll
       // anchoring adjustments are expected when a new row is inserted.
+      const viewportDiagnostics = await page.evaluate(() => {
+        const root = document.querySelector('[data-v2-editor-root]');
+        const form = document.querySelector('[data-v2-editor-form]');
+        return {
+          anchor: root?.dataset.v2ViewportAnchor ? JSON.parse(root.dataset.v2ViewportAnchor) : null,
+          scrollY: window.scrollY,
+          rootScrollHeight: root?.scrollHeight ?? null,
+          formScrollHeight: form?.scrollHeight ?? null,
+          activeElement: document.activeElement?.outerHTML?.slice(0,300) || null
+        };
+      });
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 3,
-        label + ' action must stay at the same viewport position (beforeTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ')');
+        label + ' action must stay at the same viewport position (beforeTop=' + buttonTop + ', afterTop=' + newButtonTop + ', beforeScroll=' + JSON.stringify(before) + ', afterScroll=' + JSON.stringify(after) + ', viewportDiagnostics=' + JSON.stringify(viewportDiagnostics) + ')');
       const insertedSectionHeight = label === 'Add Custom Section'
         ? await page.locator('.editor-section-card:has(.editor-custom-title)').last().evaluate(node => node.getBoundingClientRect().height)
         : 0;
