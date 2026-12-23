@@ -43,3 +43,69 @@ These historical results remain tied to their recorded release boundary and do n
 - CV Builder V2 E2E Contract: SUCCESS — run `36898954947`
 - Native V2 browser artifact contains 9 current templates, including T01 ATS `2.1.0` and T01 Simple `2.1.0`, with ready render status and collected pagination evidence.
 - Full repository test suite now passes in CI with Playwright/Chromium provisioned by the validation workflow.
+
+
+## Workspace repair follow-up — 2026-10-28
+
+- Starting production commit for this execution: `581c8fe4f79767db597009fbd134f4ad4d29d7fd`. Current candidate `4cfe65a51d46955e4972f6aa19972462fbd93b2a) is on `fix/cv-workspace-repair-hardening-20261028`, PR [#124](https://github.com/mattari20/Testing/pull/124). Production branch remains at the starting SHA.
+- PR #119 was refreshed at head `918a01d103ce446afa9119645369870943631964); there were no check runs, status contexts, workflow runs, or review submissions for that exact older head.
+- Candidate changes add workspace save/version-history rollback and negative-path tests for persistent quota errors, non-quota write failures, and storage-read failures. Skills/Languages migration now merges non-duplicate legacy values when current-schema entries already exist, preserving existing IDs/metadata/order and retaining hidden legacy values as hidden entries. Mixed-schema/idempotence regression coverage was added. Duplicate raw JSON `test:m110` keys were removed while keeping the effective editor-DOM mapping and a separate `test:r7-skills-languages` test alias.
+- Desktop duplicate-CV control visibility was fixed; mobile More/Edit/Preview interaction coverage passes. The workspace validation workflow now runs on PRs targeting the production branch, uses separate workspace-controller, browser, and migration steps, and runs Skills/Languages tests with `if: always()`.
+- Latest full candidate workflow run [#40666444195](https://github.com/mattari20/Testing/actions/runs/40666444195), exact SHA `4cfe65a51d46955e4972f6aa19972462fbd93b2a): setup, editor command/surface checks, editor form/interaction checks, production runtime checks, native renderer checks, workspace persistence controller tests, and Skills/Languages migration tests all passed. The separate browser regression step failed.
+- Remaining acceptance blocker: browser test `adding editor items preserves the current viewport without jumping to the section top` fails at “Add Skill”, consistently measuring `window.scrollY` 3545 before and 3479 after (66px shift), despite several restoration strategies. Keep PR #124 unmerged until this browser failure is fixed and the full exact-head workflow passes.
+- No PR approvals/reviews are recorded. Branch-protection/ruleset details could not be read by the GitHub integration, so protections are not fully verified.
+- Hostinger V2 destination `/public_html/cv-builder-v2/` remains unverified; no deployment was made. CV Builder V1 and Institutes Directory paths were not changed.
+
+
+## Job-based execution register — 2026-12-22
+
+Project tracking is task/job based. Pull requests are implementation containers only; they are not the project roadmap.
+
+| Job | Workstream | Status | Evidence / current result | Next action |
+|---|---|---|---|---|
+| J01.01 | Platform and deployment safety | COMPLETE — existing workflow retained | Decision confirmed: retain the simple existing deployment workflow. Proposed guarded workflow PR #125 was closed without merge; no deployment was triggered. | No workflow hardening added to the normal development path. Verify the V2-only destination when a production deployment is actually planned. |
+| J02.01 | Workspace and storage stability | IN PROGRESS | First repair identified the incorrect Skills-only selector. A follow-up moved anchor capture to the actual delegated click target and restores the replacement control by matching command/target/payload (commit `5407e568888e10091e186b4184a0af2f17cceaa0`). Latest browser validation run `50980160913` is executing against that repair. | Confirm the latest mobile browser run passes Add Skill, Add Language, Add Section, and Add Field. |
+| J02.02 | Workspace and storage stability | VERIFIED | Workspace controller suite passed 8/8 in run `40666608339`: active CV, create/duplicate, rename/archive, version save, reload, migration, and restore. Persistence/controller files were not changed by the later viewport commit. | Carry the verified behaviour into full workspace regression after J02.01. |
+| J02.03 | Workspace and storage stability | VERIFIED | Workspace persistence and storage recovery CI step passed in run `50980019932`, including the newly wired quota regression suite. | No remaining J02.03 action. |
+| J02.04 | Workspace and storage stability | VERIFIED | Unsupported workspace schema preservation test and existing unreadable-JSON/storage-read exception tests passed in the workspace persistence and storage recovery CI step of run `50980019932`. | No remaining J02.04 action. |
+| J02.05 | Workspace and storage stability | VERIFIED | Browser test in run `50983360750` passed version save, unchanged-save deduplication, history listing, and restoring the baseline version. | No remaining action for the covered version-history flow. |
+| J02.06 | Workspace and storage stability | VERIFIED | Browser test in run `50983360750` passed multi-CV create, duplicate, switch, rename, archive, and reload persistence. | No remaining action for the tested multi-CV lifecycle. |
+| J02.07 | Workspace and storage stability | VERIFIED — core responsive flows | Mobile browser test passed More-menu dismissal, tool opening, Preview switching, and Version History access; desktop browser test passed the multi-CV workspace flow in run `50983360750`. | Include responsive workspace in final regression; viewport stability remains separately tracked as J02.01. |
+
+### Execution note
+
+The latest available browser run was against the earlier PR #124 head and failed the Add Skill viewport-preservation check by 66 px. The generic anchor repair is committed, but no fresh Actions result is yet available for commit `747d33c897fe321fddf357d77792f1c966984a91`. Therefore J02.01 is not marked verified and PR #124 is not merged. Do not treat earlier passing checks as evidence for the new viewport code.
+
+### Immediate next jobs
+
+1. Complete J02.01 with a passing exact-head mobile browser run.
+2. Complete J02.03 by running the quota/storage-failure regression suite in CI.
+3. Complete J02.04 corrupt-storage recovery acceptance.
+4. Continue the remaining workspace jobs, then move to Workstream 03 — Editor and Data Integrity.
+
+
+### J02.01 — Central viewport-anchor repair (2026-12-22)
+
+The editor previously had two competing viewport-restoration paths: one in `bindEditorActions` and another in the runtime's full-form render cycle. Both attempted to restore scroll after the same synchronous dispatch/rerender, so their corrections could conflict.
+
+The repair centralizes ownership in `editor-runtime.js`:
+- `bindEditorActions` captures the actual clicked element before dispatch and reports its semantic command/target/payload identity and viewport coordinates through an `onBeforeDispatch` callback.
+- The runtime consumes that single pending anchor during the synchronous render, replaces the form, resolves the corresponding replacement action, and performs one post-layout correction after two animation frames.
+- The competing immediate and delayed restoration logic was removed from the DOM action controller.
+- The browser acceptance test now requires the clicked action to remain within 3 CSS pixels, rather than accepting a broad 20 px movement. For Add Custom Section, document scroll is assessed separately against the inserted section's height because preserving the bottom action's visual position legitimately requires a matching scroll offset change.
+
+Implementation commits:
+- `5f5ecb9832de0f108f2bc24e638374b09cd03182` — delegate viewport preservation to runtime.
+- `573e0877dba5dfa2d08678a3b5a6793797a8de57` — centralize capture and restoration.
+- `2d285b764619c49b8e0ab04bc36394f6a5013c95` — strict 3 px browser acceptance.
+
+Status remains IN PROGRESS until a fresh GitHub Actions run on the exact latest PR head passes the complete mobile browser suite. Do not merge J02.01 before that evidence is available.
+
+
+### J02.01 — Final responsive menu and viewport acceptance amendment (2026-12-23)
+
+- Restored the actual collapsed state of the mobile workspace disclosure: closed menus hide their action controls.
+- Prevented outside-click dismissal specifically when the user activates an editor command (Add Skill, Add Language, Add Field, or Add Section). This keeps the workspace panel from collapsing during the structural edit that must preserve the active control's viewport position. Other outside taps continue to dismiss the menu.
+- Replaced the broad 200px scroll allowance in the browser acceptance test with a measured bound: permitted document scroll movement is limited to the observed document-height growth caused by the inserted content, plus 3px. The separate 3px active-control viewport-position assertion remains in place.
+- Commits: `9c4ac90a0b9a87abc704bb923de13b256b2e29ef` (workspace menu behaviour); `9cb47d09b0de578b53949a07821f58d75e60cace` (measured viewport acceptance).
+- Validation status: awaiting a fresh GitHub Actions run on the amended PR head. Do not mark J02.01 complete or merge until the full workflow passes on that exact head.

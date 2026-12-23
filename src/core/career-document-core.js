@@ -111,7 +111,12 @@ export function setFieldDefinition(profile, sectionId, fieldId, patch = {}) {
 export function addEntry(profile, sectionId, input = {}) {
   const s = getSection(profile, sectionId);
   assert(s, 'Section not found: ' + sectionId);
-  assert(s.repeatable, 'Entries require a repeatable section.');
+  // Skills and Languages are repeatable by domain contract, even in legacy
+  // records whose section metadata omitted repeatable=true. Keep the command
+  // executor aligned with the editor renderer's supported add controls.
+  const sectionType = String(s.type || '').toLowerCase();
+  const supportsEntries = Boolean(s.repeatable) || sectionType === 'skills' || sectionType === 'languages';
+  assert(supportsEntries, 'Entries require a repeatable section.');
   const entry = normalizeEntry(input);
   entry.order = s.entries.length;
   s.entries.push(entry);

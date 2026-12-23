@@ -1,6 +1,6 @@
 import { mountEditorPage } from './editor-page-controller.js?v=20261006.2';
-import { bindEditorFields, bindEditorActions, bindEditorLifecycle } from './editor-dom-controller.js?v=20261011.6';
-import { renderEditorForm } from './editor-form-renderer.js?v=20261011.4';
+import { bindEditorFields, bindEditorActions, bindEditorLifecycle } from './editor-dom-controller.js?v=20261222.5';
+import { renderEditorForm } from './editor-form-renderer.js?v=20261222.4';
 import { bindEditorReorder } from './editor-reorder-controller.js?v=20261006.2';
 import { createEditorLivePreviewRuntime } from './editor-live-preview-runtime.js?v=20261010.4';
 import { createEditorPersistenceAdapter, createEditorRecoveryController } from '../storage/editor-persistence.js';
@@ -8,7 +8,7 @@ import { createEditorLifecycleController } from '../application/editor-lifecycle
 import { createEditorCommand } from '../application/editor-command-contract.js';
 import { createEditorSessionGuard } from './editor-session-guard.js';
 
-export const EDITOR_RUNTIME_VERSION = '1.17.0';
+export const EDITOR_RUNTIME_VERSION = '1.19.0';
 
 export function mountV2EditorRuntime(root, input = {}) {
   if (!root) throw new Error('Editor root is required.');
@@ -17,6 +17,7 @@ export function mountV2EditorRuntime(root, input = {}) {
   let actionBinding = null;
   let reorderBinding = null;
   let lifecycleBinding = null;
+  let destroyed = false;
   const previewRoot = input.preview === true ? root.querySelector('[data-v2-editor-preview-root]') : null;
   const previewRuntime = previewRoot
     ? createEditorLivePreviewRuntime(mounted.surface, previewRoot, input.previewOptions || {})
@@ -41,7 +42,15 @@ export function mountV2EditorRuntime(root, input = {}) {
   // the browser shifting the document to compensate for removed/recreated DOM nodes.
   const documentElement = root.ownerDocument?.documentElement;
   const previousOverflowAnchor = documentElement?.style?.overflowAnchor ?? '';
+  const previousRootOverflowAnchor = root.style?.overflowAnchor ?? '';
+  const editorForm = root.querySelector('[data-v2-editor-form]');
+  const previousFormOverflowAnchor = editorForm?.style?.overflowAnchor ?? '';
+  // Disable scroll anchoring on the editor subtree as well as the document.
+  // Structural Skills/Languages updates insert content above their Add buttons;
+  // browser anchoring must not counteract the runtime's explicit viewport restore.
   if (documentElement?.style) documentElement.style.overflowAnchor = 'none';
+  if (root.style) root.style.overflowAnchor = 'none';
+  if (editorForm?.style) editorForm.style.overflowAnchor = 'none';
 
   const lifecycleController = createEditorLifecycleController(mounted.surface, recoveryController, { confirmRecovery });
   const sessionGuard = createEditorSessionGuard(
@@ -50,21 +59,135 @@ export function mountV2EditorRuntime(root, input = {}) {
     input.sessionGuard || {}
   );
 
-  const render = () => {
-    fieldBinding?.destroy();
-    actionBinding?.destroy();
-    reorderBinding?.destroy();
+  let pendingViewportAnchor = null;
+  const viewportEventTrace = [];
+  const recordViewportEvent = (phase, event = null) => {
+    const target = event?.target?.closest?.('[data-v2-editor-command]') || null;
+    const rect = target?.getBoundingClientRect?.();
+    viewportEventTrace.push({
+      phase,
+      eventType:event?.type || null,
+      command:target?.dataset?.v2EditorCommand || null,
+      target:target?.dataset?.v2Target || null,
+      top:rect ? Number(rect.top.toFixed(2)) : null,
+      scrollY:root.ownerDocument?.defaultView?.scrollY ?? null,
+      time:Math.round(root.ownerDocument?.defaultView?.performance?.now?.() || 0)
+    });
+    if (viewportEventTrace.length > 30) viewportEventTrace.shift();
+    root.dataset.v2ViewportEvents = JSON.stringify(viewportEventTrace);
+  };
+  const tracePointerDown = event => recordViewportEvent('pointerdown-capture', event);
+  const tracePointerUp = event => recordViewportEvent('pointerup-capture', event);
+  const traceClick = event => recordViewportEvent('click-capture', event);
+  const traceScroll = () => recordViewportEvent('window-scroll');
+  root.addEventListener('pointerdown', tracePointerDown, true);
+  root.addEventListener('pointerup', tracePointerUp, true);
+  root.addEventListener('click', traceClick, true);
+  root.ownerDocument?.defaultView?.addEventListener('scroll', traceScroll, {passive:true});
+  // Capture the action's viewport geometry at pointer-down, before focus and
+  // click default behaviour can cause the browser to adjust the document.
+  // The command dispatcher runs later in the click event; measuring there can
+  // record an already-shifted position and make restoration preserve the wrong
+  // viewport location.
+  const captureViewportPointerDown = event => {
+    const element = event.target?.closest?.('[data-v2-editor-command]');
+    if (!element || !root.contains(element)) return;
+    const rect = element.getBoundingClientRect();
+    pendingViewportAnchor = {
+      element, top:rect.top, left:rect.left, id:element.id || '',
+      command:String(element.dataset.v2EditorCommand || ''),
+      target:String(element.dataset.v2Target || ''),
+      payload:String(element.dataset.v2Payload || '')
+    };
+    root.dataset.v2ViewportAnchor = JSON.stringify({
+      phase:'pointerdown-captured',command:pendingViewportAnchor.command,
+      connected:element.isConnected,top:rect.top,
+      scrollY:root.ownerDocument?.defaultView?.scrollY ?? null
+    });
+  };
+  root.addEventListener('pointerdown', captureViewportPointerDown, true);
+  const bindForm = form => {
+    fieldBinding?.destroy(); reorderBinding?.destroy();
+    fieldBinding = bindEditorFields(form, mounted.surface);
+    reorderBinding = bindEditorReorder(form, mounted.surface);
+  };
+  // Keep command delegation on the stable editor shell. The form's inner
+  // regions are replaced during structural renders, so binding to the form
+  // can lose the active click path while a command is being dispatched.
+  actionBinding = bindEditorActions(root, mounted.surface, {
+    onBeforeDispatch: ({element,type,target,payload}) => {
+      const rect = element.getBoundingClientRect();
+      const pointerAnchor = pendingViewportAnchor?.element === element
+        && pendingViewportAnchor.command === String(type || '')
+        ? pendingViewportAnchor
+        : null;
+      pendingViewportAnchor = pointerAnchor || {
+        element, top:rect.top, left:rect.left, id:element.id || '',
+        command:String(type || ''), target:JSON.stringify(target || {}),
+        payload:JSON.stringify(payload || {})
+      };
+      root.dataset.v2ViewportAnchor = JSON.stringify({
+        phase:pointerAnchor ? 'pointerdown-anchor-dispatched' : 'dispatch-anchor-captured',
+        command:String(type || ''),connected:element.isConnected,
+        top:pendingViewportAnchor.top,dispatchTop:rect.top,
+        scrollY:root.ownerDocument?.defaultView?.scrollY ?? null
+      });
+    }
+  });
+  const render = (command = null) => {
+    const view = root.ownerDocument?.defaultView;
+    const anchor = pendingViewportAnchor; pendingViewportAnchor = null;
     const state = mounted.surface.getState();
     const profile = state.session.application.masterProfile;
     const form = root.querySelector('[data-v2-editor-form]');
     if (form) {
+      recordViewportEvent('render-before-dom-update');
       const holder = root.ownerDocument.createElement('div');
       holder.innerHTML = renderEditorForm(mounted.surface, profile, { photoShape: input.photoShape || root.getAttribute('data-v2-photo-shape') || 'circle' }).html;
-      form.replaceChildren(...holder.childNodes);
-      fieldBinding = bindEditorFields(form, mounted.surface);
-      actionBinding = bindEditorActions(form, mounted.surface);
-      reorderBinding = bindEditorReorder(form, mounted.surface);
+      const sectionId = String(command?.target?.sectionId || '');
+      const currentSection = sectionId ? [...form.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
+      const nextSection = sectionId ? [...holder.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
+      if (currentSection && nextSection) {
+        // Structural editor actions must preserve the exact clicked control.
+        // Add Skill/Language buttons are siblings of the entries/fields region,
+        // not children of it; replacing only that region disconnects the
+        // viewport anchor and leaves browser scroll anchoring to move the page.
+        const active = anchor?.element?.isConnected && currentSection.contains(anchor.element) ? anchor.element : null;
+        if (active) {
+          const nextAction = [...nextSection.querySelectorAll('[data-v2-editor-command]')].find(node =>
+            node.dataset.v2EditorCommand === active.dataset.v2EditorCommand
+            && node.dataset.v2Target === active.dataset.v2Target
+            && node.dataset.v2Payload === active.dataset.v2Payload
+          );
+          nextAction?.replaceWith(active);
+        }
+        currentSection.replaceWith(nextSection);
+      } else if (command?.type === 'add-section') {
+        const addButton = form.querySelector('.editor-add-section');
+        const nextSections = [...holder.querySelectorAll('[data-v2-editor-section]')];
+        const newSection = nextSections.find(node => ![...form.querySelectorAll('[data-v2-editor-section]')].some(existing => existing.dataset.v2EditorSection === node.dataset.v2EditorSection));
+        if (newSection) form.insertBefore(newSection, addButton || null);
+      } else if (command?.type === 'remove-section' && sectionId) {
+        currentSection?.remove();
+      } else {
+        form.replaceChildren(...holder.childNodes);
+      }
+      bindForm(form);
+      recordViewportEvent('render-after-dom-update');
     }
+    if (anchor && view) view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
+      const connected = Boolean(anchor.element?.isConnected);
+      const beforeRestore = connected ? anchor.element.getBoundingClientRect() : null;
+      const scrollBefore = {x:view.scrollX,y:view.scrollY};
+      if (destroyed || !connected) {
+        root.dataset.v2ViewportAnchor = JSON.stringify({phase:'disconnected-before-restore',command:anchor.command,connected,scrollBefore});
+        return;
+      }
+      const dy = beforeRestore.top - anchor.top, dx = beforeRestore.left - anchor.left;
+      if (Math.abs(dy) > 1 || Math.abs(dx) > 1) view.scrollTo({top:view.scrollY + dy,left:view.scrollX + dx,behavior:'auto'});
+      const afterRestore = anchor.element.getBoundingClientRect();
+      root.dataset.v2ViewportAnchor = JSON.stringify({phase:'restored',command:anchor.command,connected,topBefore:anchor.top,topAtRestore:beforeRestore.top,topAfter:afterRestore.top,deltaY:dy,scrollBefore,scrollAfter:{x:view.scrollX,y:view.scrollY}});
+    }));
     return state;
   };
 
@@ -143,7 +266,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     const sortRelevantEntryUpdate = command?.type === 'update-entry'
       && Object.keys(command?.payload?.values || {}).some(key => ['startDate','endDate','dates'].includes(String(key)));
     if (rerenderTypes.has(command?.type) || sortRelevantEntryUpdate) {
-      render();
+      render(command);
       refreshPreview();
     }
   });
@@ -169,16 +292,24 @@ export function mountV2EditorRuntime(root, input = {}) {
     },
     render,
     destroy() {
+      destroyed = true;
       recoveryController?.flush();
       sessionGuard.destroy();
       lifecycleController.destroy();
       recoveryController?.destroy();
       fieldBinding?.destroy();
       actionBinding?.destroy();
+      root.removeEventListener('pointerdown', captureViewportPointerDown, true);
+      root.removeEventListener('pointerdown', tracePointerDown, true);
+      root.removeEventListener('pointerup', tracePointerUp, true);
+      root.removeEventListener('click', traceClick, true);
+      root.ownerDocument?.defaultView?.removeEventListener('scroll', traceScroll);
       reorderBinding?.destroy();
       lifecycleBinding?.destroy();
       previewRuntime?.destroy();
       if (documentElement?.style) documentElement.style.overflowAnchor = previousOverflowAnchor;
+      if (root.style) root.style.overflowAnchor = previousRootOverflowAnchor;
+      if (editorForm?.style) editorForm.style.overflowAnchor = previousFormOverflowAnchor;
       unsubscribe();
       mounted.destroy();
     }

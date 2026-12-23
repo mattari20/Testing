@@ -112,3 +112,21 @@ test('restore version actually rolls the editor content back',()=>{
   w.restoreVersion(id,firstVersion.id);
   assert.equal(s.getState().session.application.masterProfile.careerData.identity.fullName,'Ali Akbar');
 });
+
+test('unsupported workspace schema is preserved for future recovery',()=>{
+  const raw=JSON.stringify({
+    version:'0.9.0',
+    workspace:{version:'0.9.0',documents:[{id:'legacy-cv',title:'Legacy CV'}],activeDocumentId:'legacy-cv'},
+    versions:{}
+  });
+  let removed=false;
+  const store={
+    getItem:()=>raw,
+    setItem:()=>{throw new Error('startup must not overwrite unsupported data');},
+    removeItem:()=>{removed=true;}
+  };
+  const restored=createCVWorkspaceController({surface:surface(),storage:store});
+  assert.equal(restored.getState().documents.length,1);
+  assert.equal(store.getItem(),raw);
+  assert.equal(removed,false);
+});

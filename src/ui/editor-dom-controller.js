@@ -4,8 +4,22 @@ import { getSkillsLanguagesPresentationContract, getAllowedProficiencyForListSty
 export const EDITOR_DOM_VERSION = '1.32.0';
 
 function parseJson(value, fallback={}) {
-  try { return value ? JSON.parse(value) : fallback; }
-  catch { return fallback; }
+  if (!value) return fallback;
+  const raw = String(value);
+  // Current renderer emits URI-encoded JSON so quotes and backslashes cannot
+  // be transformed by HTML parsing or attribute escaping.
+  try {
+    const decoded = decodeURIComponent(raw);
+    if (decoded !== raw) return JSON.parse(decoded);
+  } catch {}
+  try { return JSON.parse(raw); }
+  catch {
+    // Backward compatibility for previously rendered double-escaped attributes.
+    try {
+      const normalized = raw.replace(/\\\\+"/g, '"');
+      return JSON.parse(normalized);
+    } catch { return fallback; }
+  }
 }
 function formatMonthValue(value){
   const raw=String(value||'').trim();
@@ -407,36 +421,10 @@ export function bindEditorFields(root, surface, options = {}) {
   return Object.freeze({version:EDITOR_DOM_VERSION,destroy:()=>listeners.forEach(fn=>fn())});
 }
 
-export function bindEditorActions(root, surface) {
+export function bindEditorActions(root, surface, options = {}) {
   if (!root || !surface) throw new Error('Editor root and surface are required.');
 
-  const captureScrollState = element => {
-    const view = root.ownerDocument?.defaultView;
-    const positions = [];
-    let node = element?.parentElement;
-    while (node && node !== root.ownerDocument?.documentElement) {
-      const style = view?.getComputedStyle?.(node);
-      if (style && /(auto|scroll|overlay)/.test(style.overflowY || '') &&
-          node.scrollHeight > node.clientHeight + 1) {
-        positions.push({node, top:node.scrollTop, left:node.scrollLeft});
-      }
-      node = node.parentElement;
-    }
-    return {positions, windowTop:view?.scrollY || 0, windowLeft:view?.scrollX || 0, view};
-  };
-  const restoreScrollState = state => {
-    // Adding editor content should grow the form below the current viewport.
-    // Restore every existing scroll surface exactly; never scroll to the new item.
-    state.positions.forEach(({node,top,left}) => {
-      if (node?.isConnected) {
-        node.scrollTop = top;
-        node.scrollLeft = left;
-      }
-    });
-    if (typeof state.view?.scrollTo === 'function') {
-      state.view.scrollTo(state.windowLeft, state.windowTop);
-    }
-  };
+  const onBeforeDispatch = typeof options.onBeforeDispatch === 'function' ? options.onBeforeDispatch : null;
 
   const findNewContent = (type, target) => {
     if (type === 'add-section') {
@@ -458,30 +446,83 @@ export function bindEditorActions(root, surface) {
   };
 
   const handler = event => {
-    const element = event.target?.closest?.('[data-v2-editor-command]');
-    if (!element || !root.contains(element)) return;
-    const type = element.dataset.v2EditorCommand;
-    const targetSelector = element.dataset.v2Target || '{}';
-    const target = parseJson(targetSelector);
-    const payload = parseJson(element.dataset.v2Payload);
-    const view = root.ownerDocument?.defaultView;
-    const scrollState = captureScrollState(element);
-    const originalTop = element.getBoundingClientRect().top;
-
-    surface.dispatch({type,target,payload});
-
-    const restoreActionPosition = () => {
-      // Keep the user's viewport anchored where the action was clicked.
-      // The newly inserted field and the controls beneath it flow downward naturally.
-      restoreScrollState(scrollState);
-    };
-    // Dispatch rerenders the form synchronously. Restore scroll before this click
-    // handler returns so the browser cannot paint an intermediate jumped position.
-    // Deferring this to requestAnimationFrame (especially two frames) visibly jolts.
-    restoreActionPosition();
+    // Temporary, explicit event-pipeline diagnostics: distinguish an event
+    // not reaching the root from selector resolution and command dispatch.
+    if (root.dataset) {
+      root.dataset.v2ActionClickSeen = String(Number(root.dataset.v2ActionClickSeen || 0) + 1);
+      root.dataset.v2ActionMatched = 'false';
+      root.dataset.v2ActionDispatch = 'not-started';
+    }
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    const pathCandidate = path.find(node => node?.matches?.('[data-v2-editor-command]')) || null;
+    const targetCandidate = event.target?.closest?.('[data-v2-editor-command]') || null;
+    // Older/alternate renderer markup can retain the semantic action class
+    // without the command data attributes. Resolve those known add controls
+    // from their nearest section rather than silently dropping the action.
+    const legacyCandidate = event.target?.closest?.('.editor-add-entry, .editor-add-field, .editor-add-section') || null;
+    const element = pathCandidate || targetCandidate || legacyCandidate;
+    const contained = Boolean(element && root.contains(element));
+    if (root.dataset) {
+      root.dataset.v2ActionPathLength = String(path.length);
+      root.dataset.v2ActionPathCandidate = pathCandidate ? pathCandidate.tagName + '.' + String(pathCandidate.className || '') : 'none';
+      root.dataset.v2ActionTargetCandidate = targetCandidate ? targetCandidate.tagName + '.' + String(targetCandidate.className || '') : 'none';
+      root.dataset.v2ActionLegacyCandidate = legacyCandidate ? legacyCandidate.tagName + '.' + String(legacyCandidate.className || '') : 'none';
+      root.dataset.v2ActionContained = String(contained);
+      root.dataset.v2ActionTarget = event.target?.nodeName || 'unknown';
+      root.dataset.v2ActionPathNodes = path.map(node => node?.nodeType === 1 ? node.tagName + (node.id ? '#' + node.id : '') + (typeof node.className === 'string' && node.className ? '.' + node.className.trim().replace(/\\s+/g,'.') : '') : String(node?.nodeName || node)).join(' > ');
+      root.dataset.v2ActionTargetMarkup = event.target?.outerHTML?.slice(0,500) || '';
+      root.dataset.v2ActionCoordinates = String(event.clientX) + ',' + String(event.clientY);
+    }
+    if (!element || !contained) {
+      if (root.dataset) root.dataset.v2ActionResolution = !element ? 'no-command-candidate' : 'candidate-outside-bound-root';
+      return;
+    }
+    const inferredType = element.classList?.contains('editor-add-entry') ? 'add-entry'
+      : element.classList?.contains('editor-add-field') ? 'add-field'
+      : element.classList?.contains('editor-add-section') ? 'add-section' : '';
+    const section = element.closest?.('[data-v2-editor-section]');
+    const type = element.dataset.v2EditorCommand || inferredType;
+    const target = element.dataset.v2Target ? parseJson(element.dataset.v2Target)
+      : (section ? {sectionId:section.dataset.v2EditorSection} : {});
+    const payload = element.dataset.v2Payload ? parseJson(element.dataset.v2Payload)
+      : (type === 'add-entry' ? {values:{}} : type === 'add-field' ? {type:'text',label:'New Field',value:''} : {title:'New Section',type:'custom',repeatable:false});
+    if (!type) return;
+    if (root.dataset) {
+      root.dataset.v2ActionMatched = 'true';
+      root.dataset.v2ActionResolution = type + (element.dataset.v2EditorCommand ? ':data-command' : ':semantic-fallback');
+    }
+    onBeforeDispatch?.({element,type,target,payload});
+    const diagnosticRoot = root.matches?.('[data-v2-editor-form]')
+      ? root
+      : root.querySelector?.('[data-v2-editor-form]');
+    try {
+      const nextState = surface.dispatch({type,target,payload});
+      if (root.dataset) root.dataset.v2ActionDispatch = 'completed:' + type;
+      if (diagnosticRoot?.dataset) {
+        diagnosticRoot.dataset.v2LastEditorAction = JSON.stringify({
+          type,
+          target,
+          payload,
+          sectionCounts: (nextState?.session?.application?.masterProfile?.careerData?.sections || [])
+            .map(section => ({id:section.id, entries:Array.isArray(section.entries) ? section.entries.length : 0, fields:Array.isArray(section.fields) ? section.fields.length : 0}))
+        });
+        delete diagnosticRoot.dataset.v2LastEditorActionError;
+      }
+    } catch (error) {
+      if (root.dataset) root.dataset.v2ActionDispatch = 'error:' + String(error?.message || error);
+      if (diagnosticRoot?.dataset) {
+        diagnosticRoot.dataset.v2LastEditorActionError = String(error?.stack || error?.message || error);
+        diagnosticRoot.dataset.v2LastEditorAction = JSON.stringify({type,target,payload});
+      }
+      throw error;
+    }
   };
-  root.addEventListener('click', handler);
-  return Object.freeze({destroy:()=>root.removeEventListener('click', handler)});
+  // Capture commands at the stable editor root. This guarantees the
+  // listener is on the same DOM tree as the controls and runs before any
+  // descendant handler can stop propagation. The form may be re-rendered,
+  // but the editor root remains mounted.
+  root.addEventListener('click', handler, true);
+  return Object.freeze({destroy:()=>root.removeEventListener('click', handler, true)});
 }
 
 export function bindEditorLifecycle(root, lifecycle) {
