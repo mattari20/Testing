@@ -222,6 +222,7 @@ test('adding editor items preserves the current viewport without jumping to the 
             renderedEntries: document.querySelectorAll(selector).length,
             lastAction: document.querySelector('[data-v2-editor-form]')?.dataset.v2LastEditorAction || null,
             lastActionError: document.querySelector('[data-v2-editor-form]')?.dataset.v2LastEditorActionError || null,
+            viewportAnchor: (() => { const root = document.querySelector('[data-v2-editor-root]'); return root?.dataset.v2ViewportAnchor ? JSON.parse(root.dataset.v2ViewportAnchor) : null; })(),
             eventPipeline: (() => { const root = document.querySelector('[data-v2-editor-root]'); return root ? {clickSeen:root.dataset.v2ActionClickSeen || '0', matched:root.dataset.v2ActionMatched || null, resolution:root.dataset.v2ActionResolution || null, dispatch:root.dataset.v2ActionDispatch || null, pathLength:root.dataset.v2ActionPathLength || null, pathCandidate:root.dataset.v2ActionPathCandidate || null, targetCandidate:root.dataset.v2ActionTargetCandidate || null, legacyCandidate:root.dataset.v2ActionLegacyCandidate || null, pathNodes:root.dataset.v2ActionPathNodes || null, targetMarkup:root.dataset.v2ActionTargetMarkup || null, coordinates:root.dataset.v2ActionCoordinates || null, contained:root.dataset.v2ActionContained || null, eventTarget:root.dataset.v2ActionTarget || null} : null; })(),
             editorText: document.querySelector('[data-v2-editor-form]')?.innerText?.slice(0,1200) || ''
           };
