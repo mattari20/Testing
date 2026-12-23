@@ -201,6 +201,8 @@ test('adding editor items preserves the current viewport without jumping to the 
       });
       const buttonTop = beforeGeometry.buttonTop;
       await button.click();
+      assert.equal(await page.locator('.workspace-menu').evaluate(node => node.open), true,
+        label + ' must not collapse the workspace panel during editor interaction');
       await page.waitForFunction(({selector,count}) => document.querySelectorAll(selector).length === count,
         {selector:countLocator, count:expectedCount});
       await page.waitForTimeout(100);
