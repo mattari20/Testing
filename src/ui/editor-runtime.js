@@ -72,6 +72,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     onBeforeDispatch: ({element,type,target,payload}) => {
       const rect = element.getBoundingClientRect();
       pendingViewportAnchor = { element, top:rect.top, left:rect.left, id:element.id || '', command:String(type || ''), target:JSON.stringify(target || {}), payload:JSON.stringify(payload || {}) };
+      root.dataset.v2ViewportAnchor = JSON.stringify({phase:'captured',command:String(type || ''),connected:element.isConnected,top:rect.top,scrollY:root.ownerDocument?.defaultView?.scrollY ?? null});
     }
   });
   const render = (command = null) => {
@@ -114,10 +115,17 @@ export function mountV2EditorRuntime(root, input = {}) {
       bindForm(form);
     }
     if (anchor && view) view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
-      if (destroyed || !anchor.element?.isConnected) return;
-      const rect = anchor.element.getBoundingClientRect();
-      const dy = rect.top - anchor.top, dx = rect.left - anchor.left;
+      const connected = Boolean(anchor.element?.isConnected);
+      const beforeRestore = connected ? anchor.element.getBoundingClientRect() : null;
+      const scrollBefore = {x:view.scrollX,y:view.scrollY};
+      if (destroyed || !connected) {
+        root.dataset.v2ViewportAnchor = JSON.stringify({phase:'disconnected-before-restore',command:anchor.command,connected,scrollBefore});
+        return;
+      }
+      const dy = beforeRestore.top - anchor.top, dx = beforeRestore.left - anchor.left;
       if (Math.abs(dy) > 1 || Math.abs(dx) > 1) view.scrollTo({top:view.scrollY + dy,left:view.scrollX + dx,behavior:'auto'});
+      const afterRestore = anchor.element.getBoundingClientRect();
+      root.dataset.v2ViewportAnchor = JSON.stringify({phase:'restored',command:anchor.command,connected,topBefore:anchor.top,topAtRestore:beforeRestore.top,topAfter:afterRestore.top,deltaY:dy,scrollBefore,scrollAfter:{x:view.scrollX,y:view.scrollY}});
     }));
     return state;
   };
