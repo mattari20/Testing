@@ -195,7 +195,9 @@ test('adding editor items preserves the current viewport without jumping to the 
         return {buttonTop:node.getBoundingClientRect().top,sectionTop:rect?.top,sectionHeight:rect?.height,
           sectionBottom:rect?.bottom,previous:section?.previousElementSibling?.outerHTML.slice(0,500),
           previousHeight:section?.previousElementSibling?.getBoundingClientRect().height,
-          formHeight:node.closest('[data-v2-editor-form]')?.getBoundingClientRect().height};
+          formTop:node.closest('[data-v2-editor-form]')?.getBoundingClientRect().top,
+          formHeight:node.closest('[data-v2-editor-form]')?.getBoundingClientRect().height,
+          ancestors:(()=>{const out=[];for(let el=section;el&&el!==document.documentElement;el=el.parentElement){const r=el.getBoundingClientRect();const s=getComputedStyle(el);out.push({tag:el.tagName,className:String(el.className||'').slice(0,80),top:r.top,height:r.height,display:s.display,alignItems:s.alignItems,justifyContent:s.justifyContent,transform:s.transform,scrollTop:el.scrollTop});}return out;})()};
       });
       const buttonTop = beforeGeometry.buttonTop;
       await button.click();
