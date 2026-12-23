@@ -1,6 +1,9 @@
 name: CV Workspace Validation
 
 on:
+  pull_request:
+    branches:
+      - release/cv-builder-v2-production
   push:
     branches:
       - release/cv-builder-v2-production
