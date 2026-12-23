@@ -31,7 +31,7 @@ function identityInputType(key){
   return 'text';
 }
 function identityAutocomplete(key){
-  const values={fullName:'name',jobTitle:'organization-title',email:'email',phone:'tel',location:'address-level2',website:'url',whatsapp:'tel'};
+  const values={fullName:'name',jobTitle:'organization-title',email:'email',phone:'tel',location:'address-level2',website:'url',linkedin:'url',whatsapp:'tel'};
   return values[String(key)]||'off';
 }
 function parseColorId(config){return String(config?.presentation?.themeColor||'navy');}
