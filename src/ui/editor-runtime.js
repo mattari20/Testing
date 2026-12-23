@@ -68,6 +68,42 @@ export function mountV2EditorRuntime(root, input = {}) {
     return state;
   };
 
+  const renderStructuralAddition = command => {
+    const form = root.querySelector('[data-v2-editor-form]');
+    if (!form) return false;
+    const state = mounted.surface.getState();
+    const profile = state.session.application.masterProfile;
+    const holder = root.ownerDocument.createElement('div');
+    holder.innerHTML = renderEditorForm(mounted.surface, profile, {
+      photoShape: input.photoShape || root.getAttribute('data-v2-photo-shape') || 'circle'
+    }).html;
+
+    if (command.type === 'add-section') {
+      const added = [...holder.querySelectorAll('.editor-section-card[data-v2-item-id]')]
+        .find(node => !form.querySelector('.editor-section-card[data-v2-item-id="' + CSS.escape(node.dataset.v2ItemId) + '"]'));
+      const addSectionButton = form.querySelector('.editor-add-section');
+      if (!added || !addSectionButton) return false;
+      addSectionButton.before(added);
+    } else {
+      const sectionId = String(command.target?.sectionId || '');
+      const selector = '.editor-section-card[data-v2-item-id="' + CSS.escape(sectionId) + '"]';
+      const currentSection = form.querySelector(selector);
+      const nextSection = holder.querySelector(selector);
+      if (!currentSection || !nextSection) return false;
+      const boundary = command.type === 'add-entry' ? 'entries' : 'fields';
+      const currentRegion = currentSection.querySelector('[data-v2-editor-' + boundary + ']');
+      const nextRegion = nextSection.querySelector('[data-v2-editor-' + boundary + ']');
+      if (!currentRegion || !nextRegion) return false;
+      currentRegion.replaceChildren(...nextRegion.childNodes);
+    }
+
+    fieldBinding?.destroy();
+    reorderBinding?.destroy();
+    fieldBinding = bindEditorFields(form, mounted.surface);
+    reorderBinding = bindEditorReorder(form, mounted.surface);
+    return true;
+  };
+
   if (recoveryController && persistenceOptions.autoRecover === true && recoveryController.hasRecovery()
       && !mounted.surface.getState().session.dirty) {
     const initialSession = mounted.surface.getState().session;
@@ -143,7 +179,9 @@ export function mountV2EditorRuntime(root, input = {}) {
     const sortRelevantEntryUpdate = command?.type === 'update-entry'
       && Object.keys(command?.payload?.values || {}).some(key => ['startDate','endDate','dates'].includes(String(key)));
     if (rerenderTypes.has(command?.type) || sortRelevantEntryUpdate) {
-      render();
+      const incrementallyRendered = ['add-entry','add-field','add-section'].includes(command?.type)
+        && renderStructuralAddition(command);
+      if (!incrementallyRendered) render();
       refreshPreview();
     }
   });
