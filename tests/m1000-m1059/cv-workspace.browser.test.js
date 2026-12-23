@@ -206,16 +206,25 @@ test('adding editor items preserves the current viewport without jumping to the 
       const afterButton = page.locator(button).first();
       assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= 1,
         label + ' must not change page scroll (before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
-      const diagnostics = await button.evaluate(node => ({
-        top: node.getBoundingClientRect().top,
-        height: node.getBoundingClientRect().height,
-        sectionTop: node.closest('.editor-section-card')?.getBoundingClientRect().top,
-        sectionHeight: node.closest('.editor-section-card')?.getBoundingClientRect().height,
-        parent: node.parentElement?.outerHTML.slice(0, 900),
-        scrollHeight: document.documentElement.scrollHeight,
-        clientHeight: document.documentElement.clientHeight,
-        active: document.activeElement?.outerHTML?.slice(0, 250)
-      }));
+      const diagnostics = await button.evaluate(node => {
+        const section = node.closest('.editor-section-card');
+        const form = node.closest('[data-v2-editor-form]');
+        const ancestors = [];
+        for (let current = section; current && current !== document.documentElement; current = current.parentElement) {
+          const rect = current.getBoundingClientRect();
+          const style = getComputedStyle(current);
+          ancestors.push({tag: current.tagName, id: current.id, className: String(current.className || '').slice(0, 100),
+            top: rect.top, height: rect.height, scrollTop: current.scrollTop, scrollHeight: current.scrollHeight,
+            clientHeight: current.clientHeight, display: style.display, position: style.position, overflowY: style.overflowY});
+        }
+        const siblings = [...(form?.children || [])].map(child => ({className: String(child.className || '').slice(0, 100),
+          top: child.getBoundingClientRect().top, height: child.getBoundingClientRect().height}));
+        return {top: node.getBoundingClientRect().top, sectionTop: section?.getBoundingClientRect().top,
+          sectionHeight: section?.getBoundingClientRect().height, previous: section?.previousElementSibling?.outerHTML.slice(0, 500),
+          previousHeight: section?.previousElementSibling?.getBoundingClientRect().height, ancestors, siblings,
+          scrollHeight: document.documentElement.scrollHeight, clientHeight: document.documentElement.clientHeight,
+          active: document.activeElement?.outerHTML?.slice(0, 250)};
+      });
       console.log('[viewport-diagnostic]', label, JSON.stringify({buttonTop, before, after, beforeGeometry, diagnostics}));
       const newButtonTop = diagnostics.top;
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 2,
