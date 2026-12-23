@@ -42,7 +42,15 @@ export function mountV2EditorRuntime(root, input = {}) {
   // the browser shifting the document to compensate for removed/recreated DOM nodes.
   const documentElement = root.ownerDocument?.documentElement;
   const previousOverflowAnchor = documentElement?.style?.overflowAnchor ?? '';
+  const previousRootOverflowAnchor = root.style?.overflowAnchor ?? '';
+  const editorForm = root.querySelector('[data-v2-editor-form]');
+  const previousFormOverflowAnchor = editorForm?.style?.overflowAnchor ?? '';
+  // Disable scroll anchoring on the editor subtree as well as the document.
+  // Structural Skills/Languages updates insert content above their Add buttons;
+  // browser anchoring must not counteract the runtime's explicit viewport restore.
   if (documentElement?.style) documentElement.style.overflowAnchor = 'none';
+  if (root.style) root.style.overflowAnchor = 'none';
+  if (editorForm?.style) editorForm.style.overflowAnchor = 'none';
 
   const lifecycleController = createEditorLifecycleController(mounted.surface, recoveryController, { confirmRecovery });
   const sessionGuard = createEditorSessionGuard(
@@ -223,6 +231,8 @@ export function mountV2EditorRuntime(root, input = {}) {
       lifecycleBinding?.destroy();
       previewRuntime?.destroy();
       if (documentElement?.style) documentElement.style.overflowAnchor = previousOverflowAnchor;
+      if (root.style) root.style.overflowAnchor = previousRootOverflowAnchor;
+      if (editorForm?.style) editorForm.style.overflowAnchor = previousFormOverflowAnchor;
       unsubscribe();
       mounted.destroy();
     }
