@@ -409,92 +409,14 @@ export function bindEditorFields(root, surface, options = {}) {
 
 export function bindEditorActions(root, surface) {
   if (!root || !surface) throw new Error('Editor root and surface are required.');
-
-  const captureScrollState = element => {
-    const view = root.ownerDocument?.defaultView;
-    const positions = [];
-    let node = element?.parentElement;
-    while (node && node !== root.ownerDocument?.documentElement) {
-      const style = view?.getComputedStyle?.(node);
-      if (style && /(auto|scroll|overlay)/.test(style.overflowY || '') &&
-          node.scrollHeight > node.clientHeight + 1) {
-        positions.push({node, top:node.scrollTop, left:node.scrollLeft});
-      }
-      node = node.parentElement;
-    }
-    return {positions, windowTop:view?.scrollY || 0, windowLeft:view?.scrollX || 0, view};
-  };
-  const restoreScrollState = state => {
-    // Adding editor content should grow the form below the current viewport.
-    // Restore every existing scroll surface exactly; never scroll to the new item.
-    state.positions.forEach(({node,top,left}) => {
-      if (node?.isConnected) {
-        node.scrollTop = top;
-        node.scrollLeft = left;
-      }
-    });
-    if (typeof state.view?.scrollTo === 'function') {
-      state.view.scrollTo(state.windowLeft, state.windowTop);
-    }
-  };
-
-  const findNewContent = (type, target) => {
-    if (type === 'add-section') {
-      return [...root.querySelectorAll('.editor-section-card[data-v2-item-id]')].at(-1) || null;
-    }
-    const sectionId = String(target?.sectionId || '');
-    if (!sectionId) return null;
-    const section = [...root.querySelectorAll('.editor-section-card[data-v2-item-id]')]
-      .find(node => String(node.dataset.v2ItemId || '') === sectionId);
-    if (!section) return null;
-    if (type === 'add-entry') {
-      return [...section.querySelectorAll('[data-v2-editor-entry]')].at(-1) || null;
-    }
-    if (type === 'add-field') {
-      return [...section.querySelectorAll('[data-v2-editor-field-wrapper]')].at(-1) ||
-        [...section.querySelectorAll('[data-v2-editor-field]')].at(-1) || null;
-    }
-    return null;
-  };
-
   const handler = event => {
     const element = event.target?.closest?.('[data-v2-editor-command]');
     if (!element || !root.contains(element)) return;
-    const type = element.dataset.v2EditorCommand;
-    const targetSelector = element.dataset.v2Target || '{}';
-    const target = parseJson(targetSelector);
-    const payload = parseJson(element.dataset.v2Payload);
-    const view = root.ownerDocument?.defaultView;
-    const scrollState = captureScrollState(element);
-    const originalTop = element.getBoundingClientRect().top;
-
-    surface.dispatch({type,target,payload});
-
-    const restoreActionPosition = () => {
-      // Restore the original scroll surfaces, then correct against the replacement
-      // action's actual viewport coordinate. A fixed scrollY can be clamped by the
-      // browser when a synchronous rerender changes document geometry.
-      restoreScrollState(scrollState);
-      const replacementAction = [...root.querySelectorAll('[data-v2-editor-command]')].find(node =>
-        node.dataset.v2EditorCommand === type &&
-        (node.dataset.v2Target || '{}') === targetSelector
-      );
-      if (!replacementAction || !replacementAction.isConnected) return;
-      const delta = replacementAction.getBoundingClientRect().top - originalTop;
-      if (Math.abs(delta) > 0.5 && typeof view?.scrollBy === 'function') {
-        view.scrollBy(0, delta);
-      }
-    };
-    // Run after the browser's click default actions and final layout, when the
-    // replacement control is measurable and its viewport position can be restored.
-    if (typeof view?.requestAnimationFrame === 'function') {
-      view.requestAnimationFrame(() => {
-        restoreActionPosition();
-        view.requestAnimationFrame(restoreActionPosition);
-      });
-    } else {
-      restoreActionPosition();
-    }
+    surface.dispatch({
+      type: element.dataset.v2EditorCommand,
+      target: parseJson(element.dataset.v2Target || '{}'),
+      payload: parseJson(element.dataset.v2Payload)
+    });
   };
   root.addEventListener('click', handler);
   return Object.freeze({destroy:()=>root.removeEventListener('click', handler)});
