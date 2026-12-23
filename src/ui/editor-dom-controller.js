@@ -471,18 +471,29 @@ export function bindEditorActions(root, surface) {
     surface.dispatch({type,target,payload});
 
     const restoreActionPosition = () => {
-      // Keep the user's viewport anchored where the action was clicked.
-      // The newly inserted field and the controls beneath it flow downward naturally.
+      // Restore the original scroll surfaces, then correct against the replacement
+      // action's actual viewport coordinate. A fixed scrollY can be clamped by the
+      // browser when a synchronous rerender changes document geometry.
       restoreScrollState(scrollState);
+      const replacementAction = [...root.querySelectorAll('[data-v2-editor-command]')].find(node =>
+        node.dataset.v2EditorCommand === type &&
+        (node.dataset.v2Target || '{}') === targetSelector
+      );
+      if (!replacementAction || !replacementAction.isConnected) return;
+      const delta = replacementAction.getBoundingClientRect().top - originalTop;
+      if (Math.abs(delta) > 0.5 && typeof view?.scrollBy === 'function') {
+        view.scrollBy(0, delta);
+      }
     };
-    // Dispatch rerenders the form synchronously. Restore immediately, then once
-    // more on the next frame after the browser has completed click default actions
-    // (including focus/scroll restoration) and the resulting layout.
-    restoreActionPosition();
+    // Run after the browser's click default actions and final layout, when the
+    // replacement control is measurable and its viewport position can be restored.
     if (typeof view?.requestAnimationFrame === 'function') {
       view.requestAnimationFrame(() => {
         restoreActionPosition();
+        view.requestAnimationFrame(restoreActionPosition);
       });
+    } else {
+      restoreActionPosition();
     }
   };
   root.addEventListener('click', handler);
