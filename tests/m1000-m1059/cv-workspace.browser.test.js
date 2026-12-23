@@ -197,7 +197,7 @@ test('adding editor items preserves the current viewport without jumping to the 
           previousHeight:section?.previousElementSibling?.getBoundingClientRect().height,
           formTop:node.closest('[data-v2-editor-form]')?.getBoundingClientRect().top,
           formHeight:node.closest('[data-v2-editor-form]')?.getBoundingClientRect().height,
-          ancestors:(()=>{const out=[];for(let el=section;el&&el!==document.documentElement;el=el.parentElement){const r=el.getBoundingClientRect();const s=getComputedStyle(el);out.push({tag:el.tagName,className:String(el.className||'').slice(0,80),top:r.top,height:r.height,display:s.display,alignItems:s.alignItems,justifyContent:s.justifyContent,transform:s.transform,scrollTop:el.scrollTop});}return out;})()};
+          ancestors:(()=>{const out=[];for(let el=section;el&&el!==document.documentElement;el=el.parentElement){const r=el.getBoundingClientRect();const s=getComputedStyle(el);out.push({tag:el.tagName,className:String(el.className||'').slice(0,80),top:r.top,height:r.height,display:s.display,alignItems:s.alignItems,justifyContent:s.justifyContent,transform:s.transform,scrollTop:el.scrollTop,children:[...el.children].map(child=>({tag:child.tagName,className:String(child.className||'').slice(0,70),top:child.getBoundingClientRect().top,height:child.getBoundingClientRect().height,display:getComputedStyle(child).display}))});}return out;})()};
       });
       const buttonTop = beforeGeometry.buttonTop;
       await button.click();
