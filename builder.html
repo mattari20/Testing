@@ -694,7 +694,9 @@
     // Dismiss menus after click dispatch so the intended outside control still receives its click.
     document.addEventListener('click', event => {
       if (toolbarMenu && !toolbarMenu.contains(event.target)) closeToolbarMenu();
-      if (workspaceMenu && !workspaceMenu.contains(event.target)) closeWorkspaceMenu();
+      // Keep workspace actions expanded while the user edits the CV. Collapsing
+      // this panel on every editor click changes the page geometry and moves the
+      // active editor control even though the document scroll position is stable.
     });
     window.addEventListener('resize', () => {
       if (isCompactToolbar()) closeToolbarMenu();
