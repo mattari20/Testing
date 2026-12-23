@@ -198,7 +198,18 @@ test('adding editor items preserves the current viewport without jumping to the 
       const afterButton = page.locator(button).first();
       assert.ok(Math.abs(after.x-before.x) <= 1 && Math.abs(after.y-before.y) <= 1,
         label + ' must not change page scroll (before=' + JSON.stringify(before) + ', after=' + JSON.stringify(after) + ')');
-      const newButtonTop = await button.evaluate(node => node.getBoundingClientRect().top);
+      const diagnostics = await button.evaluate(node => ({
+        top: node.getBoundingClientRect().top,
+        height: node.getBoundingClientRect().height,
+        sectionTop: node.closest('.editor-section-card')?.getBoundingClientRect().top,
+        sectionHeight: node.closest('.editor-section-card')?.getBoundingClientRect().height,
+        parent: node.parentElement?.outerHTML.slice(0, 900),
+        scrollHeight: document.documentElement.scrollHeight,
+        clientHeight: document.documentElement.clientHeight,
+        active: document.activeElement?.outerHTML?.slice(0, 250)
+      }));
+      console.log('[viewport-diagnostic]', label, JSON.stringify({buttonTop, before, after, diagnostics}));
+      const newButtonTop = diagnostics.top;
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 2,
         label + ' action must stay at the same viewport position');
     };
