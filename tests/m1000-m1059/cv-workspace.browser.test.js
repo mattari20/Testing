@@ -189,7 +189,15 @@ test('adding editor items preserves the current viewport without jumping to the 
     const checkViewportPreserved = async (button, countLocator, expectedCount, label) => {
       await button.scrollIntoViewIfNeeded();
       const before = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
-      const buttonTop = await button.evaluate(node => node.getBoundingClientRect().top);
+      const beforeGeometry = await button.evaluate(node => {
+        const section=node.closest('.editor-section-card');
+        const rect=section?.getBoundingClientRect();
+        return {buttonTop:node.getBoundingClientRect().top,sectionTop:rect?.top,sectionHeight:rect?.height,
+          sectionBottom:rect?.bottom,previous:section?.previousElementSibling?.outerHTML.slice(0,500),
+          previousHeight:section?.previousElementSibling?.getBoundingClientRect().height,
+          formHeight:node.closest('[data-v2-editor-form]')?.getBoundingClientRect().height};
+      });
+      const buttonTop = beforeGeometry.buttonTop;
       await button.click();
       await page.waitForFunction(({selector,count}) => document.querySelectorAll(selector).length === count,
         {selector:countLocator, count:expectedCount});
@@ -208,7 +216,7 @@ test('adding editor items preserves the current viewport without jumping to the 
         clientHeight: document.documentElement.clientHeight,
         active: document.activeElement?.outerHTML?.slice(0, 250)
       }));
-      console.log('[viewport-diagnostic]', label, JSON.stringify({buttonTop, before, after, diagnostics}));
+      console.log('[viewport-diagnostic]', label, JSON.stringify({buttonTop, before, after, beforeGeometry, diagnostics}));
       const newButtonTop = diagnostics.top;
       assert.ok(Math.abs(newButtonTop-buttonTop) <= 2,
         label + ' action must stay at the same viewport position');
