@@ -60,6 +60,28 @@ export function mountV2EditorRuntime(root, input = {}) {
   );
 
   let pendingViewportAnchor = null;
+  // Capture the action's viewport geometry at pointer-down, before focus and
+  // click default behaviour can cause the browser to adjust the document.
+  // The command dispatcher runs later in the click event; measuring there can
+  // record an already-shifted position and make restoration preserve the wrong
+  // viewport location.
+  const captureViewportPointerDown = event => {
+    const element = event.target?.closest?.('[data-v2-editor-command]');
+    if (!element || !root.contains(element)) return;
+    const rect = element.getBoundingClientRect();
+    pendingViewportAnchor = {
+      element, top:rect.top, left:rect.left, id:element.id || '',
+      command:String(element.dataset.v2EditorCommand || ''),
+      target:String(element.dataset.v2Target || ''),
+      payload:String(element.dataset.v2Payload || '')
+    };
+    root.dataset.v2ViewportAnchor = JSON.stringify({
+      phase:'pointerdown-captured',command:pendingViewportAnchor.command,
+      connected:element.isConnected,top:rect.top,
+      scrollY:root.ownerDocument?.defaultView?.scrollY ?? null
+    });
+  };
+  root.addEventListener('pointerdown', captureViewportPointerDown, true);
   const bindForm = form => {
     fieldBinding?.destroy(); reorderBinding?.destroy();
     fieldBinding = bindEditorFields(form, mounted.surface);
@@ -71,8 +93,21 @@ export function mountV2EditorRuntime(root, input = {}) {
   actionBinding = bindEditorActions(root, mounted.surface, {
     onBeforeDispatch: ({element,type,target,payload}) => {
       const rect = element.getBoundingClientRect();
-      pendingViewportAnchor = { element, top:rect.top, left:rect.left, id:element.id || '', command:String(type || ''), target:JSON.stringify(target || {}), payload:JSON.stringify(payload || {}) };
-      root.dataset.v2ViewportAnchor = JSON.stringify({phase:'captured',command:String(type || ''),connected:element.isConnected,top:rect.top,scrollY:root.ownerDocument?.defaultView?.scrollY ?? null});
+      const pointerAnchor = pendingViewportAnchor?.element === element
+        && pendingViewportAnchor.command === String(type || '')
+        ? pendingViewportAnchor
+        : null;
+      pendingViewportAnchor = pointerAnchor || {
+        element, top:rect.top, left:rect.left, id:element.id || '',
+        command:String(type || ''), target:JSON.stringify(target || {}),
+        payload:JSON.stringify(payload || {})
+      };
+      root.dataset.v2ViewportAnchor = JSON.stringify({
+        phase:pointerAnchor ? 'pointerdown-anchor-dispatched' : 'dispatch-anchor-captured',
+        command:String(type || ''),connected:element.isConnected,
+        top:pendingViewportAnchor.top,dispatchTop:rect.top,
+        scrollY:root.ownerDocument?.defaultView?.scrollY ?? null
+      });
     }
   });
   const render = (command = null) => {
@@ -238,6 +273,7 @@ export function mountV2EditorRuntime(root, input = {}) {
       recoveryController?.destroy();
       fieldBinding?.destroy();
       actionBinding?.destroy();
+      root.removeEventListener('pointerdown', captureViewportPointerDown, true);
       reorderBinding?.destroy();
       lifecycleBinding?.destroy();
       previewRuntime?.destroy();
