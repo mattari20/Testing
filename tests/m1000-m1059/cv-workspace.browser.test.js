@@ -244,9 +244,29 @@ test('adding editor items preserves the current viewport without jumping to the 
     const languagesBefore = await page.locator('[data-v2-editor-section="languages"] [data-v2-editor-entry]').count();
     await checkViewportPreserved(languageButton, '[data-v2-editor-section="languages"] [data-v2-editor-entry]', languagesBefore + 1, 'Add Language');
 
+    // Adding a custom section inserts a new block immediately before the
+    // Add Section button. The button is therefore expected to move down by
+    // the new block's height; use the last pre-existing section as the
+    // viewport anchor instead of asserting that the insertion button stays put.
     const addSection = page.locator('.editor-add-section');
+    await addSection.scrollIntoViewIfNeeded();
     const sectionsBefore = await page.locator('[data-v2-editor-section]').count();
-    await checkViewportPreserved(addSection, '[data-v2-editor-section]', sectionsBefore + 1, 'Add Custom Section');
+    const existingSectionAnchor = page.locator('[data-v2-editor-section]').last();
+    const existingSectionTop = await existingSectionAnchor.evaluate(node => node.getBoundingClientRect().top);
+    const customSectionScrollBefore = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
+    await addSection.click();
+    await page.waitForFunction(count => document.querySelectorAll('[data-v2-editor-section]').length === count,
+      sectionsBefore + 1);
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('.workspace-menu').evaluate(node => node.open), true,
+      'Add Custom Section must not collapse the workspace panel during editor interaction');
+    const customSectionScrollAfter = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
+    const existingSectionTopAfter = await existingSectionAnchor.evaluate(node => node.getBoundingClientRect().top);
+    assert.ok(Math.abs(customSectionScrollAfter.x-customSectionScrollBefore.x) <= 1 &&
+      Math.abs(customSectionScrollAfter.y-customSectionScrollBefore.y) <= 1,
+      'Add Custom Section must preserve the page scroll position');
+    assert.ok(Math.abs(existingSectionTopAfter-existingSectionTop) <= 2,
+      'Adding a custom section must not move the existing editor content in the viewport');
 
     const customSection = page.locator('.editor-section-card:has(.editor-custom-title)').last();
     const addField = customSection.locator('.editor-add-field');
