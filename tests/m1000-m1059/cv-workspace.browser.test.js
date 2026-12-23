@@ -186,6 +186,47 @@ test('adding editor items preserves the current viewport without jumping to the 
     await page.goto('http://127.0.0.1:' + port + '/builder.html?template=t01-modern-minimalist-cv-design_modern', {waitUntil:'networkidle'});
     await page.waitForFunction(() => window.v2ProductionReady === true);
 
+    // Controlled A/B: run the same Add Skill action from a fresh page using
+    // Playwright's locator.click() and a coordinate-based browser mouse click.
+    // The latter avoids Playwright's actionability auto-scroll. Keep this
+    // diagnostic independent from the assertions below so it identifies
+    // whether the 15px shift is introduced by the test click mechanism.
+    const runSkillClickExperiment = async mode => {
+      const experimentPage = await browser.newPage({viewport:{width:390,height:844}});
+      try {
+        await experimentPage.goto('http://127.0.0.1:' + port + '/builder.html?template=t01-modern-minimalist-cv-design_modern', {waitUntil:'networkidle'});
+        await experimentPage.waitForFunction(() => window.v2ProductionReady === true);
+        const button = experimentPage.locator('[data-v2-editor-section="skills"] .editor-add-entry');
+        await button.scrollIntoViewIfNeeded();
+        const before = await button.evaluate(node => {
+          const rect = node.getBoundingClientRect();
+          return {top:rect.top,left:rect.left,width:rect.width,height:rect.height,scrollY:window.scrollY};
+        });
+        if (mode === 'locator') {
+          await button.click();
+        } else {
+          await experimentPage.mouse.click(before.left + before.width / 2, before.top + before.height / 2);
+        }
+        await experimentPage.waitForFunction(() => {
+          const section = document.querySelector('[data-v2-editor-section="skills"]');
+          return section?.querySelectorAll('[data-v2-editor-entry]').length > 0;
+        });
+        await experimentPage.waitForTimeout(100);
+        const after = await button.evaluate(node => {
+          const rect = node.getBoundingClientRect();
+          return {top:rect.top,left:rect.left,scrollY:window.scrollY};
+        });
+        return {mode,before,after,deltaTop:after.top-before.top,deltaScroll:after.scrollY-before.scrollY};
+      } finally {
+        await experimentPage.close();
+      }
+    };
+    const clickExperiment = {
+      locator: await runSkillClickExperiment('locator'),
+      coordinate: await runSkillClickExperiment('coordinate')
+    };
+    console.log('CV_VIEWPORT_CLICK_AB_EXPERIMENT ' + JSON.stringify(clickExperiment));
+
     const checkViewportPreserved = async (button, countLocator, expectedCount, label) => {
       await button.scrollIntoViewIfNeeded();
       const before = await page.evaluate(() => ({x:window.scrollX,y:window.scrollY}));
