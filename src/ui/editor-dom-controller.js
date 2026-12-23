@@ -475,10 +475,15 @@ export function bindEditorActions(root, surface) {
       // The newly inserted field and the controls beneath it flow downward naturally.
       restoreScrollState(scrollState);
     };
-    // Dispatch rerenders the form synchronously. Restore scroll before this click
-    // handler returns so the browser cannot paint an intermediate jumped position.
-    // Deferring this to requestAnimationFrame (especially two frames) visibly jolts.
+    // Dispatch rerenders the form synchronously. Restore immediately, then once
+    // more on the next frame after the browser has completed click default actions
+    // (including focus/scroll restoration) and the resulting layout.
     restoreActionPosition();
+    if (typeof view?.requestAnimationFrame === 'function') {
+      view.requestAnimationFrame(() => {
+        restoreActionPosition();
+      });
+    }
   };
   root.addEventListener('click', handler);
   return Object.freeze({destroy:()=>root.removeEventListener('click', handler)});
