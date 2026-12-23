@@ -283,6 +283,7 @@ test('adding editor items preserves the current viewport without jumping to the 
         const form = document.querySelector('[data-v2-editor-form]');
         return {
           anchor: root?.dataset.v2ViewportAnchor ? JSON.parse(root.dataset.v2ViewportAnchor) : null,
+          viewportEvents: root?.dataset.v2ViewportEvents ? JSON.parse(root.dataset.v2ViewportEvents) : [],
           scrollY: window.scrollY,
           rootScrollHeight: root?.scrollHeight ?? null,
           formScrollHeight: form?.scrollHeight ?? null,
