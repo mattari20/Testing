@@ -86,32 +86,18 @@ export function mountV2EditorRuntime(root, input = {}) {
       const sectionId = String(command?.target?.sectionId || '');
       const currentSection = sectionId ? [...form.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
       const nextSection = sectionId ? [...holder.querySelectorAll('[data-v2-editor-section]')].find(node => node.dataset.v2EditorSection === sectionId) : null;
-      if (currentSection && nextSection && (command?.type === 'add-entry' || command?.type === 'add-field')) {
-        const regionName = command.type === 'add-entry' ? 'entries' : 'fields';
-        const currentRegion = currentSection.querySelector('[data-v2-editor-' + regionName + ']');
-        const nextRegion = nextSection.querySelector('[data-v2-editor-' + regionName + ']');
-        if (currentRegion && nextRegion) {
-          // The add-entry/add-field action button lives inside the region being
-          // replaced. Preserve the actual clicked node so the pending viewport
-          // anchor remains connected through the render and can be restored
-          // after layout. Match its semantic command identity in the new markup.
-          const active = anchor?.element?.isConnected && currentRegion.contains(anchor.element)
-            ? anchor.element
-            : null;
-          if (active) {
-            const nextAction = [...nextRegion.querySelectorAll('[data-v2-editor-command]')].find(node =>
-              node.dataset.v2EditorCommand === active.dataset.v2EditorCommand
-              && node.dataset.v2Target === active.dataset.v2Target
-              && node.dataset.v2Payload === active.dataset.v2Payload
-            );
-            nextAction?.replaceWith(active);
-          }
-          currentRegion.replaceWith(nextRegion);
-        }
-      } else if (currentSection && nextSection) {
+      if (currentSection && nextSection) {
+        // Structural editor actions must preserve the exact clicked control.
+        // Add Skill/Language buttons are siblings of the entries/fields region,
+        // not children of it; replacing only that region disconnects the
+        // viewport anchor and leaves browser scroll anchoring to move the page.
         const active = anchor?.element?.isConnected && currentSection.contains(anchor.element) ? anchor.element : null;
         if (active) {
-          const nextAction = [...nextSection.querySelectorAll('[data-v2-editor-command]')].find(node => node.dataset.v2EditorCommand === active.dataset.v2EditorCommand && node.dataset.v2Target === active.dataset.v2Target && node.dataset.v2Payload === active.dataset.v2Payload);
+          const nextAction = [...nextSection.querySelectorAll('[data-v2-editor-command]')].find(node =>
+            node.dataset.v2EditorCommand === active.dataset.v2EditorCommand
+            && node.dataset.v2Target === active.dataset.v2Target
+            && node.dataset.v2Payload === active.dataset.v2Payload
+          );
           nextAction?.replaceWith(active);
         }
         currentSection.replaceWith(nextSection);
