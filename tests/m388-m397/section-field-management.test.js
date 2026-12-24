@@ -64,14 +64,17 @@ test('section and field commands mutate the master profile and remain undoable',
 test('targeted ordering is rendered without mutating master data order', () => {
   const surface = createEditorSurface({ profileData: profileInput() });
   surface.dispatch({ type: 'reorder', target: { kind: 'section' }, payload: { order: ['education','experience'] } });
-  surface.dispatch({ type: 'reorder', target: { kind: 'field', sectionId: 'experience' }, payload: { order: ['company','role'] } });
   surface.dispatch({ type: 'reorder', target: { kind: 'entry', sectionId: 'experience' }, payload: { order: ['job1'] } });
+  surface.dispatch({ type: 'add-section', payload: { id: 'custom-order', type: 'custom', title: 'Custom Order' } });
+  surface.dispatch({ type: 'add-field', target: { sectionId: 'custom-order' }, payload: { id: 'role', label: 'Role', value: 'Engineer' } });
+  surface.dispatch({ type: 'add-field', target: { sectionId: 'custom-order' }, payload: { id: 'company', label: 'Company', value: 'Example Ltd' } });
+  surface.dispatch({ type: 'reorder', target: { kind: 'field', sectionId: 'custom-order' }, payload: { order: ['company','role'] } });
   const html = renderEditorForm(surface, surface.getState().session.application.masterProfile).html;
   assert.ok(html.indexOf('Education') < html.indexOf('Experience'));
   assert.ok(html.indexOf('data-v2-editor-field-wrapper="experience:company"') < html.indexOf('data-v2-editor-field-wrapper="experience:role"'));
   assert.deepEqual(
     surface.getState().session.application.masterProfile.careerData.sections.map(s => s.id),
-    ['experience','education']
+    ['experience','education','custom-order']
   );
 });
 
