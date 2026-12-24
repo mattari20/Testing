@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { listNativeV2Templates } from '../../src/templates/v2-native-template-catalog.js';
 
 const root=path.resolve(process.cwd());
 const evidenceDir=path.join(root,'tests/m208-m217');
@@ -25,6 +26,40 @@ try{
  const page=await browser.newPage({viewport:{width:1200,height:1000}});
  await page.goto('http://127.0.0.1:'+address.port+'/tests/browser/editor-runtime-flow.html');
  await page.waitForFunction(()=>window.editorRuntimeTestReady===true);
+
+ const nativeTemplatePaginationEvidence=[];
+ for(const item of listNativeV2Templates()){
+  const result=await page.evaluate(async(templateId)=>{
+   await window.runTemplatePreview(templateId);
+   const root=document.querySelector('#preview [data-v2-template-root]');
+   if(!root)return {rendered:false};
+   const marker=document.createElement('section');
+   marker.dataset.v2PaginationTestContinuation='true';
+   marker.style.cssText='display:block;position:relative;height:1500px;min-height:1500px;overflow:visible;padding:8px;';
+   marker.textContent='A4 continuation content '+templateId;
+   root.appendChild(marker);
+   const {createA4DocumentPagination,selectA4DocumentPage}=await import('/src/ui/a4-document-pagination.js');
+   const pagination=createA4DocumentPagination(document,root);
+   const host=document.createElement('div');
+   document.body.appendChild(host);
+   const pages=pagination.pages;
+   host.replaceChildren(...pages);
+   const selection=selectA4DocumentPage(host,2);
+   const secondPage=pages[1];
+   const continuation=secondPage?.querySelector('[data-v2-pagination-test-continuation]');
+   const markerRect=continuation?.getBoundingClientRect();
+   const pageRect=secondPage?.getBoundingClientRect();
+   const visible=Boolean(markerRect&&pageRect&&markerRect.bottom>pageRect.top&&markerRect.top<pageRect.bottom);
+   host.remove();
+   return {rendered:true,pageCount:pagination.pageCount,selectedPage:selection.currentPage,visiblePages:pages.filter(page=>!page.hidden).length,continuationVisible:visible,measuredHeight:pagination.measuredHeight};
+  },item.id);
+  assert.equal(result.rendered,true,item.id);
+  assert.ok(result.pageCount>=2,item.id+' should paginate long content');
+  assert.equal(result.selectedPage,2,item.id+' should select page two');
+  assert.equal(result.visiblePages,1,item.id+' should show one page at a time');
+  assert.equal(result.continuationVisible,true,item.id+' should show continuation content on page two');
+  nativeTemplatePaginationEvidence.push({id:item.id,...result});
+ }
 
  const template=await page.evaluate(()=>window.runTemplatePreview('t01-modern-minimalist-cv-design_modern'));
  const templateEvidence=await page.evaluate(()=>{
@@ -97,6 +132,7 @@ try{
   schemaVersion:'1.0.0',
   test:'M208-M217 integrated browser fragmentation',
   template:{id:'t01-modern-minimalist-cv-design_modern',...templateEvidence},
+  nativeTemplatePagination:nativeTemplatePaginationEvidence,
   fragmentation:browserEvidence,
   navigation:navigationEvidence,
   complete:Boolean(
