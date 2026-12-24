@@ -109,3 +109,29 @@ Status remains IN PROGRESS until a fresh GitHub Actions run on the exact latest 
 - Replaced the broad 200px scroll allowance in the browser acceptance test with a measured bound: permitted document scroll movement is limited to the observed document-height growth caused by the inserted content, plus 3px. The separate 3px active-control viewport-position assertion remains in place.
 - Commits: `9c4ac90a0b9a87abc704bb923de13b256b2e29ef` (workspace menu behaviour); `9cb47d09b0de578b53949a07821f58d75e60cace` (measured viewport acceptance).
 - Validation status: awaiting a fresh GitHub Actions run on the amended PR head. Do not mark J02.01 complete or merge until the full workflow passes on that exact head.
+
+
+## Workstream 03 — Editor and Data Integrity update (2026-12-24)
+
+The following jobs have been implemented, regression-tested, and merged into `release/cv-builder-v2-production`:
+
+| Job | Result | Merged PR | Exact-head CV Workspace Validation |
+|---|---|---:|---|
+| J03.06 — Other Sections Data Integrity | VERIFIED | #153 | Run `51530344174` — SUCCESS |
+| J03.07 — Custom Section Management Integrity | VERIFIED | #157 | Run `51531552569` — SUCCESS |
+| J03.08 — Legacy and Current Data Migration Integrity | VERIFIED | #155 | Run `51530443937` — SUCCESS |
+| J03.09 — Undo/Redo Integrity | VERIFIED | #158 | Run `51531762568` — SUCCESS |
+| J03.10 — Photo and Date Controls | VERIFIED | #159 | Run `51532116659` — SUCCESS |
+| J03.11 — Preview Synchronization | VERIFIED | #160 | Run `51532334190` — SUCCESS |
+
+Acceptance notes:
+- Projects and Achievements updates preserve unrelated values, entry identity, order, visibility, and metadata; hiding an achievement does not delete canonical data.
+- Custom-section creation, rename, removal, and reorder operations now enforce their integrity constraints. The dedicated section-management suite is part of CI.
+- Repeated Skills/Languages normalization preserves the original migration timestamp and metadata.
+- Failed editor commands roll back partial mutations; failed undo/redo restores remain retryable.
+- Date-of-birth formatting rejects impossible calendar dates. Profile-photo inputs are restricted to JPEG, PNG, and WebP and expose the documented 2 MB limit.
+- Preview template providers and preview-result creation receive isolated runtime/layout snapshots.
+
+All six jobs passed the complete CV Workspace Validation workflow on their exact PR heads. The six replacement PRs were merged; stale stacked PRs #131–#136 were closed after their replacements were merged.
+
+This verifies repository implementation and CI only. It does not close external production deployment, credential rotation/history review, V1 retirement, or other release gates. Do not infer live production acceptance from these PR merges.
