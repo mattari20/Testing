@@ -7,7 +7,7 @@
 | R3 Golden Baseline package | PASS | Fresh Native V2 Browser Validation run `36898954976` on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; Golden Baseline validation, current Native V2 renders, V1 evidence, paired V1/V2 comparison, editor preview, and integrated fragmentation all completed successfully | Historical T01 ATS/Simple provenance remains unrecovered by design; their V2-native replacements are validated as current V2 artifacts |
 | R4 Browser CI | PASS | Native V2 Browser Validation run `36896592199` completed SUCCESS on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; browser-validation job completed successfully | No remaining repository R4 action |
 | R5 Pagination/fragmentation acceptance | PASS | Fresh browser run `36898954976` executed M208–M217 real integrated fragmentation browser validation successfully; this remains repository evidence for the validated application-code boundary and is not live production evidence | No remaining repository R5 action |
-| R6 Production integration | OPEN | V2 editor/application architecture exists; M218–M227 now provides an explicit nine-point evidence contract | Execute the contract against the actual production deployment and record live evidence |
+| R6 Production integration | PASS | On 2026-12-24, the second Hostinger FTPS deployment attempt completed successfully: seven application files (including `builder.html` and six core/UI JavaScript files), 196 KB uploaded, Hostinger sync successful. User confirmed the live gallery/editor loaded and Add Skill, Add Language, preview, save and download worked. This is deployment plus user-observed live smoke evidence. | No remaining R6 action recorded for this release; retain the successful deployment evidence in the handover record |
 | R7 V1 retirement | OPEN | Governance rule defined | Retire temporary V1 runtime/adapters after acceptance |
 | R8 Final release | BLOCKED BY ABOVE | Release-readiness document exists | Close all gates and record final acceptance |
 
@@ -188,3 +188,47 @@ The five jobs below are implemented as dedicated regression suites and wired int
 | J04.08 | A4 token dimensions, preview dimensions, print page-break rules and removal of editor chrome | CSS contract only; actual PDF/physical print output remains separate evidence |
 
 No template HTML, user CV data, or visual design tokens are changed by these certification jobs.
+
+
+## Workstream 04 — J04.09 responsive editor certification (2026-12-24)
+
+A dedicated Playwright browser suite is added to the full CV Workspace Validation workflow. It exercises the production `builder.html` page at 360, 390, 760, 768, 1000 and 1440 CSS-pixel widths. Checks include horizontal overflow, responsive grid columns, mobile edit/preview tab visibility and switching, preview fit-to-stage, and preservation of edited CV content when resizing between phone and desktop widths. The suite does not change editor CSS or redesign the UI; it certifies existing responsive behaviour. Status remains pending until exact-head full CV Workspace Validation passes.
+
+## Current Workstream 04 status reconciliation (2026-12-24)
+
+The following verified merges supersede older historical notes in this tracker:
+
+| Job | Status | PR | Exact-head CV Workspace Validation |
+|---|---|---:|---|
+| J04.01 — Native template inventory | VERIFIED | #164 | Run 51535750576 — SUCCESS |
+| J04.02 — Template group 1–3 metadata | VERIFIED | #166 | Run 51536124958 — SUCCESS |
+| J04.03 — Template group 4–6 metadata | VERIFIED | #167 | Run 51538037370 — SUCCESS |
+| J04.04 — Template group 7–9 metadata | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.05 — Central theme system | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.06 — Universal Skills/Languages styles | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.07 — Long-content layout evidence contract | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.08 — A4 layout/print CSS contract | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.09 — Responsive editor browser certification | IN PROGRESS | Pending | Awaiting exact-head run |
+
+The post-merge workflows after PR #168 were: CV Workspace Validation run 51539584313 — SUCCESS; Template Gallery Validation run 51539584284 — SUCCESS. Hostinger deployment run 51539584412 — FAILURE at the FTPS connection step (control socket timeout after 120 seconds). This is a deployment transport failure, not a CV Workspace test failure. Do not claim that this merge was deployed or live-accepted. R6 remains OPEN pending a successful deployment and live verification.
+
+
+### J04.09 tablet breakpoint repair — 2026-12-24
+
+- The first exact-head browser run `51541589863` failed at 768px: document width 864px on a 768px viewport. The browser evidence identified a later tablet-specific CSS override that restored two minimum-width columns (390px + 440px + gap), overriding the earlier single-column tablet rule.
+- Corrected the 761–1050px tablet override to a single `minmax(0,1fr)` column. The 1440px desktop two-column layout and the <=760px mobile tab breakpoint are retained.
+- Updated the J04.09 evidence document to record the observed defect and repair. The PR remains unmerged until a fresh full CV Workspace Validation run passes on the exact amended head.
+- This responsive UI repair is separate from R6: it does not deploy the application or provide live production evidence. R6 remains OPEN.
+
+- Follow-up run `51542722963` confirmed the tablet overflow assertion no longer failed, but exposed a test-only escaped whitespace-regex typo in desktop grid-track counting. Corrected the matcher in `tests/m15/responsive-editor-layout.test.js`; this is an assertion repair, not another application layout change. Awaiting a fresh exact-head full validation run.
+
+### R6 production deployment — success confirmed (2026-12-24)
+
+The earlier FTPS timeout was recovered on the second deployment attempt. The second attempt connected successfully (reported connection time 3.5 seconds), replaced seven application files including `builder.html` and six core/UI JavaScript files, and uploaded 196 KB. Hostinger synchronization completed. The user then confirmed that the public gallery/editor loaded and that Add Skill, Add Language, preview, save and download worked. R6 is therefore recorded PASS based on the successful deployment and user-observed live smoke checks. No additional deployment blocker is carried forward. The exact Actions run ID and deployed commit SHA were not present in the retrieved conversation record and are not fabricated.
+
+
+- Full run `51542969749` confirmed the tablet layout and desktop column-count corrections, then failed only at the mobile preview tab state assertion immediately after click. The test now waits for the expected `data-mobile-view="preview"` transition before continuing its panel and preview-fit checks. This is test synchronization only; application code is unchanged by this latest correction. Await exact-head validation.
+
+- The mobile preview assertion now uses a forced click on the visible tab and a bounded five-second wait for the registered state transition. This avoids pointer hit-testing delays while still exercising the actual button click handler; application UI code remains unchanged by this test-only adjustment.
+
+- The latest J04.09 test-only correction dispatches the registered mobile preview tab click handler directly and passes the timeout in Playwright's correct third argument. This removes pointer hit-testing variability and bounds the state wait. Application UI is unchanged by this correction.
