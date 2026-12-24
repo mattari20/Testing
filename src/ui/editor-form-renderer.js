@@ -23,6 +23,17 @@ const PALETTE = Object.freeze([
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function attr(value){return esc(JSON.stringify(value));}
 function labelFor(key){return LABELS[String(key)]||String(key).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());}
+function identityInputType(key){
+  const value=String(key||'');
+  if(value==='email') return 'email';
+  if(value==='phone'||value==='whatsapp') return 'tel';
+  if(value==='website'||value==='linkedin') return 'url';
+  return 'text';
+}
+function identityAutocomplete(key){
+  const values={fullName:'name',jobTitle:'organization-title',email:'email',phone:'tel',location:'address-level2',website:'url',linkedin:'url',whatsapp:'tel'};
+  return values[String(key)]||'off';
+}
 function parseColorId(config){return String(config?.presentation?.themeColor||'navy');}
 function paletteById(id){return PALETTE.find(item=>item.id===id)||PALETTE[0];}
 function hasConfiguredKey(collection,key){return Array.isArray(collection)&&collection.some(value=>String(value)===String(key));}
@@ -249,7 +260,10 @@ export function renderEditorForm(surface,documentData,options={}){
       const identityVisible=!hiddenIdentityFields.includes(String(key));
       const value=identity[key]??'';
       if(key==='dateOfBirth') return '<label class="editor-identity-field'+(identityVisible?'':' is-hidden')+'"><span>'+esc(labelFor(key))+'</span><div class="editor-identity-input-wrap">'+renderIdentityDateField(key,value,identityVisible,removable)+'</div></label>';
-      return '<label class="editor-identity-field'+(identityVisible?'':' is-hidden')+'"><span>'+esc(labelFor(key))+'</span><div class="editor-identity-input-wrap"><div class="editor-identity-field-control"><input type="text" data-v2-editor-identity-field="'+esc(key)+'" aria-label="'+esc(labelFor(key))+'" value="'+esc(value)+'"'+(identityVisible?'':' disabled')+'>'+identityFieldActions(key,identityVisible,removable)+'</div></div></label>';
+      const inputType=identityInputType(key);
+      const autocomplete=identityAutocomplete(key);
+      const inputMode=key==='phone'||key==='whatsapp'?' inputmode="tel"':'';
+      return '<label class="editor-identity-field'+(identityVisible?'':' is-hidden')+'"><span>'+esc(labelFor(key))+'</span><div class="editor-identity-input-wrap"><div class="editor-identity-field-control"><input type="'+inputType+'" autocomplete="'+autocomplete+'"'+inputMode+' data-v2-editor-identity-field="'+esc(key)+'" aria-label="'+esc(labelFor(key))+'" value="'+esc(value)+'"'+(identityVisible?'':' disabled')+'>'+identityFieldActions(key,identityVisible,removable)+'</div></div></label>';
     }).join('')+'</div></section>';
   };
   const identityHtml=identityGroups.map(identityGroupHtml).join('');
