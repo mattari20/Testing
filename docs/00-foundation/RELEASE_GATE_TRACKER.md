@@ -211,3 +211,11 @@ The following verified merges supersede older historical notes in this tracker:
 | J04.09 — Responsive editor browser certification | IN PROGRESS | Pending | Awaiting exact-head run |
 
 The post-merge workflows after PR #168 were: CV Workspace Validation run 51539584313 — SUCCESS; Template Gallery Validation run 51539584284 — SUCCESS. Hostinger deployment run 51539584412 — FAILURE at the FTPS connection step (control socket timeout after 120 seconds). This is a deployment transport failure, not a CV Workspace test failure. Do not claim that this merge was deployed or live-accepted. R6 remains OPEN pending a successful deployment and live verification.
+
+
+### J04.09 tablet breakpoint repair — 2026-12-24
+
+- The first exact-head browser run `51541589863` failed at 768px: document width 864px on a 768px viewport. The browser evidence identified a later tablet-specific CSS override that restored two minimum-width columns (390px + 440px + gap), overriding the earlier single-column tablet rule.
+- Corrected the 761–1050px tablet override to a single `minmax(0,1fr)` column. The 1440px desktop two-column layout and the <=760px mobile tab breakpoint are retained.
+- Updated the J04.09 evidence document to record the observed defect and repair. The PR remains unmerged until a fresh full CV Workspace Validation run passes on the exact amended head.
+- This responsive UI repair is separate from R6: it does not deploy the application or provide live production evidence. R6 remains OPEN.
