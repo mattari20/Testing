@@ -38,6 +38,16 @@ jobs:
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
         run: npm run test:j04-03
+      - name: J04.04 template group 7-9 metadata integrity
+        run: npm run test:j04-04
+      - name: J04.05 central theme system
+        run: npm run test:j04-05
+      - name: J04.06 universal Skills and Languages presentation styles
+        run: npm run test:j04-06
+      - name: J04.07 long-content layout certification
+        run: npm run test:j04-07
+      - name: J04.08 A4 layout and print certification
+        run: npm run test:j04-08
       - name: Skills and Languages architecture validation
         run: node --test tests/m110/skills-languages-architecture.test.js
       - name: J03.09 undo and redo integrity validation
