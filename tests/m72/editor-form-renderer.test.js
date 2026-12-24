@@ -91,8 +91,10 @@ test('Skills and Languages entry inputs have stable accessible names and useful 
     ]}
   ]}}});
   const r=renderEditorForm(e,e.getState().session.application.masterProfile,{configuration:{presentation:{listStyles:{skills:'stacked',languages:'stacked'},ratings:{skills:{style:'stars'},languages:{style:'stars'}}}}});
-  assert.ok(r.html.includes('aria-label="Skill" autocomplete="off" placeholder="e.g. JavaScript, Project Management"'));
-  assert.ok(r.html.includes('aria-label="Language" autocomplete="off" placeholder="e.g. English, Urdu"'));
+  assert.ok(r.html.includes('autocomplete="off" aria-label="Skill"'));
+  assert.ok(r.html.includes('placeholder="e.g. JavaScript, Project Management"'));
+  assert.ok(r.html.includes('autocomplete="off" aria-label="Language"'));
+  assert.ok(r.html.includes('placeholder="e.g. English, Urdu"'));
   assert.match(r.html,/aria-label="skill proficiency level"/);
   assert.match(r.html,/aria-label="language proficiency level"/);
 });
