@@ -168,3 +168,8 @@ Repository CI success does not imply production deployment or external release-g
 ## J04.02 - Template group 1-3 metadata parity (2026-12-24)
 
 T01 Simple catalog version corrected from 2.1.0 to 2.1.1 to match its existing HTML root. Regression coverage checks both values. No source HTML or visual design was changed. Exact-head CV Workspace Validation is required before marking VERIFIED.
+
+
+## J04.03 - Template group 4-6 metadata integrity (2026-12-24)
+
+Fresh current-head implementation adds a dedicated automated suite for T04, T05 and T06. It checks catalog metadata, photo support, source asset existence, exact HTML root ID/version parity and supported-section parity. No HTML or visual design was changed. Visual equivalence and export evidence remain pending; exact-head full CV Workspace Validation is required before marking VERIFIED.
