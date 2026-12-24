@@ -3,6 +3,8 @@ export const A4_DOCUMENT_PAGINATION_VERSION = '1.0.0';
 export const A4_PAGE_WIDTH_PX = 793.7008;
 export const A4_PAGE_HEIGHT_PX = 1122.5197;
 
+function heightForA4Root() { return A4_PAGE_HEIGHT_PX - 2; }
+
 function normalizeDocumentRoot(root) {
   root.style.setProperty('height', 'auto', 'important');
   root.style.setProperty('min-height', '297mm', 'important');
@@ -19,7 +21,7 @@ function normalizeDocumentRoot(root) {
     const view = root.ownerDocument.defaultView;
     const style = view?.getComputedStyle?.(element);
     if (!style || style.position === 'absolute' || style.position === 'fixed') continue;
-    if (style.height === '100%' || style.height === '297mm') {
+    if (style.height === '100%' || style.height === '297mm' || (Number.parseFloat(style.height) >= heightForA4Root(element))) {
       element.style.setProperty('height', 'auto', 'important');
     }
     element.style.setProperty('max-height', 'none', 'important');
