@@ -34,6 +34,20 @@ The existing workflow `.github/workflows/deploy-cv-builder-v2.yml`:
 
 Therefore a successful deployment run is not proof that a pre-deployment backup exists or that rollback has been rehearsed.
 
+### User-supplied V2 backup archive — 2026-12-24
+
+The user supplied `cv-builder-v2 2026 12 24 1453.zip` as the current manual backup for this V2 target. The archive was inspected in an isolated local validation workspace; no live Hostinger files were changed.
+
+- Archive size: 951,543 bytes (approximately 929 KiB).
+- SHA-256: `93bfb39a6f52c127a6362286555df51c8cbe86238d0f721cfdd15e847ece0e79`.
+- ZIP CRC/integrity test: PASS; no corrupt member was reported.
+- Safe extraction test: PASS; all 1,024 files extracted successfully from 1,070 archive entries (46 directory entries).
+- Archive scope: one top-level `cv-builder-v2/` directory; no V1 directory or sibling top-level directory was present.
+- Required V2 entry files `index.html`, `builder.html`, and `README.md` are present.
+- No `.sql`, `.db`, `.sqlite`, or `.sqlite3` database dump was included. This report does not assume a database is or is not required; database backup scope must be confirmed separately if V2 depends on an external database.
+
+This verifies the archive's internal integrity and that it can be extracted. It does not independently verify the Hostinger source path, prove the archive is a complete mirror of the live directory, or demonstrate a successful restore into a safe test target.
+
 ## 3. Required V2 backup evidence
 
 Before R7.3 can pass, establish one recoverable snapshot of the current production V2 directory:
@@ -79,9 +93,9 @@ A Git revert restores source history but does not automatically restore Hostinge
 
 **R7.3 — PARTIAL, not PASS.**
 
-The Git source recovery reference and rollback procedure are documented. The current deployment workflow has no explicit backup/rollback automation, and no Hostinger backup record or integrity/restoration evidence has yet been supplied.
+The Git source recovery reference and rollback procedure are documented. A user-supplied V2 archive has passed ZIP integrity and isolated extraction checks. However, Hostinger path/provenance has not been independently inspected, no restore into a safe target has been performed, and the deployment workflow has no explicit backup/rollback automation.
 
-No production backup or restore was initiated by this task. Do not mark R7.3 PASS until the Hostinger V2 backup evidence is confirmed.
+**R7.3 remains PARTIAL.** The archive evidence closes the missing-file-archive and archive-integrity items, but it does not prove a successful restore or post-restore smoke test. No production backup or restore was initiated by this task.
 
 ## 7. Scope confirmation
 
