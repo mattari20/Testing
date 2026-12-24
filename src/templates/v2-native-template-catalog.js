@@ -42,7 +42,7 @@ const nativeTemplates = [
     id: 't01-modern-minimalist-cv-design_simple',
     skillsLanguagesPresentation: SKILLS_LANGUAGES_TEMPLATE_CONTRACTS['t01-modern-minimalist-cv-design_simple'],
     name: 'T01 Modern Minimalist CV — Simple V2',
-    version: '2.1.0',
+    version: '2.1.1',
     sourcePath: 'src/templates/assets/v2/t01-modern-minimalist-cv-design_simple.html',
     supportedSections: ['photo','contact','skills','languages','summary','experience','education'],
     careerLevel: ['Student','Fresh Graduate','Professional'],
