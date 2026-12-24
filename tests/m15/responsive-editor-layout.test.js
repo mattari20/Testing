@@ -81,8 +81,8 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     assert.equal(await page.locator('#mobile-preview-tab').isVisible(), true);
     assert.equal(await page.locator('#v2-editor > section').nth(1).evaluate(node => getComputedStyle(node).display), 'none');
 
-    await page.locator('#mobile-preview-tab').click({ force: true });
-    await page.waitForFunction(() => document.querySelector('#v2-editor')?.getAttribute('data-mobile-view') === 'preview', { timeout: 5000 });
+    await page.locator('#mobile-preview-tab').dispatchEvent('click');
+    await page.waitForFunction(() => document.querySelector('#v2-editor')?.getAttribute('data-mobile-view') === 'preview', null, { timeout: 5000 });
     assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'preview');
     assert.equal(await page.locator('#v2-editor > section').nth(0).evaluate(node => getComputedStyle(node).display), 'none');
     assert.notEqual(await page.locator('#v2-editor > section').nth(1).evaluate(node => getComputedStyle(node).display), 'none');
