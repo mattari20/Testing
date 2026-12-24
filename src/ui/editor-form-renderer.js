@@ -1,6 +1,6 @@
 import { getSkillsLanguagesPresentationContract, getAllowedProficiencyForListStyle } from '../templates/skills-languages-presentation-contract.js';
 import { PROFICIENCY_LABELS, getSkillOrLanguageProficiency } from '../core/skills-languages.js';
-export const EDITOR_FORM_RENDERER_VERSION = '1.33.0';
+export const EDITOR_FORM_RENDERER_VERSION = '1.35.0';
 
 const LABELS = Object.freeze({
   fullName:'Full Name', jobTitle:'Professional Title', email:'Email Address', phone:'Phone Number', location:'Location',
@@ -123,11 +123,38 @@ function summarySuggestionButton(section){
   return '<div class="editor-summary-tools"><button type="button" class="editor-summary-suggest" data-v2-summary-suggest>✦ Auto Suggestion</button></div>';
 }
 
+function experienceDateSortValue(value){
+  const raw=String(value??'').trim();
+  if(!raw)return null;
+  if(/^(present|current|now)$/i.test(raw))return Number.POSITIVE_INFINITY;
+  const iso=raw.match(/^(19\d{2}|20\d{2}|21\d{2})-(0[1-9]|1[0-2])$/);
+  if(iso)return Number(iso[1])*12+Number(iso[2]);
+  const named=raw.match(/^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(19\d{2}|20\d{2}|21\d{2})$/i);
+  if(named){
+    const months=['january','february','march','april','may','june','july','august','september','october','november','december'];
+    return Number(named[2])*12+months.indexOf(named[1].toLowerCase())+1;
+  }
+  const years=raw.match(/(19\d{2}|20\d{2}|21\d{2})/g);
+  return years?.length?Number(years[years.length-1])*12:null;
+}
 function sortEntriesForEditor(entries,sectionType,direction){
   const list=Array.isArray(entries)?[...entries]:[];
   if(!new Set(['experience','education']).has(String(sectionType))) return list;
-  const key=e=>{const v=e?.values||{};if(sectionType==='experience')return String(v.startDate||v.dates||'');const m=String(v.dates||v.startDate||'').match(/(19\d{2}|20\d{2}|21\d{2})/g);return m?.[0]||String(v.dates||'');};
-  return list.sort((a,b)=>{const ad=key(a),bd=key(b);if(ad!==bd)return direction==='asc'?ad.localeCompare(bd):bd.localeCompare(ad);return (Number(a.order)||0)-(Number(b.order)||0);});
+  const key=e=>{
+    const v=e?.values||{};
+    if(sectionType==='experience')return experienceDateSortValue(v.endDate)??experienceDateSortValue(v.startDate||v.dates)??String(v.startDate||v.dates||'');
+    const source=String(v.dates||v.endDate||v.startDate||'');
+    const years=source.match(/(19\d{2}|20\d{2}|21\d{2})/g);
+    return years?.length?years[years.length-1]:source;
+  };
+  return list.sort((a,b)=>{
+    const ad=key(a),bd=key(b);
+    if(ad!==bd){
+      if(typeof ad==='number'&&typeof bd==='number')return direction==='asc'?ad-bd:bd-ad;
+      return direction==='asc'?String(ad).localeCompare(String(bd)):String(bd).localeCompare(String(ad));
+    }
+    return (Number(a.order)||0)-(Number(b.order)||0);
+  });
 }
 
 function formatMonthValue(value){
@@ -159,17 +186,19 @@ function renderEntry(sectionId,entry,index,entryIds,visible=true,configuration={
     const extra=isMonthField?' inputmode="text" placeholder="February 2026" autocomplete="off"':'';
     const legacyHint=isExperience&&key==='startDate'&&!value&&values.dates?'<small class="editor-field-help">Legacy duration: '+esc(values.dates)+'. Enter Start/End month and year to replace it.</small>':'';
     const monthControls=isMonthField
-      ? '<span class="editor-month-input-wrap"><input type="text" inputmode="text" placeholder="February 2026" autocomplete="off" data-v2-editor-entry-field data-v2-entry-date="month" data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">'+
+      ? '<span class="editor-month-input-wrap"><input type="text" inputmode="text" placeholder="'+(key==='endDate'?'e.g. Present or June 2024':'e.g. March 2021')+'" autocomplete="off" data-v2-editor-entry-field data-v2-entry-date="month" data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">'+
         '<button type="button" class="editor-month-picker-button" data-v2-open-month-picker aria-label="Choose '+esc(labelFor(key))+'" title="Choose '+esc(labelFor(key))+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M7 2.8v3.4M17 2.8v3.4M3 9h18"/></svg></button>'+
         '<input type="month" class="editor-month-picker-native" data-v2-month-picker="'+esc(key)+'" aria-label="Choose '+esc(labelFor(key))+'" value="'+esc(value)+'" min="1900-01" max="2100-12"></span>'
       : '';
     const showFieldLabel = index === 0;
-    const fieldHint = type==='skills' ? 'Skill' : type==='languages' ? 'Language' : labelFor(key);
+    const fieldHint = isExperience&&key==='startDate'?'e.g. March 2021':isExperience&&key==='endDate'?'e.g. Present or June 2024':type==='skills'?'Skill':type==='languages'?'Language':labelFor(key);
+    const semanticAttrs=isExperience&&key==='company'?' autocomplete="organization"':isExperience&&key==='role'?' autocomplete="organization-title"':'';
+    const ariaLabel=' aria-label="'+esc(labelFor(key))+'"';
     return '<label class="editor-entry-field">'+(showFieldLabel?'<span>'+esc(labelFor(key))+'</span>':'')+(isMonthField
-      ? monthControls
+      ? monthControls.replace('<input type="text" inputmode="text"','<input type="text"'+ariaLabel+' inputmode="text"')
       : inputType==='textarea'
-        ? '<textarea rows="4" placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
-        : '<input type="'+inputType+'"'+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
+        ? '<textarea rows="4"'+ariaLabel+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
+        : '<input type="'+inputType+'"'+semanticAttrs+ariaLabel+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
   }).join(''):'<div class="editor-hidden-note">This entry is hidden from the CV.</div>';
   const proficiencyHtml=entryVisible&&isSkillsLanguage&&proficiencyStyle!=='off'
     ? '<label class="editor-entry-field editor-entry-proficiency">'+(index===0?'<span>Proficiency</span>':'')+'<select title="Proficiency" data-v2-editor-entry-rating data-v2-rating-section="'+esc(type)+'" data-v2-rating-entry="'+esc(entry.id)+'" aria-label="'+esc(valueKey)+' proficiency level">'+
