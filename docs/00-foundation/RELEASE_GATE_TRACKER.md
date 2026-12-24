@@ -256,3 +256,5 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - PR #169 merge commit `945429c6226b5d91a7e55c5535ec3d1c2577f745` passed post-merge CV Workspace Validation run `51544496945` and Template Gallery Validation run `51544534430`.
 - Automatic Hostinger deployment for the merged release completed successfully in run `51544534331` (Deploy production V2 — SUCCESS). This confirms the responsive tablet fix is included in the deployed V2 release. R6 remains PASS.
 - J04.09's exact-head validation run `51544276102` passed and the job is VERIFIED.
+
+- The follow-up export/import run passed the PDF/print missing-layout regression, then exposed a blank-DOCX contract defect: the blank template path was rejected by the shared validator for lacking a user document snapshot. The DOCX generator now validates mode-specific constraints before shared validation and supplies only a non-user-data sentinel to that validator; the plan/manifest remain snapshot-free. Existing tests cover blank output and reject user data in blank mode. A fresh exact-head full run is required.
