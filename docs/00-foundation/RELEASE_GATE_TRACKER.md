@@ -7,7 +7,7 @@
 | R3 Golden Baseline package | PASS | Fresh Native V2 Browser Validation run `36898954976` on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; Golden Baseline validation, current Native V2 renders, V1 evidence, paired V1/V2 comparison, editor preview, and integrated fragmentation all completed successfully | Historical T01 ATS/Simple provenance remains unrecovered by design; their V2-native replacements are validated as current V2 artifacts |
 | R4 Browser CI | PASS | Native V2 Browser Validation run `36896592199` completed SUCCESS on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; browser-validation job completed successfully | No remaining repository R4 action |
 | R5 Pagination/fragmentation acceptance | PASS | Fresh browser run `36898954976` executed M208–M217 real integrated fragmentation browser validation successfully; this remains repository evidence for the validated application-code boundary and is not live production evidence | No remaining repository R5 action |
-| R6 Production integration | OPEN | V2 editor/application architecture exists; M218–M227 now provides an explicit nine-point evidence contract | Execute the contract against the actual production deployment and record live evidence |
+| R6 Production integration | PASS | On 2026-12-24, the second Hostinger FTPS deployment attempt completed successfully: seven application files (including `builder.html` and six core/UI JavaScript files), 196 KB uploaded, Hostinger sync successful. User confirmed the live gallery/editor loaded and Add Skill, Add Language, preview, save and download worked. This is deployment plus user-observed live smoke evidence. | No remaining R6 action recorded for this release; retain the successful deployment evidence in the handover record |
 | R7 V1 retirement | OPEN | Governance rule defined | Retire temporary V1 runtime/adapters after acceptance |
 | R8 Final release | BLOCKED BY ABOVE | Release-readiness document exists | Close all gates and record final acceptance |
 
@@ -221,3 +221,8 @@ The post-merge workflows after PR #168 were: CV Workspace Validation run 5153958
 - This responsive UI repair is separate from R6: it does not deploy the application or provide live production evidence. R6 remains OPEN.
 
 - Follow-up run `51542722963` confirmed the tablet overflow assertion no longer failed, but exposed a test-only escaped whitespace-regex typo in desktop grid-track counting. Corrected the matcher in `tests/m15/responsive-editor-layout.test.js`; this is an assertion repair, not another application layout change. Awaiting a fresh exact-head full validation run.
+
+### R6 production deployment — success confirmed (2026-12-24)
+
+The earlier FTPS timeout was recovered on the second deployment attempt. The second attempt connected successfully (reported connection time 3.5 seconds), replaced seven application files including `builder.html` and six core/UI JavaScript files, and uploaded 196 KB. Hostinger synchronization completed. The user then confirmed that the public gallery/editor loaded and that Add Skill, Add Language, preview, save and download worked. R6 is therefore recorded PASS based on the successful deployment and user-observed live smoke checks. No additional deployment blocker is carried forward. The exact Actions run ID and deployed commit SHA were not present in the retrieved conversation record and are not fabricated.
+
