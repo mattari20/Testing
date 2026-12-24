@@ -19,6 +19,9 @@ function validateMode(mode) {
 export function createPdfPrintGenerationPlan(input = {}) {
   const mode = input.outputType || GENERATION_MODE.PDF;
   validateMode(mode);
+  if (!Array.isArray(input.layoutResult?.pages) || input.layoutResult.pages.length < 1) {
+    throw new Error('Export is blocked: a completed layout result with at least one page is required.');
+  }
 
   const ready = assertProductionExportReady({
     ...input,
