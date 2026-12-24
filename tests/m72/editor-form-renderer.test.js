@@ -78,3 +78,21 @@ test('experience entries sort by end month and put explicitly current roles firs
   assert.ok(current>=0&&recent>=0&&old>=0);
   assert.ok(current<recent&&recent<old);
 });
+
+
+test('Skills and Languages entry inputs have stable accessible names and useful examples',()=>{
+  const e=createEditorSurface({profileData:{careerData:{sections:[
+    {id:'skills',type:'skills',title:'Skills',repeatable:true,entries:[
+      {id:'skill-1',values:{skill:'JavaScript',proficiency:4}},
+      {id:'skill-2',values:{skill:'Project Management',proficiency:3}}
+    ]},
+    {id:'languages',type:'languages',title:'Languages',repeatable:true,entries:[
+      {id:'language-1',values:{language:'Urdu',proficiency:5}}
+    ]}
+  ]}}});
+  const r=renderEditorForm(e,e.getState().session.application.masterProfile,{configuration:{presentation:{listStyles:{skills:'stacked',languages:'stacked'},ratings:{skills:{style:'stars'},languages:{style:'stars'}}}}});
+  assert.match(r.html,/aria-label="Skill" autocomplete="off" placeholder="e\\.g\\. JavaScript, Project Management"/);
+  assert.match(r.html,/aria-label="Language" autocomplete="off" placeholder="e\\.g\\. English, Urdu"/);
+  assert.match(r.html,/aria-label="skill proficiency level"/);
+  assert.match(r.html,/aria-label="language proficiency level"/);
+});
