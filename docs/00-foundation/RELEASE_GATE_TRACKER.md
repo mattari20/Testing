@@ -219,3 +219,5 @@ The post-merge workflows after PR #168 were: CV Workspace Validation run 5153958
 - Corrected the 761–1050px tablet override to a single `minmax(0,1fr)` column. The 1440px desktop two-column layout and the <=760px mobile tab breakpoint are retained.
 - Updated the J04.09 evidence document to record the observed defect and repair. The PR remains unmerged until a fresh full CV Workspace Validation run passes on the exact amended head.
 - This responsive UI repair is separate from R6: it does not deploy the application or provide live production evidence. R6 remains OPEN.
+
+- Follow-up run `51542722963` confirmed the tablet overflow assertion no longer failed, but exposed a test-only escaped whitespace-regex typo in desktop grid-track counting. Corrected the matcher in `tests/m15/responsive-editor-layout.test.js`; this is an assertion repair, not another application layout change. Awaiting a fresh exact-head full validation run.
