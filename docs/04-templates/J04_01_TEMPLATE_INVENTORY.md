@@ -6,7 +6,7 @@
 | Template | Catalog ID suffix | Catalog version | Photo | Source asset |
 |---|---|---:|---|---|
 | T01 Modern Minimalist — ATS V2 | `t01-modern-minimalist-cv-design_ats` | 2.2.2 | No | `t01-modern-minimalist-cv-design_ats.html` |
-| T01 Modern Minimalist — Simple V2 | `t01-modern-minimalist-cv-design_simple` | 2.1.0 | Yes | `t01-modern-minimalist-cv-design_simple.html` |
+| T01 Modern Minimalist — Simple V2 | `t01-modern-minimalist-cv-design_simple` | 2.1.1 | Yes | `t01-modern-minimalist-cv-design_simple.html` |
 | T01 Modern Minimalist — Native V2 | `t01-modern-minimalist-cv-design_modern` | 2.0.0 | Yes | `t01-modern-minimalist-cv-design_modern.html` |
 | T02 Professional CV — Native V2 | `t02-professional-cv-design_modern` | 2.0.0 | Yes | `t02-professional-cv-design_modern.html` |
 | T03 Professional CV — Native V2 | `t03-professional-cv-design_modern` | 2.0.0 | Yes | `t03-professional-cv-design_modern.html` |
@@ -23,11 +23,11 @@ All nine entries declare Native V2 compatibility and supported-section metadata.
 
 ## Known follow-up
 
-The T01 Simple catalog version is 2.1.0 while its HTML root declares 2.1.1. This is a metadata parity defect assigned to J04.02; the inventory records both source facts rather than hiding the discrepancy.
+The T01 Simple catalog version was corrected to 2.1.1 to match its HTML root in J04.02.
 
 ## Acceptance
 
 - [x] Nine catalog entries identified.
 - [x] Unique IDs, required metadata, explicit evidence fields, and source-asset existence covered by `test:j04-01`.
 - [x] Pending visual/export evidence remains pending.
-- [ ] T01 Simple catalog/HTML version parity — J04.02.
+- [x] T01 Simple catalog/HTML version parity — J04.02.
