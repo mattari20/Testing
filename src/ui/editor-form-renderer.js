@@ -1,6 +1,6 @@
 import { getSkillsLanguagesPresentationContract, getAllowedProficiencyForListStyle } from '../templates/skills-languages-presentation-contract.js';
 import { PROFICIENCY_LABELS, getSkillOrLanguageProficiency } from '../core/skills-languages.js';
-export const EDITOR_FORM_RENDERER_VERSION = '1.33.0';
+export const EDITOR_FORM_RENDERER_VERSION = '1.34.0';
 
 const LABELS = Object.freeze({
   fullName:'Full Name', jobTitle:'Professional Title', email:'Email Address', phone:'Phone Number', location:'Location',
@@ -126,7 +126,7 @@ function summarySuggestionButton(section){
 function sortEntriesForEditor(entries,sectionType,direction){
   const list=Array.isArray(entries)?[...entries]:[];
   if(!new Set(['experience','education']).has(String(sectionType))) return list;
-  const key=e=>{const v=e?.values||{};if(sectionType==='experience')return String(v.startDate||v.dates||'');const m=String(v.dates||v.startDate||'').match(/(19\d{2}|20\d{2}|21\d{2})/g);return m?.[0]||String(v.dates||'');};
+  const key=e=>{const v=e?.values||{};if(sectionType==='experience')return String(v.startDate||v.dates||'');const raw=String(v.dates||v.startDate||'');const m=raw.match(/(19\d{2}|20\d{2}|21\d{2})/g);return m?.[m.length-1]||raw;};
   return list.sort((a,b)=>{const ad=key(a),bd=key(b);if(ad!==bd)return direction==='asc'?ad.localeCompare(bd):bd.localeCompare(ad);return (Number(a.order)||0)-(Number(b.order)||0);});
 }
 
@@ -164,12 +164,12 @@ function renderEntry(sectionId,entry,index,entryIds,visible=true,configuration={
         '<input type="month" class="editor-month-picker-native" data-v2-month-picker="'+esc(key)+'" aria-label="Choose '+esc(labelFor(key))+'" value="'+esc(value)+'" min="1900-01" max="2100-12"></span>'
       : '';
     const showFieldLabel = index === 0;
-    const fieldHint = type==='skills' ? 'Skill' : type==='languages' ? 'Language' : labelFor(key);
+    const fieldHint = type==='skills' ? 'Skill' : type==='languages' ? 'Language' : isEducation&&key==='dates' ? 'e.g. 2019 – 2023' : labelFor(key);\n    const educationAttributes=isEducation?' aria-label="'+esc(labelFor(key))+'"'+(key==='institution'?' autocomplete="organization"':'')+(key==='dates'?' placeholder="e.g. 2019 – 2023"':''):'';
     return '<label class="editor-entry-field">'+(showFieldLabel?'<span>'+esc(labelFor(key))+'</span>':'')+(isMonthField
       ? monthControls
       : inputType==='textarea'
-        ? '<textarea rows="4" placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
-        : '<input type="'+inputType+'"'+extra+' placeholder="'+esc(fieldHint)+'" data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
+        ? '<textarea rows="4"'+educationAttributes+(isEducation?'':' placeholder="'+esc(fieldHint)+'"')+' data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'">'+esc(value)+'</textarea>'
+        : '<input type="'+inputType+'"'+extra+educationAttributes+(isEducation&&key==='dates'?'':' placeholder="'+esc(fieldHint)+'"')+' data-v2-editor-entry-field data-v2-entry-key="'+esc(key)+'" data-v2-entry-target="'+attr({sectionId,entryId:entry.id})+'" value="'+esc(inputValue)+'">')+legacyHint+'</label>';
   }).join(''):'<div class="editor-hidden-note">This entry is hidden from the CV.</div>';
   const proficiencyHtml=entryVisible&&isSkillsLanguage&&proficiencyStyle!=='off'
     ? '<label class="editor-entry-field editor-entry-proficiency">'+(index===0?'<span>Proficiency</span>':'')+'<select title="Proficiency" data-v2-editor-entry-rating data-v2-rating-section="'+esc(type)+'" data-v2-rating-entry="'+esc(entry.id)+'" aria-label="'+esc(valueKey)+' proficiency level">'+
