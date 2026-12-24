@@ -4,7 +4,7 @@
 **Target:** Production `builder.html` editor
 
 ## Scope
-A dedicated Playwright suite validates the existing responsive editor without changing its layout or visual design.
+A dedicated Playwright suite validates responsive editor behaviour and fixes a confirmed tablet-width layout defect.
 
 ## Browser coverage
 The test opens the production builder page and checks these viewport widths:
@@ -13,6 +13,11 @@ The test opens the production builder page and checks these viewport widths:
 - 768px — just above mobile tab breakpoint
 - 1000px — tablet/single-column boundary
 - 1440px — desktop two-column layout
+
+## Defect found and corrected
+The first real-browser run exposed horizontal overflow at 768px. An older tablet-specific CSS override, declared later in the stylesheet, replaced the earlier single-column rule with two minimum-width columns (390px and 440px). The combined minimum widths plus the gap exceeded the viewport.
+
+The tablet override now uses a single `minmax(0,1fr)` editor column from 761px through 1050px. The existing desktop two-column layout above 1050px and mobile Edit/Preview tab behaviour at and below 760px are retained. The change is limited to the responsive grid rule; it does not alter template markup or CV data.
 
 ## Assertions
 - No horizontal document overflow at the tested widths.
@@ -24,7 +29,4 @@ The test opens the production builder page and checks these viewport widths:
 - Form and preview return to the desktop two-column presentation at 1440px.
 
 ## Evidence boundary
-This is real-browser responsive interaction and geometry evidence for the tested breakpoints. It does not certify every browser/device combination, operating-system text scaling, or physical print output. No editor CSS, template HTML, or CV data schema is changed.
-
-## Acceptance
-Mark VERIFIED only after the complete CV Workspace Validation workflow passes on the exact PR head.
+This is real-browser responsive interaction and geometry evidence for the tested breakpoints. It does not certify every browser/device combination, operating-system text scaling, or physical print output. Acceptance requires the complete CV Workspace Validation workflow to pass on the exact current PR head.
