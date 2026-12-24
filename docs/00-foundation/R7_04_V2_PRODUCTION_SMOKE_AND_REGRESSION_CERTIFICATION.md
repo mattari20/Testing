@@ -37,7 +37,7 @@ The owner supplied the temporary V2 URL: https://estudent.pk/cv-builder-v2/
 
 The assistant's browser retrieval and direct HTTP request failed in its own execution environment (internal access error and DNS name-resolution failure). These failures were environment-specific and did not establish a production outage.
 
-The owner then supplied a browser screenshot showing the exact temporary URL in the address bar and the live V2 landing page rendered successfully. The screenshot visibly confirms the V2 page header, Browse Templates navigation, main hero content, Create My CV and Browse All Templates controls, feature cards, and How it works section. This is owner-provided visual evidence for the landing-page load only; it does not independently certify navigation actions or downstream editor functions.
+The owner supplied browser screenshots showing the exact temporary URL and the V2 landing page rendered successfully. Further screenshots show `/templates.html` with 9 listed templates, search and career-level/industry/style filters, template cards and Preview/Build Online controls; a template preview modal with sample CV content and supported-section list; and `/builder.html?template=t01-modern-minimalist-cv-design_simple` and `/builder.html?template=t06-professional-cv-graphic-designer_modern` with the editor shell, workspace entries, version history, editor controls and live A4 preview. These screenshots establish that those pages and views rendered in the owner's browser. They do not independently prove that each control, persistence operation, export or responsive breakpoint functions correctly.
 
 ## 5. Production smoke-test checklist
 
@@ -46,8 +46,9 @@ A browser session that can access the exact temporary V2 URL must be observed be
 | Test | Expected result | Status |
 |---|---|---|
 | V2 landing/entry page loads | No server error, blank screen, or broken assets | PASS — owner-provided browser screenshot shows the exact temporary URL and rendered landing page |
-| Template gallery loads | Current template cards and previews render | NOT TESTED |
-| Open a template in the editor | Editor initializes with the selected template | NOT TESTED |
+| Template gallery loads | Current template cards and previews render | PASS — owner screenshots show 9 templates, filters, cards and Preview/Build Online controls |
+| Open a template in the editor | Editor initializes with the selected template | PASS — owner screenshots show T01 and T06 editor pages with the selected template and A4 preview |
+| Template preview modal | Preview opens with sample content and supported-section information | PASS — owner screenshot shows the preview modal and section list |
 | Edit profile and add a skill/language | Controls respond and content appears in preview | NOT TESTED |
 | Save and reload | Saved CV remains available after reload | NOT TESTED |
 | Preview synchronization | Preview reflects the latest editor changes | NOT TESTED |
@@ -63,7 +64,7 @@ Use a disposable test CV and avoid entering real personal information during smo
 
 **R7.4 — PARTIAL.**
 
-The V2 landing/entry page is confirmed PASS from the owner's screenshot of the exact temporary URL. The assistant's earlier access failure was limited to its own execution environment and is not evidence of a production outage. The remaining gallery, editor, save/reload, preview, long-content, export/import, and responsive checks are still NOT TESTED in this evidence record.
+The V2 landing page, template gallery rendering, template preview modal, and editor page rendering are confirmed PASS from the owner's screenshots. The assistant's earlier access failure was limited to its own execution environment and is not evidence of a production outage. Functional save/reload, preview synchronization under edits, long-content pagination, PDF/print, DOCX boundary, import/export recovery, and responsive checks remain NOT TESTED in this evidence record.
 
 To continue R7.4, observe the remaining checklist items in the owner's browser session and record their outcomes.
 
