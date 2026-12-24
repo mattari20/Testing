@@ -48,6 +48,8 @@ jobs:
         run: npm run test:j04-07
       - name: J04.08 A4 layout and print certification
         run: npm run test:j04-08
+      - name: J04.09 responsive editor browser certification
+        run: npm run test:j04-09
       - name: Skills and Languages architecture validation
         run: node --test tests/m110/skills-languages-architecture.test.js
       - name: J03.09 undo and redo integrity validation
