@@ -39,13 +39,17 @@ test('A4 pagination creates selectable continuation pages from a long native tem
       window.__paginationSource = root;
     });
     const result = await page.evaluate(async () => {
-      const { createA4DocumentPagination, mountA4DocumentPages } = await import('/a4-document-pagination.js');
+      const { createA4DocumentPagination, mountA4DocumentPages, selectA4DocumentPage } = await import('/a4-document-pagination.js');
       const pagination = createA4DocumentPagination(document, window.__paginationSource);
-      const mounted = mountA4DocumentPages(document.querySelector('#preview'), pagination, 1);
-      return { pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight, mountedCount: mounted.pageCount };
+      const container = document.querySelector('#preview');
+      const mounted = mountA4DocumentPages(container, pagination, 1);
+      const selected = selectA4DocumentPage(container, 2);
+      return { pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight, mountedCount: mounted.pageCount, selectedPage: selected.currentPage, visiblePages: [...container.querySelectorAll('[data-page-number]')].filter(node => !node.hidden).length };
     });
     assert.equal(result.pageCount, 2);
     assert.equal(result.mountedCount, 2);
+    assert.equal(result.selectedPage, 2);
+    assert.equal(result.visiblePages, 1);
     const secondPage = await page.evaluate(() => {
       const pages = [...document.querySelectorAll('#preview [data-page-number]')];
       pages[1].hidden = false;
