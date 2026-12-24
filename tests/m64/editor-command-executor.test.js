@@ -135,6 +135,47 @@ test('hiding a skill preserves its name and individual proficiency',()=>{
 });
 
 
+test('projects updates preserve unrelated values, entry identity, ordering, visibility, and metadata',()=>{
+  const session=createEditorSession({profileData:{careerData:{sections:[
+    {id:'projects',type:'projects',title:'Projects',repeatable:true,entries:[
+      {id:'project-1',values:{name:'Student Portal',role:'Developer',description:'Original'},visibility:true,order:4,metadata:{source:'manual'}}
+    ]}
+  ]}}});
+  const out=executeEditorCommand(session,createEditorCommand({
+    type:COMMAND_TYPE.UPDATE_ENTRY,
+    target:{sectionId:'projects',entryId:'project-1'},
+    payload:{values:{description:'Updated description'}}
+  }));
+  const entry=out.application.masterProfile.careerData.sections[0].entries[0];
+  assert.equal(entry.id,'project-1');
+  assert.deepEqual(entry.values,{name:'Student Portal',role:'Developer',description:'Updated description'});
+  assert.equal(entry.order,4);
+  assert.equal(entry.visibility,true);
+  assert.deepEqual(entry.metadata,{source:'manual'});
+});
+
+test('hiding achievements changes targeted visibility without deleting canonical achievement data',()=>{
+  const session=createEditorSession({profileData:{careerData:{sections:[
+    {id:'achievements',type:'achievements',title:'Achievements',repeatable:true,entries:[
+      {id:'award-1',values:{title:'Dean List',date:'2025',description:'Academic distinction'},visibility:true,order:2,metadata:{source:'user'}}
+    ]}
+  ]}}});
+  const out=executeEditorCommand(session,createEditorCommand({
+    type:COMMAND_TYPE.SET_VISIBILITY,
+    target:{kind:'entry',sectionId:'achievements',entryId:'award-1'},
+    payload:{visible:false}
+  }));
+  const entry=out.application.masterProfile.careerData.sections[0].entries[0];
+  assert.ok(out.application.targetedCV.configuration.hiddenEntries.includes('achievements:award-1'));
+  assert.deepEqual(entry.values,{title:'Dean List',date:'2025',description:'Academic distinction'});
+  assert.equal(entry.id,'award-1');
+  assert.equal(entry.order,2);
+  assert.deepEqual(entry.metadata,{source:'user'});
+});
+
+
+
+
 test('custom section creation rejects blank titles, duplicate IDs, and core section types',()=>{
   const session=createEditorSession({profileData:{careerData:{sections:[{id:'custom-1',type:'custom',title:'Awards'}]}}});
   assert.throws(()=>executeEditorCommand(session,createEditorCommand({
