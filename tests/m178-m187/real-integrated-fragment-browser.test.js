@@ -61,6 +61,21 @@ try{
   nativeTemplatePaginationEvidence.push({id:item.id,...result});
  }
 
+ const columnPlacementEvidence=await page.evaluate(async()=>{
+  const {resolveNativeTemplateColumns}=await import('/src/render/native-v2-template-renderer.js');
+  const root=document.createElement('div');
+  root.style.cssText='display:grid;grid-template-columns:64mm 1fr;width:210mm;position:absolute;left:-10000px;top:0';
+  root.innerHTML='<aside class="simple-side"></aside><main class="simple-main"></main>';
+  document.body.appendChild(root);
+  const columns=resolveNativeTemplateColumns(root);
+  const result={leftTag:columns.left.tagName,rightTag:columns.right.tagName,leftX:columns.left.getBoundingClientRect().left,rightX:columns.right.getBoundingClientRect().left};
+  root.remove();
+  return result;
+ });
+ assert.equal(columnPlacementEvidence.leftTag,'ASIDE','visual left column must be resolved from geometry');
+ assert.equal(columnPlacementEvidence.rightTag,'MAIN','visual right column must be resolved from geometry');
+ assert.ok(columnPlacementEvidence.leftX<columnPlacementEvidence.rightX);
+
  const template=await page.evaluate(()=>window.runTemplatePreview('t01-modern-minimalist-cv-design_modern'));
  const templateEvidence=await page.evaluate(()=>{
   const root=document.querySelector('#preview [data-v2-template-root],#preview [data-v2-template-id]');
@@ -133,10 +148,13 @@ try{
   test:'M208-M217 integrated browser fragmentation',
   template:{id:'t01-modern-minimalist-cv-design_modern',...templateEvidence},
   nativeTemplatePagination:nativeTemplatePaginationEvidence,
+  columnPlacement:columnPlacementEvidence,
   fragmentation:browserEvidence,
   navigation:navigationEvidence,
   complete:Boolean(
    templateEvidence.rendered &&
+   columnPlacementEvidence.leftTag==='ASIDE' &&
+   columnPlacementEvidence.rightTag==='MAIN' &&
    browserEvidence.pageCount>1 &&
    browserEvidence.fragmentCount>0 &&
    browserEvidence.pages.every(item=>Math.abs(item.width-794)<=2 && item.height<=1125 && item.scrollHeight<=item.height+2) &&
