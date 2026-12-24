@@ -359,6 +359,11 @@
     "test:final-product-browser": "node --test tests/m1000-m1059/cv-final-product.browser.test.js",
     "test:final-product": "npm run test:final-product-browser",
     "test:j04-01": "node --test tests/m15/template-inventory-integrity.test.js",
-    "test:j04-03": "node --test tests/m15/template-group-4-6-metadata.test.js"
+    "test:j04-03": "node --test tests/m15/template-group-4-6-metadata.test.js",
+    "test:j04-04": "node --test tests/m15/template-group-7-9-metadata.test.js",
+    "test:j04-05": "node --test tests/m15/theme-system.test.js",
+    "test:j04-06": "node --test tests/m15/skills-languages-style.test.js",
+    "test:j04-07": "node --test tests/m15/long-content-layout.test.js",
+    "test:j04-08": "node --test tests/m15/a4-layout-certification.test.js"
   }
 }
