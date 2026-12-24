@@ -68,7 +68,7 @@ test('targeted ordering is rendered without mutating master data order', () => {
   surface.dispatch({ type: 'reorder', target: { kind: 'entry', sectionId: 'experience' }, payload: { order: ['job1'] } });
   const html = renderEditorForm(surface, surface.getState().session.application.masterProfile).html;
   assert.ok(html.indexOf('Education') < html.indexOf('Experience'));
-  assert.ok(html.indexOf('Company') < html.indexOf('Role'));
+  assert.ok(html.indexOf('data-v2-editor-field-wrapper="experience:company"') < html.indexOf('data-v2-editor-field-wrapper="experience:role"'));
   assert.deepEqual(
     surface.getState().session.application.masterProfile.careerData.sections.map(s => s.id),
     ['experience','education']
