@@ -252,3 +252,18 @@ test('language migration trims names, clamps proficiency, and preserves explicit
   assert.equal(migrated.entries[1].visibility,false);
   assert.deepEqual(migrated.entries[0].metadata,{origin:'manual'});
 });
+
+
+test('repeated Skills and Languages migration preserves the original migration timestamp and custom metadata',()=>{
+  for(const [type,key,value] of [['skills','skill','JavaScript'],['languages','language','English']]){
+    const first=migrateSkillsLanguagesSection({
+      id:type,type,title:type,fields:[{id:'legacy',value}],entries:[],
+      metadata:{migratedAt:'2026-02-01T00:00:00.000Z',customFlag:'keep'}
+    });
+    const second=migrateSkillsLanguagesSection(first);
+    assert.equal(second.metadata.migratedAt,'2026-02-01T00:00:00.000Z');
+    assert.equal(second.metadata.customFlag,'keep');
+    assert.deepEqual(second.entries.map(entry=>entry.values[key]),[value]);
+    assert.equal(second.entries[0].id,first.entries[0].id);
+  }
+});

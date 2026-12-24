@@ -69,7 +69,7 @@ export function migrateSkillsLanguagesSection(section, legacyRatings={}) {
     metadata: {
       ...(isObject(section.metadata) ? clone(section.metadata) : {}),
       skillsLanguagesSchema: SKILLS_LANGUAGES_SCHEMA_VERSION,
-      migratedAt: new Date().toISOString()
+      migratedAt: String(section.metadata?.migratedAt || new Date().toISOString())
     }
   };
 }
