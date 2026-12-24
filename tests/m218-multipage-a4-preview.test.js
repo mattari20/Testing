@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 test('A4 pagination creates selectable continuation pages from a long native template root', async () => {
-  const sourcePath = new URL('../../src/ui/a4-document-pagination.js', import.meta.url);
+  const sourcePath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
   const server = createServer(async (request, response) => {
     try {
       if (request.url === '/') {
@@ -13,8 +13,9 @@ test('A4 pagination creates selectable continuation pages from a long native tem
         response.end('<!doctype html><html><head></head><body></body></html>');
         return;
       }
+      const moduleSource = await readFile(sourcePath);
       response.writeHead(200, { 'content-type': 'text/javascript' });
-      response.end(await readFile(sourcePath));
+      response.end(moduleSource);
     } catch (error) {
       response.writeHead(500);
       response.end(String(error));
