@@ -48,7 +48,7 @@ test('editor can add, edit, remove and duplicate entries', () => {
 
 test('section and field commands mutate the master profile and remain undoable', () => {
   const surface = createEditorSurface({ profileData: profileInput() });
-  surface.dispatch({ type: 'add-section', payload: { id: 'skills', title: 'Skills', type: 'skills' } });
+  surface.dispatch({ type: 'add-section', payload: { id: 'skills', title: 'Skills', type: 'custom' } });
   surface.dispatch({ type: 'set-section-title', target: { sectionId: 'skills' }, payload: { title: 'Technical Skills' } });
   surface.dispatch({ type: 'add-field', target: { sectionId: 'skills' }, payload: { id: 'python', label: 'Python', value: 'Advanced' } });
   surface.dispatch({ type: 'set-field-definition', target: { sectionId: 'skills', fieldId: 'python' }, payload: { label: 'Python Level', type: 'text' } });
@@ -64,14 +64,17 @@ test('section and field commands mutate the master profile and remain undoable',
 test('targeted ordering is rendered without mutating master data order', () => {
   const surface = createEditorSurface({ profileData: profileInput() });
   surface.dispatch({ type: 'reorder', target: { kind: 'section' }, payload: { order: ['education','experience'] } });
-  surface.dispatch({ type: 'reorder', target: { kind: 'field', sectionId: 'experience' }, payload: { order: ['company','role'] } });
   surface.dispatch({ type: 'reorder', target: { kind: 'entry', sectionId: 'experience' }, payload: { order: ['job1'] } });
+  surface.dispatch({ type: 'add-section', payload: { id: 'custom-order', type: 'custom', title: 'Custom Order' } });
+  surface.dispatch({ type: 'add-field', target: { sectionId: 'custom-order' }, payload: { id: 'role', label: 'Role', value: 'Engineer' } });
+  surface.dispatch({ type: 'add-field', target: { sectionId: 'custom-order' }, payload: { id: 'company', label: 'Company', value: 'Example Ltd' } });
+  surface.dispatch({ type: 'reorder', target: { kind: 'field', sectionId: 'custom-order' }, payload: { order: ['company','role'] } });
   const html = renderEditorForm(surface, surface.getState().session.application.masterProfile).html;
   assert.ok(html.indexOf('Education') < html.indexOf('Experience'));
-  assert.ok(html.indexOf('Company') < html.indexOf('Role'));
+  assert.ok(html.indexOf('data-v2-editor-field-wrapper="custom-order:company"') < html.indexOf('data-v2-editor-field-wrapper="custom-order:role"'));
   assert.deepEqual(
     surface.getState().session.application.masterProfile.careerData.sections.map(s => s.id),
-    ['experience','education']
+    ['experience','education','custom-order']
   );
 });
 
