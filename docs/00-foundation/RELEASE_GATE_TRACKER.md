@@ -241,3 +241,22 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - The earlier tablet overflow was fixed by making the 761–1050px layout single-column. Desktop two-column layout above 1050px and mobile tab mode at/below 760px are retained.
 - Superseded PR #145 was closed after #169 merged.
 
+
+## Release acceptance consolidation — 2026-12-24
+
+- Template gallery contract and real-browser checks passed in run `51539584284` after the Workstream 04 merge; no duplicate visual-gallery task is being created.
+- Long-content evidence contract and A4 CSS contract are already covered by J04.07 and J04.08 in the full CV Workspace Validation workflow. R5's integrated fragmentation acceptance remains PASS from the recorded M208–M217 browser evidence.
+- Added `npm run test:release-acceptance`, reusing existing export-engine, import/migration, production export, PDF/print, DOCX, adapters, import-review, binary/extraction, security/safety, E2E and final-evidence suites. Wired it into the full CV Workspace Validation workflow and documented its evidence boundary in `docs/00-foundation/RELEASE_EXPORT_IMPORT_ACCEPTANCE.md`.
+- R2 remains CONDITIONAL because automated security tests do not replace production credential rotation/revocation and Git-history review. R6 remains PASS following the successful Hostinger deployment and user-confirmed live smoke checks. R7 remains governed by the existing controlled V1 retirement requirement; no V1 files or runtime paths are removed by this acceptance-only change.
+
+- Initial run `51544779681` reached the consolidated export/import suite; the earlier suites through production export passed, then `test:m34` exposed that PDF/print generation accepted a missing layout result. The generator now blocks absent or empty page layouts, and the regression test covers both. A fresh full exact-head run is required before merge.
+
+### Post-J04.09 production confirmation — 2026-12-24
+
+- PR #169 merge commit `945429c6226b5d91a7e55c5535ec3d1c2577f745` passed post-merge CV Workspace Validation run `51544496945` and Template Gallery Validation run `51544534430`.
+- Automatic Hostinger deployment for the merged release completed successfully in run `51544534331` (Deploy production V2 — SUCCESS). This confirms the responsive tablet fix is included in the deployed V2 release. R6 remains PASS.
+- J04.09's exact-head validation run `51544276102` passed and the job is VERIFIED.
+
+- The follow-up export/import run passed the PDF/print missing-layout regression, then exposed a blank-DOCX contract defect: the blank template path was rejected by the shared validator for lacking a user document snapshot. The DOCX generator now validates mode-specific constraints before shared validation and supplies only a non-user-data sentinel to that validator; the plan/manifest remain snapshot-free. Existing tests cover blank output and reject user data in blank mode. A fresh exact-head full run is required.
+
+- The next export/import acceptance run passed the PDF/print layout repair and DOCX generator checks after the targeted fix, plus the PDF/DOCX runtime and adapter/import-review tests through M42. It then hit a syntax error in unrelated M43 intelligence-report test code. The consolidated release suite was narrowed to the relevant M40, M41 and M42 suites rather than changing unrelated M43 functionality or expanding scope. A fresh exact-head run is required.

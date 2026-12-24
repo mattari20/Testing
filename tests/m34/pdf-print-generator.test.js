@@ -27,6 +27,7 @@ test('creates print artifact manifest',()=>{
  assert.equal(m.artifactType,EXPORT_TYPE.PRINT);
  assert.equal(m.binaryGeneration,'browser-print-boundary');
 });
-test('blocks generation when layout is missing',()=>{
+test('blocks generation when layout is missing or contains no pages',()=>{
  assert.throws(()=>createPdfPrintGenerationPlan({...base,layoutResult:null}),/Export is blocked|layout/i);
+ assert.throws(()=>createPdfPrintGenerationPlan({...base,layoutResult:{pages:[]}}),/Export is blocked|layout/i);
 });
