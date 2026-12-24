@@ -62,6 +62,8 @@ jobs:
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-quota
       - name: Mobile browser workspace regressions
         run: npm run test:cv-workspace-browser
+      - name: Export, import, PDF/DOCX and release security acceptance
+        run: npm run test:release-acceptance
       - name: Skills and Languages migration regressions
         if: always()
         run: npm run test:r7-skills-languages
