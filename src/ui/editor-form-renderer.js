@@ -164,7 +164,8 @@ function renderEntry(sectionId,entry,index,entryIds,visible=true,configuration={
         '<input type="month" class="editor-month-picker-native" data-v2-month-picker="'+esc(key)+'" aria-label="Choose '+esc(labelFor(key))+'" value="'+esc(value)+'" min="1900-01" max="2100-12"></span>'
       : '';
     const showFieldLabel = index === 0;
-    const fieldHint = type==='skills' ? 'Skill' : type==='languages' ? 'Language' : isEducation&&key==='dates' ? 'e.g. 2019 – 2023' : labelFor(key);\n    const educationAttributes=isEducation?' aria-label="'+esc(labelFor(key))+'"'+(key==='institution'?' autocomplete="organization"':'')+(key==='dates'?' placeholder="e.g. 2019 – 2023"':''):'';
+    const fieldHint = type==='skills' ? 'Skill' : type==='languages' ? 'Language' : isEducation&&key==='dates' ? 'e.g. 2019 – 2023' : labelFor(key);
+    const educationAttributes=isEducation?' aria-label="'+esc(labelFor(key))+'"'+(key==='institution'?' autocomplete="organization"':'')+(key==='dates'?' placeholder="e.g. 2019 – 2023"':''):'';
     return '<label class="editor-entry-field">'+(showFieldLabel?'<span>'+esc(labelFor(key))+'</span>':'')+(isMonthField
       ? monthControls
       : inputType==='textarea'
