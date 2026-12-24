@@ -56,7 +56,7 @@ A browser session that can access the exact temporary V2 URL must be observed be
 | Restore completion | Selected prior version is restored and prior editor state remains in history | PASS — owner screenshot shows “Previous CV version restored. Your previous editor state was preserved in history.” |
 | Save and reload | Saved CV remains available after a full browser reload | PASS — owner reports performing a hard refresh; screenshot after reload shows the T06 template still selected, both workspace CV entries, version history count, populated editor/profile photo and rendered A4 preview. This confirms the saved workspace state was retained through the hard refresh in the same browser profile |
 | Preview synchronization | Preview reflects the latest editor changes | NOT TESTED |
-| Long-content / multi-page CV | Content flows through pages without clipping or missing sections | NOT TESTED |
+| Long-content / multi-page CV | Content flows through multiple A4 pages without clipping or missing sections | FAIL — owner supplied two screenshots after scrolling both editor and preview panes to their ends. Preview still reports “Page 1 of 1” while custom-section content continues below the first-page layout; no second page is generated or available in navigation |
 | Print / PDF export | A4 output is generated and page layout is usable | PASS — owner supplied the exported PDF; the attachment opens and contains one rendered page with the selected template styling, profile photo, and CV sections (contact, personal information, skills, languages, objective, education and experience). The file is one page. Minor content/data presentation anomalies visible in the supplied CV (e.g. “NationalityPakistani”, “Gitub”, and a reversed-looking experience date range) are recorded as CV content/data quality observations, not attributed to PDF export without a separate editor-vs-PDF comparison |
 | DOCX export | Export path behaves according to the documented runtime boundary | NOT AVAILABLE / OUT OF SCOPE — template preview explicitly says “DOCX: Not listed”; owner confirms DOCX export is not available yet. Do not treat this as a regression or failed test; retest when DOCX is implemented and included in scope |
 | Import/export recovery | Supported export can be downloaded and re-imported without data loss | NOT TESTED |
@@ -64,7 +64,21 @@ A browser session that can access the exact temporary V2 URL must be observed be
 
 Use a disposable test CV and avoid entering real personal information during smoke testing.
 
-## 6. Evidence boundary and result
+## 6. Multi-page preview failure and source diagnosis
+
+### Live evidence
+
+The owner supplied two screenshots after scrolling both the editor and preview panes fully to their ends. The preview remains labelled “Page 1 of 1”, while custom sections and their fields continue beyond the first A4 page content. No second page is present in the page selector. This confirms a live multi-page preview failure, not merely a scroll-position issue.
+
+### Source-level diagnosis
+
+Inspection of the release branch source shows the live editor preview path in `src/ui/editor-live-preview-runtime.js` calls `renderNativeTemplateSource(...)`, wraps the returned single `rendered.root` in one `.v2-preview-stage`, and replaces the preview root with that single stage. This path does not call the existing content extraction/pagination/multi-page mounting pipeline (including `editor-preview-content-runtime-v2.js` / `editor-preview-fragment-runtime.js`).
+
+The page counter in `builder.html` counts elements carrying `[data-page-number]`; if none exist, it assigns page number 1 to the single `[data-v2-template-root]`. Therefore the observed “Page 1 of 1” is consistent with the current live integration rendering a single template root rather than generating multiple page elements.
+
+This is a source-level diagnosis consistent with the live screenshots. A code repair and real-browser regression test are required; no source code was changed as part of this documentation update.
+
+## 7. Evidence boundary and result
 
 **R7.4 — PARTIAL.**
 
