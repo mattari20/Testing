@@ -24,6 +24,9 @@ function normalizeDocumentRoot(root) {
     if (style.height === '100%' || style.height === '297mm' || (Number.parseFloat(style.height) >= heightForA4Root(element))) {
       element.style.setProperty('height', 'auto', 'important');
     }
+    if (element.scrollHeight > element.clientHeight + 2 && (style.overflowY !== 'visible' || style.overflowX !== 'visible')) {
+      element.style.setProperty('overflow', 'visible', 'important');
+    }
     element.style.setProperty('max-height', 'none', 'important');
   }
 }
