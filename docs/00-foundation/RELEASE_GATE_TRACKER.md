@@ -241,3 +241,10 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - The earlier tablet overflow was fixed by making the 761–1050px layout single-column. Desktop two-column layout above 1050px and mobile tab mode at/below 760px are retained.
 - Superseded PR #145 was closed after #169 merged.
 
+
+## Release acceptance consolidation — 2026-12-24
+
+- Template gallery contract and real-browser checks passed in run `51539584284` after the Workstream 04 merge; no duplicate visual-gallery task is being created.
+- Long-content evidence contract and A4 CSS contract are already covered by J04.07 and J04.08 in the full CV Workspace Validation workflow. R5's integrated fragmentation acceptance remains PASS from the recorded M208–M217 browser evidence.
+- Added `npm run test:release-acceptance`, reusing existing export-engine, import/migration, production export, PDF/print, DOCX, adapters, import-review, binary/extraction, security/safety, E2E and final-evidence suites. Wired it into the full CV Workspace Validation workflow and documented its evidence boundary in `docs/00-foundation/RELEASE_EXPORT_IMPORT_ACCEPTANCE.md`.
+- R2 remains CONDITIONAL because automated security tests do not replace production credential rotation/revocation and Git-history review. R6 remains PASS following the successful Hostinger deployment and user-confirmed live smoke checks. R7 remains governed by the existing controlled V1 retirement requirement; no V1 files or runtime paths are removed by this acceptance-only change.
