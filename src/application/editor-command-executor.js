@@ -73,9 +73,25 @@ export function executeEditorCommand(editorSession,command){
       else if(target.kind==='asset')setTargetedAssetVisibility(targetedCV,target.assetId,p.visible);
       else if(target.kind==='identity'){const key=String(target.key||'');if(!key)throw new Error('Identity key is required.');const list=Array.isArray(targetedCV.configuration.hiddenIdentityFields)?targetedCV.configuration.hiddenIdentityFields:[];targetedCV.configuration.hiddenIdentityFields=p.visible?removeFromList(list,key):Array.from(new Set([...list,key]));touch(targetedCV);}
       else throw new Error('Visibility target kind is required.'); break;
-    case COMMAND_TYPE.ADD_SECTION:addSection(masterProfile,p);break;
+    case COMMAND_TYPE.ADD_SECTION:{
+      const title=String(p.title??'').trim();
+      if(!title)throw new Error('Section title is required.');
+      const type=String(p.type||'custom');
+      if(type!=='custom')throw new Error('Only custom sections can be added.');
+      const requestedId=String(p.id||'').trim();
+      if(requestedId&&masterProfile.careerData.sections.some(section=>String(section.id)===requestedId))throw new Error('Section ID already exists.');
+      addSection(masterProfile,{...p,id:requestedId||undefined,type,title});
+      break;
+    }
     case COMMAND_TYPE.REMOVE_SECTION:{const section=findSection(masterProfile,target.sectionId);if(section&&CORE_SECTION_TYPES.has(String(section.type)))throw new Error('Core CV sections cannot be removed.');removeSection(masterProfile,target.sectionId);cleanupTargetedConfiguration(targetedCV,target.sectionId);touch(targetedCV);break;}
-    case COMMAND_TYPE.SET_SECTION_TITLE:{const section=findSection(masterProfile,target.sectionId);if(section&&CORE_SECTION_TYPES.has(String(section.type)))throw new Error('Core CV section headings are fixed.');setSectionTitle(masterProfile,target.sectionId,p.title);break;}
+    case COMMAND_TYPE.SET_SECTION_TITLE:{
+      const section=findSection(masterProfile,target.sectionId);
+      if(section&&CORE_SECTION_TYPES.has(String(section.type)))throw new Error('Core CV section headings are fixed.');
+      const title=String(p.title??'').trim();
+      if(!title)throw new Error('Section title cannot be empty.');
+      setSectionTitle(masterProfile,target.sectionId,title);
+      break;
+    }
     case COMMAND_TYPE.ADD_FIELD:addField(masterProfile,target.sectionId,p);break;
     case COMMAND_TYPE.REMOVE_FIELD:{const section=findSection(masterProfile,target.sectionId);if(section&&String(section.type)==='summary'&&Array.isArray(section.fields)&&section.fields.length<=1)throw new Error('Professional Summary must keep one field. Use Hide instead.');removeField(masterProfile,target.sectionId,target.fieldId);cleanupTargetedConfiguration(targetedCV,target.sectionId,target.fieldId);touch(targetedCV);break;}
     case COMMAND_TYPE.SET_FIELD_DEFINITION:setFieldDefinition(masterProfile,target.sectionId,target.fieldId,p);break;
@@ -83,7 +99,12 @@ export function executeEditorCommand(editorSession,command){
     case COMMAND_TYPE.REMOVE_ENTRY:{const section=findSection(masterProfile,target.sectionId);if(!section)throw new Error('Section not found: '+target.sectionId);const before=section.entries.length;section.entries=section.entries.filter(e=>e.id!==target.entryId);if(section.entries.length===before)throw new Error('Entry not found: '+target.entryId);section.entries.forEach((entry,index)=>entry.order=index);targetedCV.configuration.hiddenEntries=(targetedCV.configuration.hiddenEntries||[]).filter(key=>key!==String(target.sectionId)+':'+String(target.entryId));targetedCV.configuration.entryOrder[target.sectionId]=(targetedCV.configuration.entryOrder[target.sectionId]||[]).filter(id=>id!==String(target.entryId));touch(masterProfile);break;}
     case COMMAND_TYPE.DUPLICATE_ENTRY:duplicateEntry(masterProfile,target.sectionId,target.entryId);break;
     case COMMAND_TYPE.REORDER:
-      if(target.kind==='section')setSectionOrder(targetedCV,p.order);
+      if(target.kind==='section'){
+        const existing=masterProfile.careerData.sections.map(section=>String(section.id));
+        const order=Array.isArray(p.order)?p.order.map(String):[];
+        if(order.length!==existing.length||new Set(order).size!==existing.length||existing.some(id=>!order.includes(id)))throw new Error('Section order must include every existing section exactly once.');
+        setSectionOrder(targetedCV,order);
+      }
       else if(target.kind==='field')setFieldOrder(targetedCV,target.sectionId,p.order);
       else if(target.kind==='entry')setEntryOrder(targetedCV,target.sectionId,p.order);
       else throw new Error('Reorder target kind is required.'); break;
