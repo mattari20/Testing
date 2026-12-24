@@ -38,3 +38,5 @@ Pending the full CV Workspace Validation run on the exact PR head that introduce
 
 ## Defect found during acceptance
 The first consolidated run exposed a real PDF/print boundary gap: the generator could return a ready plan when no completed layout result (or no pages) was supplied. PDF/print generation now rejects missing or empty page layouts before creating a plan. The regression test covers both cases. This is a targeted correctness repair, not a new feature.
+
+The next acceptance run also exposed a blank-DOCX boundary defect: the blank template path removed its document snapshot before passing through a validator that required a snapshot for every format. The DOCX generator now validates mode-specific requirements first and uses a non-user-data blank sentinel only for the shared production validation boundary. The returned plan and manifest still contain no user document snapshot. Existing tests cover blank output, rejection of user-data snapshots in blank mode, and generated DOCX requiring a real snapshot.
