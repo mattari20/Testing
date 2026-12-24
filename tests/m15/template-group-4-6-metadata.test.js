@@ -19,7 +19,10 @@ test('J04.03 T04-T06 catalog metadata matches native HTML roots and declared cap
     assert.equal(template.compatibility, 'v2-compatible');
     assert.equal(template.photo?.supported, true, id + ' must declare photo support');
     assert.ok(Array.isArray(template.supportedSections) && template.supportedSections.length > 0);
-    assert.ok(template.capabilities && template.capabilities.nativeContract === true);
+    assert.ok(template.capabilities && typeof template.capabilities === 'object');
+    for (const key of ['v1VisualEquivalence', 'browserMeasurement', 'paginationEvidence', 'exportEvidence']) {
+      assert.ok(Object.hasOwn(template.capabilities, key), id + ' must explicitly declare ' + key);
+    }
     assert.ok(template.discovery?.searchable === true);
     assert.ok(Array.isArray(template.discovery.tags) && template.discovery.tags.length > 0);
 
