@@ -365,6 +365,7 @@
     "test:j04-06": "node --test tests/m15/skills-languages-style.test.js",
     "test:j04-07": "node --test tests/m15/long-content-layout.test.js",
     "test:j04-08": "node --test tests/m15/a4-layout-certification.test.js",
+    "test:multipage-a4": "node --test tests/m218-multipage-a4-preview.test.js",
     "test:j04-09": "node --test tests/m15/responsive-editor-layout.test.js",
     "test:release-acceptance": "npm run test:m6 && npm run test:m7 && npm run test:m33 && npm run test:m34 && npm run test:m35 && npm run test:m36-m39 && npm run test:m40 && npm run test:m41 && npm run test:m42 && npm run test:m44-m47 && npm run test:m48-m51 && npm run test:m56-m59"
   }
