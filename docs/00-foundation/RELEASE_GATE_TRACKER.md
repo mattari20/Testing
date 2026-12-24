@@ -8,7 +8,7 @@
 | R4 Browser CI | PASS | Native V2 Browser Validation run `36896592199` completed SUCCESS on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; browser-validation job completed successfully | No remaining repository R4 action |
 | R5 Pagination/fragmentation acceptance | PASS | Fresh browser run `36898954976` executed M208–M217 real integrated fragmentation browser validation successfully; this remains repository evidence for the validated application-code boundary and is not live production evidence | No remaining repository R5 action |
 | R6 Production integration | PASS | Hostinger deployment after PR #169 succeeded in run `51544534331`. After PR #170, deployment run `51546038948` succeeded on its second attempt. Earlier successful sync uploaded seven application files (196 KB), and user confirmed live gallery/editor, Add Skill/Language, preview, save and download. | No remaining R6 action recorded for this release |
-| R7 V1 retirement | OPEN | Governance rule defined | Retire temporary V1 runtime/adapters after acceptance |
+| R7 V1 retirement | OPEN | R7.1 repository inventory recorded in `docs/00-foundation/R7_01_V1_RUNTIME_AND_DEPENDENCY_INVENTORY.md`: active V2 entrypoints distinguished from V1 evidence modules/assets; deployment workflow includes V1-named `src/**` paths. Hostinger legacy-route/filesystem inventory and exhaustive dependency scan remain outstanding. | Complete R7.1 external/dependency checks, then proceed to R7.2; no retirement authorized yet |
 | R8 Final release | BLOCKED BY ABOVE | Release-readiness document exists | Close all gates and record final acceptance |
 
 ## Governance
