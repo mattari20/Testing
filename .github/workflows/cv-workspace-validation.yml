@@ -50,6 +50,8 @@ jobs:
         run: npm run test:j04-08
       - name: Multi-page A4 preview continuation browser regression
         run: npm run test:multipage-a4
+      - name: Native-template A4 pagination browser regression
+        run: npm run test:m178-m187
       - name: J04.09 responsive editor browser certification
         run: npm run test:j04-09
       - name: Skills and Languages architecture validation
