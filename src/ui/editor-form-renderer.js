@@ -191,9 +191,9 @@ function renderEntry(sectionId,entry,index,entryIds,visible=true,configuration={
         '<input type="month" class="editor-month-picker-native" data-v2-month-picker="'+esc(key)+'" aria-label="Choose '+esc(labelFor(key))+'" value="'+esc(value)+'" min="1900-01" max="2100-12"></span>'
       : '';
     const showFieldLabel = index === 0;
-    const fieldHint = isExperience&&key==='startDate'?'e.g. March 2021':isExperience&&key==='endDate'?'e.g. Present or June 2024':type==='skills'?'Skill':type==='languages'?'Language':labelFor(key);
-    const semanticAttrs=isExperience&&key==='company'?' autocomplete="organization"':isExperience&&key==='role'?' autocomplete="organization-title"':'';
-    const ariaLabel=' aria-label="'+esc(labelFor(key))+'"';
+    const fieldHint = isExperience&&key==='startDate'?'e.g. March 2021':isExperience&&key==='endDate'?'e.g. Present or June 2024':type==='skills'?'e.g. JavaScript, Project Management':type==='languages'?'e.g. English, Urdu':labelFor(key);
+    const semanticAttrs=isSkillsLanguage?' autocomplete="off"':isExperience&&key==='company'?' autocomplete="organization"':isExperience&&key==='role'?' autocomplete="organization-title"':'';
+    const ariaLabel=' aria-label="'+esc(isSkillsLanguage?(type==='skills'?'Skill':'Language'):labelFor(key))+'"';
     return '<label class="editor-entry-field">'+(showFieldLabel?'<span>'+esc(labelFor(key))+'</span>':'')+(isMonthField
       ? monthControls.replace('<input type="text" inputmode="text"','<input type="text"'+ariaLabel+' inputmode="text"')
       : inputType==='textarea'
