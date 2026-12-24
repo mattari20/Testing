@@ -57,8 +57,8 @@ A browser session that can access the exact temporary V2 URL must be observed be
 | Save and reload | Saved CV remains available after a full browser reload | NOT TESTED — screenshots do not show a reload-and-reopen check |
 | Preview synchronization | Preview reflects the latest editor changes | NOT TESTED |
 | Long-content / multi-page CV | Content flows through pages without clipping or missing sections | NOT TESTED |
-| Print / PDF export | A4 output is generated and page layout is usable | NOT TESTED |
-| DOCX export | Export path behaves according to the documented runtime boundary | NOT TESTED |
+| Print / PDF export | A4 output is generated and page layout is usable | PARTIAL PASS — owner screenshot shows Chrome print preview with “Save as PDF”, 1 page, and the CV content/photo rendered; a subsequent Save As dialog appears. Final saved-file existence/openability has not yet been evidenced |
+| DOCX export | Export path behaves according to the documented runtime boundary | NOT AVAILABLE / OUT OF SCOPE — template preview explicitly says “DOCX: Not listed”; owner confirms DOCX export is not available yet. Do not treat this as a regression or failed test; retest when DOCX is implemented and included in scope |
 | Import/export recovery | Supported export can be downloaded and re-imported without data loss | NOT TESTED |
 | Responsive layout | Phone, tablet and desktop layouts remain usable | NOT TESTED |
 
@@ -68,7 +68,7 @@ Use a disposable test CV and avoid entering real personal information during smo
 
 **R7.4 — PARTIAL.**
 
-The V2 landing page, template gallery rendering, template preview modal, and editor page rendering are confirmed PASS from the owner's screenshots. The assistant's earlier access failure was limited to its own execution environment and is not evidence of a production outage. Local save acknowledgement, version-history listing, restore confirmation and restore completion are confirmed PASS from the owner's screenshots. A full browser reload/reopen persistence check, preview synchronization under new edits, long-content pagination, PDF/print, DOCX boundary, import/export recovery, and responsive checks remain NOT TESTED in this evidence record.
+The V2 landing page, template gallery rendering, template preview modal, and editor page rendering are confirmed PASS from the owner's screenshots. The assistant's earlier access failure was limited to its own execution environment and is not evidence of a production outage. Local save acknowledgement, version-history listing, restore confirmation and restore completion are confirmed PASS from the owner's screenshots. A full browser reload/reopen persistence check, preview synchronization under new edits, long-content pagination, final PDF file save/open verification, import/export recovery, and responsive checks remain NOT TESTED or partially tested as indicated in the checklist. DOCX is not currently available and is recorded as out of scope until implementation.
 
 To continue R7.4, observe the remaining checklist items in the owner's browser session and record their outcomes.
 
