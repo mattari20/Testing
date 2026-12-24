@@ -1,12 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { createA4DocumentPagination, mountA4DocumentPages } from '../../src/ui/a4-document-pagination.js';
 
 test('A4 pagination creates selectable continuation pages from a long native template root', async () => {
+  const sourcePath = new URL('../../src/ui/a4-document-pagination.js', import.meta.url);
+  const server = createServer(async (_request, response) => {
+    try {
+      response.writeHead(200, { 'content-type': 'text/javascript' });
+      response.end(await readFile(sourcePath));
+    } catch (error) {
+      response.writeHead(500);
+      response.end(String(error));
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+    await page.goto('http://127.0.0.1:' + address.port + '/');
     await page.setContent('<!doctype html><html><body><div id="preview"></div></body></html>');
     await page.evaluate(() => {
       const style = document.createElement('style');
@@ -19,17 +33,15 @@ test('A4 pagination creates selectable continuation pages from a long native tem
       window.__paginationSource = root;
     });
     const result = await page.evaluate(async () => {
-      const { createA4DocumentPagination, mountA4DocumentPages } = await import('/src/ui/a4-document-pagination.js');
-      const source = window.__paginationSource;
-      const pagination = createA4DocumentPagination(document, source);
+      const { createA4DocumentPagination, mountA4DocumentPages } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, window.__paginationSource);
       const mounted = mountA4DocumentPages(document.querySelector('#preview'), pagination, 1);
       return { pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight, mountedCount: mounted.pageCount };
     });
     assert.equal(result.pageCount, 2);
     assert.equal(result.mountedCount, 2);
     const secondPage = await page.evaluate(() => {
-      const container = document.querySelector('#preview');
-      const pages = [...container.querySelectorAll('[data-page-number]')];
+      const pages = [...document.querySelectorAll('#preview [data-page-number]')];
       pages[1].hidden = false;
       const block = pages[1].querySelectorAll('.block')[2];
       const rect = block.getBoundingClientRect();
@@ -47,5 +59,6 @@ test('A4 pagination creates selectable continuation pages from a long native tem
     assert.ok(secondPage.blockTopWithinPage >= 0 && secondPage.blockTopWithinPage < 100);
   } finally {
     await browser.close();
+    await new Promise(resolve => server.close(resolve));
   }
 });
