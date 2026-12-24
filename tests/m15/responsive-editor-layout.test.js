@@ -22,7 +22,7 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.goto('http://127.0.0.1:' + port + '/builder.html?template=t01-modern-minimalist-cv-design_modern', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.v2ProductionReady === true);
-    await page.waitForSelector('[data-v2-editor-form] input, [data-v2-editor-form] textarea');
+    await page.locator('[data-v2-editor-form] input:not([type="file"]):visible, [data-v2-editor-form] textarea:visible').first().waitFor({ state: 'visible' });
 
     const fullName = page.locator('[data-v2-editor-identity-field="fullName"]').first();
     await fullName.fill('Responsive Layout Acceptance');
