@@ -6,8 +6,13 @@ import { chromium } from 'playwright';
 
 test('A4 pagination creates selectable continuation pages from a long native template root', async () => {
   const sourcePath = new URL('../../src/ui/a4-document-pagination.js', import.meta.url);
-  const server = createServer(async (_request, response) => {
+  const server = createServer(async (request, response) => {
     try {
+      if (request.url === '/') {
+        response.writeHead(200, { 'content-type': 'text/html' });
+        response.end('<!doctype html><html><head></head><body></body></html>');
+        return;
+      }
       response.writeHead(200, { 'content-type': 'text/javascript' });
       response.end(await readFile(sourcePath));
     } catch (error) {
