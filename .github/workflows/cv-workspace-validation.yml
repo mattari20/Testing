@@ -40,6 +40,8 @@ jobs:
         run: npm run test:j03-09
       - name: J03.10 photo and date control validation
         run: npm run test:j03-10
+      - name: J03.11 preview synchronization validation
+        run: npm run test:j03-11
       - name: Workspace persistence and storage recovery tests
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-quota
       - name: Mobile browser workspace regressions
