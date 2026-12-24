@@ -33,3 +33,6 @@ This is real-browser responsive interaction and geometry evidence for the tested
 
 ## Test-harness correction
 The follow-up run confirmed the tablet overflow no longer triggered. It then exposed an escaped whitespace-regex typo in the test's computed-grid track counter, which incorrectly counted the two desktop tracks as one. The matcher is corrected to split on whitespace; this changes only test measurement, not application layout. A fresh exact-head full workflow is required.
+
+## Mobile tab assertion stabilization
+The next full workflow confirmed the tablet fix and desktop grid-track assertion now pass. The browser reached the mobile preview interaction and read the view state immediately after Playwright's click. The test now waits for the editor's `data-mobile-view="preview"` state transition before asserting panel visibility, avoiding a timing-sensitive immediate read. No application behaviour was changed by this test-only adjustment. The next full exact-head workflow is the acceptance run.
