@@ -45,7 +45,7 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
         const form = document.querySelector('[data-v2-editor-form]');
         const preview = document.querySelector('[data-v2-editor-preview-root]');
         const tabs = document.querySelector('.mobile-view-switch');
-        const columns = getComputedStyle(editor).gridTemplateColumns.trim().split(/\\s+/).length;
+        const columns = getComputedStyle(editor).gridTemplateColumns.trim().split(/\s+/).length;
         return {
           width: innerWidth,
           documentWidth: document.documentElement.scrollWidth,
