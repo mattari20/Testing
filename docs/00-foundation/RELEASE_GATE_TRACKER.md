@@ -135,3 +135,24 @@ Acceptance notes:
 All six jobs passed the complete CV Workspace Validation workflow on their exact PR heads. The six replacement PRs were merged; stale stacked PRs #131–#136 were closed after their replacements were merged.
 
 This verifies repository implementation and CI only. It does not close external production deployment, credential rotation/history review, V1 retirement, or other release gates. Do not infer live production acceptance from these PR merges.
+
+
+## Workstream 02 and remaining release priorities — 2026-12-24
+
+### J02.01 — Viewport preservation: VERIFIED on current production
+
+The current production release head `75419d66acb142b0ea34a8341569bb8b2e329a39` passed the full CV Workspace Validation workflow in run `51532572116`. Its Mobile browser workspace regressions step passed the strict viewport-preservation test for Add Skill, Add Language, Add Custom Section and Add Field. This supersedes the historical in-progress notes above. The stale PR #147 was closed because its older branch is superseded by the implementation already present on the current release branch.
+
+Together with the previously recorded J02.02–J02.07 evidence, Workstream 02 is now verified at the repository/CI boundary.
+
+### Remaining active project priorities
+
+- **J03.02 — Education data integrity:** active candidate PR #149 is still open and its recorded check failed. It must be repaired and validated on an exact current production head before merge. Older duplicate PR #127 is closed.
+- **Workstream 04 — Template and layout certification:** PRs #137–#145 remain open on an older release base and their recorded checks are failing. Rebuild these sequentially from the current production branch; do not merge stale branches.
+- **R2 — Security closure:** repository scan is clean, but production credential rotation/revocation and Git-history verification remain external requirements.
+- **R6 — Production integration:** remains OPEN until the production handoff contract is executed against the actual V2 deployment with evidence.
+- **R7 — V1 retirement:** remains OPEN until V2 acceptance and controlled V1 retirement are evidenced.
+- **R8 — Final release:** remains BLOCKED while any earlier release gate is not PASS.
+- **Word-template deployment:** Hostinger upload to the documented public path and live download/hash verification remain pending.
+
+Repository CI success does not imply production deployment or external release-gate closure.

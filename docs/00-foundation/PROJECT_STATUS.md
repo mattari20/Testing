@@ -378,3 +378,10 @@ Repository-side validation is wired into V2 Integration Validation through `test
 Workstream 03 has advanced through J03.11. Jobs J03.06, J03.07, J03.08, J03.09, J03.10 and J03.11 are merged into the production release branch, each with a successful exact-head full CV Workspace Validation run. See the dated Workstream 03 entry in `docs/00-foundation/RELEASE_GATE_TRACKER.md` for PRs, workflow run IDs and acceptance notes.
 
 The repository remains in the V2 implementation/validation stage, not final production acceptance. Production deployment and live smoke evidence, external security closure, remaining V1 retirement work, and the other open release gates remain separate from these completed editor-integrity jobs.
+
+
+## Workstream 02 and remaining release priorities — 2026-12-24
+
+J02.01 viewport preservation is now verified on the current production release branch: full CV Workspace Validation run `51532572116` passed the mobile browser checks for Add Skill, Add Language, Add Custom Section and Add Field. Together with the earlier J02.02–J02.07 evidence, Workstream 02 is verified at the repository/CI boundary.
+
+Remaining priorities are the J03.02 education integrity repair (active PR #149 currently has a failing check), sequential rebuild and validation of the stale Workstream 04 template/layout certification PRs #137–#145, and the external release gates R2, R6, R7 and R8. Production deployment, V1 retirement, credential rotation/history verification, and live Word-template deployment are not claimed as complete.
