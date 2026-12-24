@@ -3,8 +3,9 @@ import { getNativeV2Template } from '../templates/v2-native-template-catalog.js?
 import { loadNativeTemplateSource } from '../templates/native-template-source-loader.js?v=20261010.4';
 import { renderNativeTemplateSource, createNativeRenderDefinition } from '../render/native-v2-template-renderer.js?v=20261010.4';
 import { bindPreviewInlineEditing } from './editor-preview-inline-controller.js';
+import { createA4DocumentPagination, mountA4DocumentPages } from './a4-document-pagination.js?v=20261224.1';
 
-export const EDITOR_LIVE_PREVIEW_RUNTIME_VERSION = '1.5.2';
+export const EDITOR_LIVE_PREVIEW_RUNTIME_VERSION = '1.6.0';
 
 const PREVIEW_COMMANDS = new Set([
   'set-identity','set-field','update-entry','add-entry','remove-entry','duplicate-entry',
@@ -76,15 +77,20 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     inlineBinding?.destroy();
     resizeObserver?.disconnect();
 
-    const stage = createPreviewStage(rendered.root);
-    root.replaceChildren(stage);
+    const pagination = createA4DocumentPagination(root.ownerDocument, rendered.root);
+    const mountedPages = mountA4DocumentPages(root, pagination, 1);
+    const stages = mountedPages.pages.map(page => {
+      const stage = createPreviewStage(page);
+      root.appendChild(stage);
+      return stage;
+    });
 
-    const fit = () => fitPreviewPage(stage, rendered.root);
+    const fit = () => stages.forEach((stage, index) => fitPreviewPage(stage, mountedPages.pages[index]));
     requestAnimationFrame(fit);
 
     if (typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(fit);
-      resizeObserver.observe(stage);
+      stages.forEach(stage => resizeObserver.observe(stage));
     } else {
       resizeObserver = null;
     }
@@ -96,6 +102,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       stale: false,
       templateId,
       templateVersion: template.version,
+      pagination: Object.freeze({ pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight }),
       rendered
     });
   }
