@@ -208,7 +208,7 @@ The following verified merges supersede older historical notes in this tracker:
 | J04.06 — Universal Skills/Languages styles | VERIFIED | #168 | Run 51539438782 — SUCCESS |
 | J04.07 — Long-content layout evidence contract | VERIFIED | #168 | Run 51539438782 — SUCCESS |
 | J04.08 — A4 layout/print CSS contract | VERIFIED | #168 | Run 51539438782 — SUCCESS |
-| J04.09 — Responsive editor browser certification | IN PROGRESS | Pending | Awaiting exact-head run |
+| J04.09 — Responsive editor browser certification | VERIFIED | #169 | Exact-head CV Workspace Validation run 51544276102 — SUCCESS; merged as `945429c6226b5d91a7e55c5535ec3d1c2577f745` |
 
 The post-merge workflows after PR #168 were: CV Workspace Validation run 51539584313 — SUCCESS; Template Gallery Validation run 51539584284 — SUCCESS. Hostinger deployment run 51539584412 — FAILURE at the FTPS connection step (control socket timeout after 120 seconds). This is a deployment transport failure, not a CV Workspace test failure. Do not claim that this merge was deployed or live-accepted. R6 remains OPEN pending a successful deployment and live verification.
 
@@ -232,3 +232,12 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - The mobile preview assertion now uses a forced click on the visible tab and a bounded five-second wait for the registered state transition. This avoids pointer hit-testing delays while still exercising the actual button click handler; application UI code remains unchanged by this test-only adjustment.
 
 - The latest J04.09 test-only correction dispatches the registered mobile preview tab click handler directly and passes the timeout in Playwright's correct third argument. This removes pointer hit-testing variability and bounds the state wait. Application UI is unchanged by this correction.
+
+### J04.09 final acceptance — 2026-12-24
+
+- PR #169 merged after exact-head full CV Workspace Validation run `51544276102` passed on head `2d407606d7faecbee2d4cdd514fb1065c0b3b915`.
+- Merge commit: `945429c6226b5d91a7e55c5535ec3d1c2577f745`.
+- Real-browser coverage passed at 360, 390, 760, 768, 1000 and 1440px, including no horizontal overflow, responsive columns, mobile Edit/Preview switching, preview fit and content retention.
+- The earlier tablet overflow was fixed by making the 761–1050px layout single-column. Desktop two-column layout above 1050px and mobile tab mode at/below 760px are retained.
+- Superseded PR #145 was closed after #169 merged.
+
