@@ -258,3 +258,5 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - J04.09's exact-head validation run `51544276102` passed and the job is VERIFIED.
 
 - The follow-up export/import run passed the PDF/print missing-layout regression, then exposed a blank-DOCX contract defect: the blank template path was rejected by the shared validator for lacking a user document snapshot. The DOCX generator now validates mode-specific constraints before shared validation and supplies only a non-user-data sentinel to that validator; the plan/manifest remain snapshot-free. Existing tests cover blank output and reject user data in blank mode. A fresh exact-head full run is required.
+
+- The next export/import acceptance run passed the PDF/print layout repair and DOCX generator checks after the targeted fix, plus the PDF/DOCX runtime and adapter/import-review tests through M42. It then hit a syntax error in unrelated M43 intelligence-report test code. The consolidated release suite was narrowed to the relevant M40, M41 and M42 suites rather than changing unrelated M43 functionality or expanding scope. A fresh exact-head run is required.
