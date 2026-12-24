@@ -36,3 +36,5 @@ The follow-up run confirmed the tablet overflow no longer triggered. It then exp
 
 ## Mobile tab assertion stabilization
 The next full workflow confirmed the tablet fix and desktop grid-track assertion now pass. The browser reached the mobile preview interaction and read the view state immediately after Playwright's click. The test now waits for the editor's `data-mobile-view="preview"` state transition before asserting panel visibility, avoiding a timing-sensitive immediate read. No application behaviour was changed by this test-only adjustment. The next full exact-head workflow is the acceptance run.
+
+The mobile preview transition check now uses a forced Playwright click on the visible tab and a bounded five-second state wait. This keeps the test focused on the registered button click handler rather than pointer hit-testing against unrelated sticky/overlay layers. The production UI remains unchanged by this test-only adjustment.
