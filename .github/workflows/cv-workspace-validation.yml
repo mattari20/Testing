@@ -34,6 +34,8 @@ jobs:
         run: npm run test:m76-m79 && npm run test:m80 && npm run test:m81
       - name: Native V2 renderer validation
         run: npm run test:m14 && npm run test:m15
+      - name: J04.01 native template inventory integrity
+        run: npm run test:j04-01
       - name: Skills and Languages architecture validation
         run: node --test tests/m110/skills-languages-architecture.test.js
       - name: J03.09 undo and redo integrity validation
