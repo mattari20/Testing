@@ -60,7 +60,7 @@ test('experience entries expose accessible fields and employer autocomplete',()=
   assert.match(r.html,/aria-label="Start Date"/);
   assert.match(r.html,/aria-label="End Date"/);
   assert.match(r.html,/aria-label="Description"/);
-  assert.match(r.html,/e\\.g\\. Present or June 2024/);
+  assert.ok(r.html.includes('e.g. Present or June 2024'));
 });
 
 test('experience entries sort by end month and put explicitly current roles first',()=>{
