@@ -29,6 +29,20 @@ function normalizeDocumentRoot(root) {
   }
 }
 
+function measureDocumentHeight(root) {
+  const rootRect = root.getBoundingClientRect();
+  let bottom = Math.max(Number(root.scrollHeight) || 0, Number(rootRect.height) || 0);
+  // scrollHeight omits some absolutely positioned descendants. Include their
+  // rendered bottom edge so overflowing native template content is paginated.
+  for (const element of root.querySelectorAll('*')) {
+    const style = root.ownerDocument.defaultView?.getComputedStyle?.(element);
+    if (!style || style.position === 'fixed') continue;
+    const rect = element.getBoundingClientRect();
+    if (Number.isFinite(rect.bottom)) bottom = Math.max(bottom, rect.bottom - rootRect.top);
+  }
+  return Math.ceil(bottom);
+}
+
 function makePage(documentRef, sourceRoot, pageNumber, pageHeight) {
   const page = documentRef.createElement('div');
   page.className = 'v2-preview-page v2-a4-page-slice';
@@ -39,7 +53,7 @@ function makePage(documentRef, sourceRoot, pageNumber, pageHeight) {
   page.style.cssText = [
     'position:relative','display:block','flex:0 0 auto','box-sizing:border-box',
     'width:210mm','height:297mm','min-height:297mm','max-height:297mm',
-    'overflow:hidden','margin:0 auto','padding:0','background:#fff'
+    'overflow:hidden','contain:paint','break-inside:avoid','page-break-inside:avoid','margin:0 auto','padding:0','background:#fff'
   ].join(';');
 
   const slice = sourceRoot.cloneNode(true);
@@ -71,11 +85,7 @@ export function createA4DocumentPagination(documentRef, renderedRoot, options = 
   measurementHost.appendChild(measurementRoot);
   documentRef.body.appendChild(measurementHost);
 
-  const measuredHeight = Math.max(
-    height,
-    Number(measurementRoot.scrollHeight) || 0,
-    Number(measurementRoot.getBoundingClientRect().height) || 0
-  );
+  const measuredHeight = Math.max(height, measureDocumentHeight(measurementRoot));
   measurementHost.remove();
 
   const pageCount = Math.max(1, Math.ceil((measuredHeight - 1) / height));
