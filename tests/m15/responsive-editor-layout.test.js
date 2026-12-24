@@ -64,8 +64,10 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
         'J04.09 expected responsive column count at ' + viewport.width + 'px');
       assert.equal(layout.tabsVisible, viewport.mobileTabs,
         'J04.09 mobile edit/preview tabs visibility at ' + viewport.width + 'px');
-      assert.ok(layout.formRect.width > 0 && layout.previewRect.width > 0,
-        'J04.09 both editor surfaces retain measurable layout at ' + viewport.width + 'px');
+      assert.ok(layout.formRect.width > 0,
+        'J04.09 editor form retains measurable layout at ' + viewport.width + 'px');
+      if (!viewport.mobileTabs) assert.ok(layout.previewRect.width > 0,
+        'J04.09 preview retains measurable layout outside mobile tab mode at ' + viewport.width + 'px');
       if (!viewport.mobileTabs) {
         assert.equal(layout.formVisible, true, 'form remains visible outside mobile tab mode');
         assert.equal(layout.previewVisible, true, 'preview remains visible outside mobile tab mode');
