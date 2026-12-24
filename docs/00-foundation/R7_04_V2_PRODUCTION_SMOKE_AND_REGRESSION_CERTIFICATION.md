@@ -78,6 +78,10 @@ The page counter in `builder.html` counts elements carrying `[data-page-number]`
 
 This is a source-level diagnosis consistent with the live screenshots. A code repair and real-browser regression test are required; no source code was changed as part of this documentation update.
 
+### Export-path confirmation
+
+The `builder.html` Export PDF handler independently confirms the same defect boundary: it selects only the first `[data-v2-template-root]`, clones that one fixed-height root, copies its inline template styles, and opens a print window containing that single clone. It does not construct or export a multi-page layout result. The selected T06 template root itself declares `height:297mm` and `overflow:hidden`. Therefore the current export path can clip overflow content rather than reliably creating additional CV pages. The user's exported PDF should be checked page-by-page after the repair; the screenshots alone do not establish how many pages the PDF contains.
+
 ## 7. Evidence boundary and result
 
 **R7.4 — PARTIAL.**
