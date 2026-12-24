@@ -230,3 +230,5 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - Full run `51542969749` confirmed the tablet layout and desktop column-count corrections, then failed only at the mobile preview tab state assertion immediately after click. The test now waits for the expected `data-mobile-view="preview"` transition before continuing its panel and preview-fit checks. This is test synchronization only; application code is unchanged by this latest correction. Await exact-head validation.
 
 - The mobile preview assertion now uses a forced click on the visible tab and a bounded five-second wait for the registered state transition. This avoids pointer hit-testing delays while still exercising the actual button click handler; application UI code remains unchanged by this test-only adjustment.
+
+- The latest J04.09 test-only correction dispatches the registered mobile preview tab click handler directly and passes the timeout in Playwright's correct third argument. This removes pointer hit-testing variability and bounds the state wait. Application UI is unchanged by this correction.
