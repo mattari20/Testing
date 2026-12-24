@@ -250,3 +250,9 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - R2 remains CONDITIONAL because automated security tests do not replace production credential rotation/revocation and Git-history review. R6 remains PASS following the successful Hostinger deployment and user-confirmed live smoke checks. R7 remains governed by the existing controlled V1 retirement requirement; no V1 files or runtime paths are removed by this acceptance-only change.
 
 - Initial run `51544779681` reached the consolidated export/import suite; the earlier suites through production export passed, then `test:m34` exposed that PDF/print generation accepted a missing layout result. The generator now blocks absent or empty page layouts, and the regression test covers both. A fresh full exact-head run is required before merge.
+
+### Post-J04.09 production confirmation — 2026-12-24
+
+- PR #169 merge commit `945429c6226b5d91a7e55c5535ec3d1c2577f745` passed post-merge CV Workspace Validation run `51544496945` and Template Gallery Validation run `51544534430`.
+- Automatic Hostinger deployment for the merged release completed successfully in run `51544534331` (Deploy production V2 — SUCCESS). This confirms the responsive tablet fix is included in the deployed V2 release. R6 remains PASS.
+- J04.09's exact-head validation run `51544276102` passed and the job is VERIFIED.
