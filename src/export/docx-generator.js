@@ -20,11 +20,6 @@ export function createDocxGenerationPlan(input = {}) {
   const mode = input.outputType || DOCX_MODE.GENERATED;
   validateMode(mode);
 
-  const ready = assertProductionExportReady({
-    ...input,
-    outputType: mode
-  });
-
   if (mode === DOCX_MODE.BLANK && input.documentSnapshot) {
     throw new Error('Blank DOCX generation must not receive a generated document snapshot.');
   }
@@ -32,6 +27,14 @@ export function createDocxGenerationPlan(input = {}) {
   if (mode === DOCX_MODE.GENERATED && !input.documentSnapshot) {
     throw new Error('Generated DOCX requires a document snapshot.');
   }
+
+  const ready = assertProductionExportReady({
+    ...input,
+    outputType: mode,
+    documentSnapshot: mode === DOCX_MODE.BLANK
+      ? { snapshotType: 'blank-docx' }
+      : input.documentSnapshot
+  });
 
   return Object.freeze({
     generatorVersion: DOCX_GENERATOR_VERSION,
