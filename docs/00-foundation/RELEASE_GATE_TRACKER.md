@@ -188,3 +188,26 @@ The five jobs below are implemented as dedicated regression suites and wired int
 | J04.08 | A4 token dimensions, preview dimensions, print page-break rules and removal of editor chrome | CSS contract only; actual PDF/physical print output remains separate evidence |
 
 No template HTML, user CV data, or visual design tokens are changed by these certification jobs.
+
+
+## Workstream 04 — J04.09 responsive editor certification (2026-12-24)
+
+A dedicated Playwright browser suite is added to the full CV Workspace Validation workflow. It exercises the production `builder.html` page at 360, 390, 760, 768, 1000 and 1440 CSS-pixel widths. Checks include horizontal overflow, responsive grid columns, mobile edit/preview tab visibility and switching, preview fit-to-stage, and preservation of edited CV content when resizing between phone and desktop widths. The suite does not change editor CSS or redesign the UI; it certifies existing responsive behaviour. Status remains pending until exact-head full CV Workspace Validation passes.
+
+## Current Workstream 04 status reconciliation (2026-12-24)
+
+The following verified merges supersede older historical notes in this tracker:
+
+| Job | Status | PR | Exact-head CV Workspace Validation |
+|---|---|---:|---|
+| J04.01 — Native template inventory | VERIFIED | #164 | Run 51535750576 — SUCCESS |
+| J04.02 — Template group 1–3 metadata | VERIFIED | #166 | Run 51536124958 — SUCCESS |
+| J04.03 — Template group 4–6 metadata | VERIFIED | #167 | Run 51538037370 — SUCCESS |
+| J04.04 — Template group 7–9 metadata | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.05 — Central theme system | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.06 — Universal Skills/Languages styles | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.07 — Long-content layout evidence contract | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.08 — A4 layout/print CSS contract | VERIFIED | #168 | Run 51539438782 — SUCCESS |
+| J04.09 — Responsive editor browser certification | IN PROGRESS | Pending | Awaiting exact-head run |
+
+The post-merge workflows after PR #168 were: CV Workspace Validation run 51539584313 — SUCCESS; Template Gallery Validation run 51539584284 — SUCCESS. Hostinger deployment run 51539584412 — FAILURE at the FTPS connection step (control socket timeout after 120 seconds). This is a deployment transport failure, not a CV Workspace test failure. Do not claim that this merge was deployed or live-accepted. R6 remains OPEN pending a successful deployment and live verification.
