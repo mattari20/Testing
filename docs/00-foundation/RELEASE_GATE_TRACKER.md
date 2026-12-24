@@ -156,3 +156,8 @@ Together with the previously recorded J02.02–J02.07 evidence, Workstream 02 is
 - **Word-template deployment:** Hostinger upload to the documented public path and live download/hash verification remain pending.
 
 Repository CI success does not imply production deployment or external release-gate closure.
+
+
+## J04.02 - Template group 1-3 metadata parity (2026-12-24)
+
+T01 Simple catalog version corrected from 2.1.0 to 2.1.1 to match its existing HTML root. Regression coverage checks the catalog version. No source HTML or visual design was changed. Exact-head CV Workspace Validation is required before marking VERIFIED.
