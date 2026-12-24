@@ -17,6 +17,8 @@ console.log('Native V2 template catalog tests passed.');
 
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_ats').version, '2.2.2');
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_simple').version, '2.1.1');
+const simpleHtml = fs.readFileSync(new URL('../../src/templates/assets/v2/t01-modern-minimalist-cv-design_simple.html', import.meta.url), 'utf8');
+assert.ok(simpleHtml.includes('data-v2-template-version="2.1.1"'));
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_ats').v1BaselineId, undefined);
 assert.equal(getNativeV2Template('t01-modern-minimalist-cv-design_simple').v1BaselineId, undefined);
 
