@@ -35,3 +35,6 @@ This automated suite does not satisfy the external R2 requirements for productio
 ## Status
 
 Pending the full CV Workspace Validation run on the exact PR head that introduces this consolidated suite.
+
+## Defect found during acceptance
+The first consolidated run exposed a real PDF/print boundary gap: the generator could return a ready plan when no completed layout result (or no pages) was supplied. PDF/print generation now rejects missing or empty page layouts before creating a plan. The regression test covers both cases. This is a targeted correctness repair, not a new feature.
