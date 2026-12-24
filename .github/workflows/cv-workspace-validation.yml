@@ -36,6 +36,8 @@ jobs:
         run: npm run test:m14 && npm run test:m15
       - name: Skills and Languages architecture validation
         run: node --test tests/m110/skills-languages-architecture.test.js
+      - name: J03.09 undo and redo integrity validation
+        run: npm run test:j03-09
       - name: Workspace persistence and storage recovery tests
         run: npm run test:cv-workspace-controller && npm run test:cv-workspace-quota
       - name: Mobile browser workspace regressions
