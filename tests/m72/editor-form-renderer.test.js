@@ -116,3 +116,25 @@ test('profile photo input advertises only supported image types and the document
   assert.match(html,/data-v2-photo-max-bytes="2097152"/);
   assert.match(html,/aria-label="Upload profile photo \(JPG, PNG or WebP, up to 2 MB\)"/);
 });
+
+ 
+test('education entries expose accessible qualification, institution and date controls',()=>{
+  const e=createEditorSurface({profileData:{careerData:{sections:[{id:'education',type:'education',title:'Education',repeatable:true,entries:[{id:'edu-1',values:{degree:'BS Computer Science',institution:'Punjab University',dates:'2019 - 2023'}}]}]}}});
+  const r=renderEditorForm(e,e.getState().session.application.masterProfile);
+  assert.match(r.html,/aria-label="Degree \/ Qualification"/);
+  assert.match(r.html,/autocomplete="organization" aria-label="Institution"/);
+  assert.match(r.html,/aria-label="Dates"[^>]*placeholder="e\.g\. 2019 – 2023"/);
+  assert.match(r.html,/data-v2-editor-command="add-entry"/);
+});
+
+test('education entries sort by completion year while retaining legacy date text',()=>{
+  const e=createEditorSurface({profileData:{careerData:{sections:[{id:'education',type:'education',title:'Education',repeatable:true,entries:[
+    {id:'edu-old',values:{degree:'Older qualification',institution:'College A',dates:'2010 - 2014'}},
+    {id:'edu-new',values:{degree:'Newer qualification',institution:'University B',dates:'2019 - 2023'}},
+    {id:'edu-mid',values:{degree:'Mid qualification',institution:'College C',dates:'2016 - 2018'}}
+  ]}]}}});
+  const r=renderEditorForm(e,e.getState().session.application.masterProfile);
+  const oldIndex=r.html.indexOf('Older qualification'),newIndex=r.html.indexOf('Newer qualification'),midIndex=r.html.indexOf('Mid qualification');
+  assert.ok(newIndex>=0&&midIndex>=0&&oldIndex>=0);
+  assert.ok(newIndex<midIndex&&midIndex<oldIndex);
+});
