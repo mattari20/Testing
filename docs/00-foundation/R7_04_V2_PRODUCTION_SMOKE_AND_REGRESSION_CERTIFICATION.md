@@ -35,9 +35,9 @@ The deployment job completed successfully, including the FTPS deployment step. T
 
 The owner supplied the temporary V2 URL: https://estudent.pk/cv-builder-v2/
 
-An attempt to open that exact URL through the available browser retrieval failed with an internal access error. A direct HTTP request from the available execution environment also failed before an HTTP response was received because the environment could not resolve `estudent.pk` (DNS name-resolution failure). These are limitations of the test environment; they do not establish that the website itself is down or broken.
+The assistant's browser retrieval and direct HTTP request failed in its own execution environment (internal access error and DNS name-resolution failure). These failures were environment-specific and did not establish a production outage.
 
-Public search results surfaced the separate `/cv-builder/` page. That page is not treated as a substitute for the supplied temporary `/cv-builder-v2/` URL, and no V2 behaviour is inferred from it.
+The owner then supplied a browser screenshot showing the exact temporary URL in the address bar and the live V2 landing page rendered successfully. The screenshot visibly confirms the V2 page header, Browse Templates navigation, main hero content, Create My CV and Browse All Templates controls, feature cards, and How it works section. This is owner-provided visual evidence for the landing-page load only; it does not independently certify navigation actions or downstream editor functions.
 
 ## 5. Production smoke-test checklist
 
@@ -45,7 +45,7 @@ A browser session that can access the exact temporary V2 URL must be observed be
 
 | Test | Expected result | Status |
 |---|---|---|
-| V2 landing/entry page loads | No server error, blank screen, or broken assets | BLOCKED — exact URL inaccessible from current test environment |
+| V2 landing/entry page loads | No server error, blank screen, or broken assets | PASS — owner-provided browser screenshot shows the exact temporary URL and rendered landing page |
 | Template gallery loads | Current template cards and previews render | NOT TESTED |
 | Open a template in the editor | Editor initializes with the selected template | NOT TESTED |
 | Edit profile and add a skill/language | Controls respond and content appears in preview | NOT TESTED |
@@ -61,11 +61,11 @@ Use a disposable test CV and avoid entering real personal information during smo
 
 ## 6. Evidence boundary and result
 
-**R7.4 — PARTIAL / BLOCKED ON LIVE BROWSER OBSERVATION.**
+**R7.4 — PARTIAL.**
 
-The deployment and repository validation workflows passed for the recorded release. The supplied temporary URL is documented, but the available browser and HTTP execution environments could not access it. Consequently, no live production functionality is marked PASS or FAIL. The access-tool failure must not be misreported as a production outage.
+The V2 landing/entry page is confirmed PASS from the owner's screenshot of the exact temporary URL. The assistant's earlier access failure was limited to its own execution environment and is not evidence of a production outage. The remaining gallery, editor, save/reload, preview, long-content, export/import, and responsive checks are still NOT TESTED in this evidence record.
 
-To close R7.4, run the checklist in a browser session with access to the supplied URL and record the timestamp and observed result for each row, with screenshots for any failure or material observation.
+To continue R7.4, observe the remaining checklist items in the owner's browser session and record their outcomes.
 
 ## 7. Safety and URL governance
 
