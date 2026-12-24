@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+test('A4 pagination creates selectable continuation pages from a long native template root', async () => {
+  const sourcePath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
+  const server = createServer(async (request, response) => {
+    try {
+      if (request.url === '/') {
+        response.writeHead(200, { 'content-type': 'text/html' });
+        response.end('<!doctype html><html><head></head><body></body></html>');
+        return;
+      }
+      const moduleSource = await readFile(sourcePath);
+      response.writeHead(200, { 'content-type': 'text/javascript' });
+      response.end(moduleSource);
+    } catch (error) {
+      response.writeHead(500);
+      response.end(String(error));
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+    await page.goto('http://127.0.0.1:' + address.port + '/');
+    await page.setContent('<!doctype html><html><body><div id="preview"></div></body></html>');
+    await page.evaluate(() => {
+      const style = document.createElement('style');
+      style.textContent = '.native{width:210mm;height:297mm;overflow:hidden;box-sizing:border-box}.content{height:100%;overflow:hidden;display:flex;flex-direction:column}.block{height:600px;flex:0 0 600px;border:1px solid #000}';
+      document.head.append(style);
+      const root = document.createElement('div');
+      root.className = 'native';
+      root.dataset.v2TemplateRoot = '';
+      root.innerHTML = '<div class="content"><section class="block">Page content A</section><section class="block">Page content B</section><section class="block">Page content C</section></div>';
+      window.__paginationSource = root;
+    });
+    const result = await page.evaluate(async () => {
+      const { createA4DocumentPagination, mountA4DocumentPages, selectA4DocumentPage } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, window.__paginationSource);
+      const container = document.querySelector('#preview');
+      const mounted = mountA4DocumentPages(container, pagination, 1);
+      const selected = selectA4DocumentPage(container, 2);
+      return { pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight, mountedCount: mounted.pageCount, selectedPage: selected.currentPage, visiblePages: [...container.querySelectorAll('[data-page-number]')].filter(node => !node.hidden).length };
+    });
+    assert.equal(result.pageCount, 2);
+    assert.equal(result.mountedCount, 2);
+    assert.equal(result.selectedPage, 2);
+    assert.equal(result.visiblePages, 1);
+    const secondPage = await page.evaluate(() => {
+      const pages = [...document.querySelectorAll('#preview [data-page-number]')];
+      pages[1].hidden = false;
+      const block = pages[1].querySelectorAll('.block')[2];
+      const rect = block.getBoundingClientRect();
+      const pageRect = pages[1].getBoundingClientRect();
+      return {
+        visible: !pages[1].hidden,
+        pageHeight: pageRect.height,
+        blockTopWithinPage: rect.top - pageRect.top,
+        blockText: block.textContent.trim()
+      };
+    });
+    assert.equal(secondPage.visible, true);
+    assert.equal(secondPage.blockText, 'Page content C');
+    assert.ok(secondPage.pageHeight > 1100 && secondPage.pageHeight < 1130);
+    assert.ok(secondPage.blockTopWithinPage >= 0 && secondPage.blockTopWithinPage < 100);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
