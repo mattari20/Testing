@@ -30,7 +30,7 @@ test('A4 pagination creates selectable continuation pages from a long native tem
     await page.setContent('<!doctype html><html><body><div id="preview"></div></body></html>');
     await page.evaluate(() => {
       const style = document.createElement('style');
-      style.textContent = '.native{width:210mm;height:297mm;overflow:hidden;box-sizing:border-box}.content{height:100%;display:flex;flex-direction:column}.block{height:600px;flex:0 0 600px;border:1px solid #000}';
+      style.textContent = '.native{width:210mm;height:297mm;overflow:hidden;box-sizing:border-box}.content{height:100%;overflow:hidden;display:flex;flex-direction:column}.block{height:600px;flex:0 0 600px;border:1px solid #000}';
       document.head.append(style);
       const root = document.createElement('div');
       root.className = 'native';
