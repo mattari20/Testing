@@ -163,3 +163,8 @@ Repository CI success does not imply production deployment or external release-g
 - **J04.01 — Native template inventory:** fresh implementation adds a nine-entry inventory and automated checks for unique IDs, required metadata, explicit capability evidence fields, and source-asset existence. Catalog declarations remain distinct from visual/export certification.
 - **J04.02 — Template group 1–3 metadata:** identified T01 Simple catalog/HTML version mismatch (catalog 2.1.0, HTML 2.1.1). Repair and exact-head validation remain pending.
 - **J04.03–J04.09:** older PRs remain stale and must be rebuilt from the current production branch in sequence. Do not merge their accumulated patches.
+
+
+## J04.02 - Template group 1-3 metadata parity (2026-12-24)
+
+T01 Simple catalog version corrected from 2.1.0 to 2.1.1 to match its existing HTML root. Regression coverage checks both values. No source HTML or visual design was changed. Exact-head CV Workspace Validation is required before marking VERIFIED.
