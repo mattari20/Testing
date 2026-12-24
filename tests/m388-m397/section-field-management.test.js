@@ -48,7 +48,7 @@ test('editor can add, edit, remove and duplicate entries', () => {
 
 test('section and field commands mutate the master profile and remain undoable', () => {
   const surface = createEditorSurface({ profileData: profileInput() });
-  surface.dispatch({ type: 'add-section', payload: { id: 'skills', title: 'Skills', type: 'skills' } });
+  surface.dispatch({ type: 'add-section', payload: { id: 'skills', title: 'Skills', type: 'custom' } });
   surface.dispatch({ type: 'set-section-title', target: { sectionId: 'skills' }, payload: { title: 'Technical Skills' } });
   surface.dispatch({ type: 'add-field', target: { sectionId: 'skills' }, payload: { id: 'python', label: 'Python', value: 'Advanced' } });
   surface.dispatch({ type: 'set-field-definition', target: { sectionId: 'skills', fieldId: 'python' }, payload: { label: 'Python Level', type: 'text' } });
