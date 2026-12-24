@@ -173,3 +173,18 @@ T01 Simple catalog version corrected from 2.1.0 to 2.1.1 to match its existing H
 ## J04.03 - Template group 4-6 metadata integrity (2026-12-24)
 
 Fresh current-head implementation adds a dedicated automated suite for T04, T05 and T06. It checks catalog metadata, photo support, source asset existence, exact HTML root ID/version parity and supported-section parity. No HTML or visual design was changed. Visual equivalence and export evidence remain pending; exact-head full CV Workspace Validation is required before marking VERIFIED.
+
+
+## Workstream 04 — J04.04–J04.08 implementation record (2026-12-24)
+
+The five jobs below are implemented as dedicated regression suites and wired into the full CV Workspace Validation workflow. Their status remains pending until that workflow passes on the exact pull-request head.
+
+| Job | Coverage | Evidence boundary |
+|---|---|---|
+| J04.04 | All nine catalog entries plus focused T05–T07 metadata and HTML identity/version/photo/section-binding parity; closes the T02/T03 coverage gap | Metadata integrity only; not visual/export certification |
+| J04.05 | Central token groups, token-to-CSS mapping, responsive/print/reduced-motion rules, stylesheet host requirement | Contract/source validation; no token redesign |
+| J04.06 | Universal Skills/Languages style vocabulary, proficiency constraints, invalid saved-style normalization and preservation of unrelated presentation settings | Presentation configuration only; no canonical CV data changes |
+| J04.07 | Multi-page, overflow-fragment and continuity evidence; incomplete/malformed evidence rejection | Evidence contract only; no live browser pagination capture claimed |
+| J04.08 | A4 token dimensions, preview dimensions, print page-break rules and removal of editor chrome | CSS contract only; actual PDF/physical print output remains separate evidence |
+
+No template HTML, user CV data, or visual design tokens are changed by these certification jobs.
