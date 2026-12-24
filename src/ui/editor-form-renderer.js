@@ -1,6 +1,6 @@
 import { getSkillsLanguagesPresentationContract, getAllowedProficiencyForListStyle } from '../templates/skills-languages-presentation-contract.js';
 import { PROFICIENCY_LABELS, getSkillOrLanguageProficiency } from '../core/skills-languages.js';
-export const EDITOR_FORM_RENDERER_VERSION = '1.35.0';
+export const EDITOR_FORM_RENDERER_VERSION = '1.36.0';
 
 const LABELS = Object.freeze({
   fullName:'Full Name', jobTitle:'Professional Title', email:'Email Address', phone:'Phone Number', location:'Location',
@@ -83,7 +83,7 @@ function formatLongDate(value){
   const [year,month,day]=raw.split('-').map(Number);
   if(!year||!month||!day)return raw;
   const date=new Date(Date.UTC(year,month-1,day));
-  if(Number.isNaN(date.getTime()))return raw;
+  if(Number.isNaN(date.getTime())||date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return raw;
   const ordinal=(n)=>{const mod100=n%100; if(mod100>=11&&mod100<=13)return n+'th'; switch(n%10){case 1:return n+'st';case 2:return n+'nd';case 3:return n+'rd';default:return n+'th';}};
   return ordinal(day)+' '+new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(date)+', '+year;
 }
