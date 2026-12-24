@@ -17,8 +17,8 @@ The R7.3 documentation merge commit `b49e49acf61d8dc8d69c5ded58c4f84474ce02a6` t
 | Check | Run | Result |
 |---|---:|---|
 | Hostinger Deploy production V2 | `51560782835` | SUCCESS |
-| CV Workspace Validation | `51560782780` | In progress at initial capture |
-| Template Gallery Validation | `51560782744` | In progress at initial capture |
+| CV Workspace Validation | `51560782780` | SUCCESS |
+| Template Gallery Validation | `51560782744` | SUCCESS |
 
 The deployment job completed successfully, including the FTPS deployment step. The documentation-only commit does not change V2 application assets; the deployment confirms the configured deployment workflow completed for this release commit.
 
@@ -28,7 +28,7 @@ The preceding exact-head PR validation for the R7.3 evidence update passed:
 
 - CV Workspace Validation run `51560283600` — SUCCESS on PR head `c22a6d32cb12ab376b58b2a7a71ba687d3e5e603`.
 
-The post-merge validation runs `51560782780` and `51560782744` are recorded above and must be refreshed before this checkpoint is closed.
+The post-merge CV Workspace Validation run `51560782780` and Template Gallery Validation run `51560782744` both completed SUCCESS on the release commit.
 
 ## 4. Production smoke-test checklist
 
@@ -54,7 +54,7 @@ Use a disposable test CV and avoid entering real personal information during smo
 
 **R7.4 — PARTIAL.**
 
-The V2 deployment workflow completed successfully for the recorded commit. Repository CI evidence is recorded, with post-merge CV Workspace and Template Gallery runs still requiring final result confirmation.
+The V2 deployment workflow completed successfully for the recorded commit. Post-merge CV Workspace Validation and Template Gallery Validation both completed SUCCESS. The remaining R7.4 acceptance item is a live production browser smoke test against the deployed V2 URL.
 
 A successful deployment workflow is not a substitute for a manual production browser smoke test. The production URL and observed test results have not yet been supplied or independently confirmed in this checkpoint. No claim is made that all live production behaviours have passed.
 
