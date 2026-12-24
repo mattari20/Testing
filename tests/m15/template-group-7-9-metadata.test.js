@@ -30,7 +30,14 @@ test('J04.04 all nine catalog entries have unique IDs and exact HTML metadata/se
     assert.equal(html.match(/data-v2-template-id="([^"]+)"/)?.[1], t.id);
     assert.equal(html.match(/data-v2-template-version="([^"]+)"/)?.[1], t.version);
     const sections = [...html.matchAll(/data-v2-section="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual([...new Set(sections)].sort(), [...new Set(t.supportedSections)].sort(), t.id);
+    // ATS identity bindings are not a catalog content section. The T01 Native
+    // renderer supplies Skills/Languages dynamically rather than through static
+    // HTML data-v2-section bindings.
+    const dynamicSections = t.id === 't01-modern-minimalist-cv-design_modern' ? ['skills', 'languages'] : [];
+    const catalogSections = [...new Set(t.supportedSections)].sort();
+    const htmlSections = [...new Set(sections)].filter(section => section !== 'identity').sort();
+    assert.deepEqual([...htmlSections, ...dynamicSections].sort(), catalogSections, t.id + ' catalog sections must be represented by static or documented dynamic bindings');
+    assert.ok(sections.every(section => section === 'identity' || catalogSections.includes(section)), t.id + ' HTML must not bind undeclared content sections');
   }
 });
 test('J04.04 T05–T07 metadata and HTML root identity remain in parity', () => {
