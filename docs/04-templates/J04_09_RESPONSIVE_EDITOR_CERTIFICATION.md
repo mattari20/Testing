@@ -30,3 +30,6 @@ The tablet override now uses a single `minmax(0,1fr)` editor column from 761px t
 
 ## Evidence boundary
 This is real-browser responsive interaction and geometry evidence for the tested breakpoints. It does not certify every browser/device combination, operating-system text scaling, or physical print output. Acceptance requires the complete CV Workspace Validation workflow to pass on the exact current PR head.
+
+## Test-harness correction
+The follow-up run confirmed the tablet overflow no longer triggered. It then exposed an escaped whitespace-regex typo in the test's computed-grid track counter, which incorrectly counted the two desktop tracks as one. The matcher is corrected to split on whitespace; this changes only test measurement, not application layout. A fresh exact-head full workflow is required.
