@@ -83,8 +83,9 @@ A Git revert restores source history but does not automatically restore Hostinge
 | Known-good V2 Git commit recorded | PASS | Production baseline and PR #172 merge SHA recorded above |
 | V2-only backup target identified | PASS | `public_html/cv-builder-v2/` confirmed by user and Hostinger screenshot |
 | Automated backup in deploy workflow | NOT PROVIDED | No automatic backup step exists |
-| Hostinger V2 backup point/archive | PENDING | User-confirmed backup record or archive evidence |
-| Backup integrity/restorability | PENDING | Restore availability or archive integrity confirmation |
+| Hostinger V2 backup point/archive | PASS — user-supplied archive | User supplied `cv-builder-v2 2026 12 24 1453.zip` as the current V2 backup; Hostinger path/provenance not independently inspected |
+| Backup archive integrity | PASS | ZIP CRC test and isolated extraction passed; SHA-256 recorded in Section 2 |
+| Restore into a safe target | PENDING | No restore was attempted; verify only in a separate staging/restore target |
 | Rollback procedure documented | PASS | Section 4 above |
 | Rollback rehearsal | NOT PERFORMED | Do not rehearse against production; only a safe staging/restore target if available |
 | V2 post-restore smoke test | PENDING | Production smoke evidence after a real restore, or safe staging restore test |
