@@ -7,7 +7,7 @@
 | R3 Golden Baseline package | PASS | Fresh Native V2 Browser Validation run `36898954976` on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; Golden Baseline validation, current Native V2 renders, V1 evidence, paired V1/V2 comparison, editor preview, and integrated fragmentation all completed successfully | Historical T01 ATS/Simple provenance remains unrecovered by design; their V2-native replacements are validated as current V2 artifacts |
 | R4 Browser CI | PASS | Native V2 Browser Validation run `36896592199` completed SUCCESS on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; browser-validation job completed successfully | No remaining repository R4 action |
 | R5 Pagination/fragmentation acceptance | PASS | Fresh browser run `36898954976` executed M208–M217 real integrated fragmentation browser validation successfully; this remains repository evidence for the validated application-code boundary and is not live production evidence | No remaining repository R5 action |
-| R6 Production integration | PASS | On 2026-12-24, the second Hostinger FTPS deployment attempt completed successfully: seven application files (including `builder.html` and six core/UI JavaScript files), 196 KB uploaded, Hostinger sync successful. User confirmed the live gallery/editor loaded and Add Skill, Add Language, preview, save and download worked. This is deployment plus user-observed live smoke evidence. | No remaining R6 action recorded for this release; retain the successful deployment evidence in the handover record |
+| R6 Production integration | PASS | Hostinger deployment after PR #169 succeeded in run `51544534331`. After PR #170, deployment run `51546038948` succeeded on its second attempt. Earlier successful sync uploaded seven application files (196 KB), and user confirmed live gallery/editor, Add Skill/Language, preview, save and download. | No remaining R6 action recorded for this release |
 | R7 V1 retirement | OPEN | Governance rule defined | Retire temporary V1 runtime/adapters after acceptance |
 | R8 Final release | BLOCKED BY ABOVE | Release-readiness document exists | Close all gates and record final acceptance |
 
@@ -260,3 +260,17 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 - The follow-up export/import run passed the PDF/print missing-layout regression, then exposed a blank-DOCX contract defect: the blank template path was rejected by the shared validator for lacking a user document snapshot. The DOCX generator now validates mode-specific constraints before shared validation and supplies only a non-user-data sentinel to that validator; the plan/manifest remain snapshot-free. Existing tests cover blank output and reject user data in blank mode. A fresh exact-head full run is required.
 
 - The next export/import acceptance run passed the PDF/print layout repair and DOCX generator checks after the targeted fix, plus the PDF/DOCX runtime and adapter/import-review tests through M42. It then hit a syntax error in unrelated M43 intelligence-report test code. The consolidated release suite was narrowed to the relevant M40, M41 and M42 suites rather than changing unrelated M43 functionality or expanding scope. A fresh exact-head run is required.
+
+## Final five-task checkpoint — 2026-12-24
+
+| Task | Outcome | Evidence |
+|---|---|---|
+| 1. Responsive editor certification | VERIFIED and merged | PR #169; exact-head full CV Workspace Validation `51544276102` SUCCESS; merge `945429c6226b5d91a7e55c5535ec3d1c2577f745` |
+| 2. Template gallery acceptance | VERIFIED | Post-merge Template Gallery Validation `51544534430` SUCCESS; latest after PR #170 `51546038904` SUCCESS |
+| 3. Long-content and pagination acceptance | VERIFIED at the recorded repository evidence boundary | J04.07 contract checks passed in CV Workspace Validation; R5 remains PASS from integrated fragmentation run `36898954976` |
+| 4. Export/import and PDF/DOCX acceptance | VERIFIED and merged | PR #170; exact-head full CV Workspace Validation `51545838797` SUCCESS; merge `9d31a9590a08e774725fd65caf698560378503c0` |
+| 5. Final release-gate reconciliation | REVIEW COMPLETE — final release not yet READY | R1, R3, R4, R5 and R6 PASS; R2 CONDITIONAL; R7 OPEN; R8 BLOCKED by R2/R7 |
+
+Post-PR #170 production checks: CV Workspace Validation run `51546038889` — SUCCESS; Template Gallery Validation run `51546038904` — SUCCESS; Hostinger deployment run `51546038948` — SUCCESS on retry attempt 2.
+
+No new product backlog was added. The only remaining release blockers are the pre-existing R2 external security closure (production credential rotation/revocation and Git-history verification) and R7 controlled V1 retirement. Do not mark R8 READY until both are evidenced as PASS.
