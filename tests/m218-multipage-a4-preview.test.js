@@ -211,3 +211,58 @@ test('custom section wrapper moves with its heading and all fields to the next A
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test('native section pagination measures overflowing descendants, not only wrapper boxes', async () => {
+  const sourcePath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
+  const server = createServer(async (request, response) => {
+    if (request.url === '/') {
+      response.writeHead(200, { 'content-type': 'text/html' });
+      response.end('<!doctype html><html><head></head><body><div id="preview"></div></body></html>');
+      return;
+    }
+    response.writeHead(200, { 'content-type': 'text/javascript' });
+    response.end(await readFile(sourcePath));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await page.evaluate(() => {
+      const root = document.createElement('div');
+      root.style.cssText = 'position:relative;width:210mm;height:2600px;overflow:visible';
+      root.innerHTML = [
+        '<div style="position:absolute;top:0;height:850px;width:100%">Earlier content</div>',
+        '<h2 data-v2-section="skills" style="position:absolute;top:900px;height:30px;margin:0">SKILLS</h2>',
+        '<div class="skills-list" style="position:absolute;top:935px;height:40px;width:100%;overflow:visible">',
+        '<div style="height:30px">Visible skills</div>',
+        '<div style="position:absolute;top:180px;height:100px">Overflowing final skills</div>',
+        '</div>',
+        '<div style="position:absolute;top:1500px;height:300px;width:100%">Later content</div>'
+      ].join('');
+      window.__overflowingSectionSource = root;
+    });
+    const result = await page.evaluate(async () => {
+      const { createA4DocumentPagination, mountA4DocumentPages } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, window.__overflowingSectionSource);
+      const container = document.querySelector('#preview');
+      mountA4DocumentPages(container, pagination, 1);
+      const pages = [...container.querySelectorAll('[data-page-number]')];
+      const heading = pages[1].querySelector('[data-v2-section="skills"]');
+      const viewport = pages[1].querySelector('.v2-a4-page-content-viewport');
+      return {
+        pageCount: pagination.pageCount,
+        headingTop: heading.getBoundingClientRect().top - pages[1].getBoundingClientRect().top,
+        viewportTop: viewport.getBoundingClientRect().top - pages[1].getBoundingClientRect().top,
+        overflowText: pages[1].textContent.includes('Overflowing final skills')
+      };
+    });
+    assert.ok(result.pageCount >= 2, JSON.stringify(result));
+    assert.ok(Math.abs(result.headingTop - result.viewportTop) < 2, JSON.stringify(result));
+    assert.equal(result.overflowText, true, JSON.stringify(result));
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
