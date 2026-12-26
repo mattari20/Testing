@@ -107,47 +107,44 @@ function createSectionAwarePageOffsets(measuredHeight, contentHeight, ranges) {
   let guard = 0;
 
   while (guard++ < 500) {
-    const offset = offsets[offsets.length - 1];
+    let offset = offsets[offsets.length - 1];
     const target = offset + contentHeight;
     if (target >= measuredHeight - 1) break;
 
-    // A boundary is unsafe whenever it intersects a section that can fit on
-    // one page. Consider every section in both columns and custom placements.
-    // Choose the earliest start among all crossing sections so one shared A4
-    // page boundary cannot split a section in either column.
-    const crossings = ranges
-      .filter(range =>
+    let candidate = target;
+    let needsBacktrack = false;
+
+    // Pull a proposed shared page boundary backward until it no longer cuts
+    // any keep-together section in either column. Moving for one section can
+    // otherwise create a new split in the opposite column.
+    for (let pass = 0; pass <= ranges.length; pass++) {
+      const crossings = ranges.filter(range =>
         Number.isFinite(range.start) &&
         Number.isFinite(range.end) &&
-        range.end > target + 1 &&
-        range.start < target - 1 &&
+        range.end > candidate + 1 &&
+        range.start < candidate - 1 &&
         range.end - range.start <= contentHeight
-      )
-      .sort((a, b) => a.start - b.start);
+      );
+      if (!crossings.length) break;
 
-    if (!crossings.length) {
-      offsets.push(target);
-      continue;
+      const earliest = Math.min(...crossings.map(range => range.start));
+      if (earliest > offset + 1) {
+        candidate = earliest;
+        continue;
+      }
+
+      // If a previous section-driven boundary landed inside a section that
+      // begins earlier, revise that previous boundary and recalculate.
+      if (offsets.length > 1 && earliest > offsets[offsets.length - 2] + 1) {
+        offsets[offsets.length - 1] = earliest;
+        needsBacktrack = true;
+      }
+      break;
     }
 
-    const earliest = crossings[0].start;
-    if (earliest > offset + 1) {
-      offsets.push(earliest);
-      continue;
-    }
-
-    // A previous page boundary was already placed inside this section. Move
-    // that boundary back to the section start and recalculate from there.
-    // This backtracking is essential when a prior section-driven break and a
-    // later section in the other column interact.
-    if (offsets.length > 1 && earliest > offsets[offsets.length - 2] + 1) {
-      offsets[offsets.length - 1] = earliest;
-      continue;
-    }
-
-    // Defensive fallback for malformed/overlapping ranges: keep progress and
-    // allow genuinely oversized or unresolvable overlapping content to flow.
-    offsets.push(target);
+    if (needsBacktrack) continue;
+    if (!(candidate > offset + 1)) candidate = target;
+    offsets.push(candidate);
   }
 
   if (guard >= 500) throw new Error('A4 pagination exceeded its page-boundary safety limit.');
