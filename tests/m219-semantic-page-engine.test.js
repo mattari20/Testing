@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSemanticPageLayout } from '../../src/layout/semantic-page-engine.js';
+import { createSemanticPageLayout } from '../src/layout/semantic-page-engine.js';
 
 const page = { width: 800, height: 1000, margins: { top: 50, right: 40, bottom: 50, left: 40 } };
 
