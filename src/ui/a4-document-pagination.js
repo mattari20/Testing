@@ -104,23 +104,50 @@ function measureSectionRanges(root) {
 
 function createSectionAwarePageOffsets(measuredHeight, contentHeight, ranges) {
   const offsets = [0];
-  let offset = 0;
   let guard = 0;
-  while (offset + contentHeight < measuredHeight - 1 && guard++ < 500) {
+
+  while (guard++ < 500) {
+    let offset = offsets[offsets.length - 1];
     const target = offset + contentHeight;
-    // If a complete section would be cut by this boundary, start that section
-    // at the top of the next page. Oversized sections remain naturally splittable.
-    const crossing = ranges.find(range =>
-      range.start > offset + 2 &&
-      range.start < target &&
-      range.end > target &&
-      range.end - range.start <= contentHeight
-    );
-    let nextOffset = crossing ? crossing.start : target;
-    if (!(nextOffset > offset + 1)) nextOffset = target;
-    offsets.push(nextOffset);
-    offset = nextOffset;
+    if (target >= measuredHeight - 1) break;
+
+    let candidate = target;
+    let needsBacktrack = false;
+
+    // Pull a proposed shared page boundary backward until it no longer cuts
+    // any keep-together section in either column. Moving for one section can
+    // otherwise create a new split in the opposite column.
+    for (let pass = 0; pass <= ranges.length; pass++) {
+      const crossings = ranges.filter(range =>
+        Number.isFinite(range.start) &&
+        Number.isFinite(range.end) &&
+        range.end > candidate + 1 &&
+        range.start < candidate - 1 &&
+        range.end - range.start <= contentHeight
+      );
+      if (!crossings.length) break;
+
+      const earliest = Math.min(...crossings.map(range => range.start));
+      if (earliest > offset + 1) {
+        candidate = earliest;
+        continue;
+      }
+
+      // If a previous section-driven boundary landed inside a section that
+      // begins earlier, revise that previous boundary and recalculate.
+      if (offsets.length > 1 && earliest > offsets[offsets.length - 2] + 1) {
+        offsets[offsets.length - 1] = earliest;
+        needsBacktrack = true;
+      }
+      break;
+    }
+
+    if (needsBacktrack) continue;
+    if (!(candidate > offset + 1)) candidate = target;
+    offsets.push(candidate);
   }
+
+  if (guard >= 500) throw new Error('A4 pagination exceeded its page-boundary safety limit.');
   return offsets;
 }
 
