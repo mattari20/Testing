@@ -527,6 +527,8 @@ test('native repeated sections paginate at entry boundaries instead of moving th
     const result = await page.evaluate(async () => {
       const { createA4DocumentPagination } = await import('/a4-document-pagination.js');
       const pagination = createA4DocumentPagination(document, window.__entryPaginationSource);
+      const host = document.querySelector('#preview');
+      host.replaceChildren(...pagination.pages);
       const pageEvidence = pagination.pages.map((pageNode, index) => {
         // Pagination pages are initially hidden until selected by the preview
         // controller. Reveal each one for real Chromium geometry measurement.
