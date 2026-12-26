@@ -96,3 +96,59 @@ test('A4 pagination creates selectable continuation pages from a long native tem
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test('A4 pagination moves complete sections to the next page instead of cutting them', async () => {
+  const sourcePath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
+  const server = createServer(async (request, response) => {
+    if (request.url === '/') {
+      response.writeHead(200, { 'content-type': 'text/html' });
+      response.end('<!doctype html><html><head></head><body></body></html>');
+      return;
+    }
+    response.writeHead(200, { 'content-type': 'text/javascript' });
+    response.end(await readFile(sourcePath));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await page.evaluate(() => {
+      const root = document.createElement('div');
+      root.style.cssText = 'position:relative;width:210mm;height:2600px;overflow:hidden';
+      root.innerHTML = [
+        '<h2 data-v2-section="intro" style="position:absolute;top:900px;height:30px">SECTION ONE</h2>',
+        '<div style="position:absolute;top:940px;height:300px;width:100%">Section one complete body</div>',
+        '<h2 data-v2-section="next" style="position:absolute;top:1500px;height:30px">SECTION TWO</h2>',
+        '<div style="position:absolute;top:1540px;height:300px;width:100%">Section two complete body</div>'
+      ].join('');
+      window.__sectionSource = root;
+    });
+    const result = await page.evaluate(async () => {
+      const { createA4DocumentPagination, mountA4DocumentPages } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, window.__sectionSource);
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      mountA4DocumentPages(container, pagination, 1);
+      const pages = [...container.querySelectorAll('[data-page-number]')];
+      const firstViewport = pages[0].querySelector('.v2-a4-page-content-viewport');
+      const secondViewport = pages[1].querySelector('.v2-a4-page-content-viewport');
+      const secondHeading = pages[1].querySelector('[data-v2-section="intro"]');
+      const firstViewportRect = firstViewport.getBoundingClientRect();
+      const secondHeadingRect = secondHeading.getBoundingClientRect();
+      return {
+        pageCount: pagination.pageCount,
+        firstViewportHeight: firstViewportRect.height,
+        secondHeadingTop: secondHeadingRect.top - pages[1].getBoundingClientRect().top,
+        topMargin: secondViewport.getBoundingClientRect().top - pages[1].getBoundingClientRect().top
+      };
+    });
+    assert.ok(result.pageCount >= 2, JSON.stringify(result));
+    assert.ok(result.firstViewportHeight < 920, JSON.stringify(result));
+    assert.ok(Math.abs(result.secondHeadingTop - result.topMargin) < 2, JSON.stringify(result));
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
