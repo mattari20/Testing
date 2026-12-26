@@ -61,7 +61,7 @@ function measurementRootForSections(renderedRoot, documentRef) {
 function measureSectionRanges(root) {
   const rootRect = root.getBoundingClientRect();
   const ranges = [];
-  const markers = [...root.querySelectorAll('[data-v2-section]')];
+  // Native template sections use data-v2-section on their heading; user-created\n  // sections are rendered as complete wrappers with data-v2-custom-section-id.\n  // Treat the entire custom wrapper as one keep-together pagination unit.\n  const markers = [...root.querySelectorAll('[data-v2-section], [data-v2-custom-section-id]')];
   for (const marker of markers) {
     if (marker.hidden || marker.getAttribute('aria-hidden') === 'true') continue;
     const start = marker.getBoundingClientRect().top - rootRect.top;
