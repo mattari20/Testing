@@ -120,17 +120,27 @@ function measureSectionRanges(root) {
       }).filter(range => Number.isFinite(range.start) && Number.isFinite(range.end) && range.end > range.start)
         .sort((a, b) => a.start - b.start || a.end - b.end);
 
-      // Keep the heading attached to the first entry only. This prevents an
-      // orphan heading without forcing every later entry onto the next page.
-      if (itemRanges.length) {
+      if (sectionType === 'skills' || sectionType === 'languages') {
+        // Compact Skills/Languages lists are designed as a single visual group;
+        // preserve the existing all-items-together behaviour for these lists.
         ranges.push({
           start: Math.max(0, start),
-          end: Math.max(end, itemRanges[0].end),
-          kind: 'native-heading-entry'
+          end: Math.max(end, ...itemRanges.map(range => range.end)),
+          kind: 'native-compact-list'
         });
-      }
-      for (const range of itemRanges) {
-        ranges.push({ start: range.start, end: range.end, kind: 'native-entry' });
+      } else {
+        // Keep the heading attached to the first entry only. This prevents an
+        // orphan heading without forcing every later entry onto the next page.
+        if (itemRanges.length) {
+          ranges.push({
+            start: Math.max(0, start),
+            end: Math.max(end, itemRanges[0].end),
+            kind: 'native-heading-entry'
+          });
+        }
+        for (const range of itemRanges) {
+          ranges.push({ start: range.start, end: range.end, kind: 'native-entry' });
+        }
       }
     }
 
