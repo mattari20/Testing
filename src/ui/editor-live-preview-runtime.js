@@ -3,7 +3,7 @@ import { getNativeV2Template } from '../templates/v2-native-template-catalog.js?
 import { loadNativeTemplateSource } from '../templates/native-template-source-loader.js?v=20261010.4';
 import { renderNativeTemplateSource, createNativeRenderDefinition } from '../render/native-v2-template-renderer.js?v=20261010.4';
 import { bindPreviewInlineEditing } from './editor-preview-inline-controller.js';
-import { createA4DocumentPagination, mountA4DocumentPages } from './a4-document-pagination.js?v=20261224.1';
+import { createA4DocumentPagination, mountA4DocumentPages } from './a4-document-pagination.js?v=20261226.2';
 
 export const EDITOR_LIVE_PREVIEW_RUNTIME_VERSION = '1.6.0';
 

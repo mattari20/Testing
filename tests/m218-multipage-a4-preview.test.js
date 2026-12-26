@@ -59,18 +59,25 @@ test('A4 pagination creates selectable continuation pages from a long native tem
       const block = pages[1].querySelectorAll('.block')[1];
       const rect = block.getBoundingClientRect();
       const pageRect = pages[1].getBoundingClientRect();
+      const viewport = pages[1].querySelector('.v2-a4-page-content-viewport');
+      const viewportRect = viewport.getBoundingClientRect();
       return {
         visible: !pages[1].hidden,
         pageHeight: pageRect.height,
         blockTopWithinPage: rect.top - pageRect.top,
-        visibleContinuationStartWithinPage: Math.max(rect.top, pageRect.top + 45) - pageRect.top,
+        contentTopWithinPage: viewportRect.top - pageRect.top,
+        contentBottomWithinPage: pageRect.bottom - viewportRect.bottom,
+        contentHeight: viewportRect.height,
         blockText: block.textContent.trim()
       };
     });
     assert.equal(secondPage.visible, true);
     assert.equal(secondPage.blockText, 'Page content B');
     assert.ok(secondPage.pageHeight > 1100 && secondPage.pageHeight < 1130);
-    assert.ok(secondPage.visibleContinuationStartWithinPage >= 35 && secondPage.visibleContinuationStartWithinPage < 55, JSON.stringify(secondPage));
+    assert.ok(secondPage.contentTopWithinPage >= 40 && secondPage.contentTopWithinPage < 50, JSON.stringify(secondPage));
+    assert.ok(secondPage.contentBottomWithinPage >= 40 && secondPage.contentBottomWithinPage < 50, JSON.stringify(secondPage));
+    assert.ok(secondPage.contentHeight > 1020 && secondPage.contentHeight < 1040, JSON.stringify(secondPage));
+    assert.ok(secondPage.blockTopWithinPage < secondPage.contentTopWithinPage, JSON.stringify(secondPage));
 
     const absoluteOverflow = await page.evaluate(async () => {
       const root = window.__paginationSource;

@@ -61,11 +61,22 @@ function makePage(documentRef, sourceRoot, pageNumber, pageHeight, contentHeight
     'overflow:hidden','contain:paint','break-inside:avoid','page-break-inside:avoid','margin:0 auto','padding:0','background:#fff'
   ].join(';');
 
+  // Clip document content inside a dedicated vertical content area. Clipping
+  // at the outer page edge would allow continuation pixels into the top margin.
+  const contentViewport = documentRef.createElement('div');
+  contentViewport.className = 'v2-a4-page-content-viewport';
+  contentViewport.style.cssText = [
+    'position:absolute','left:0','right:0',
+    'top:' + verticalMargin + 'px',
+    'height:' + contentHeight + 'px',
+    'overflow:hidden','contain:paint'
+  ].join(';');
+
   const slice = sourceRoot.cloneNode(true);
   slice.dataset.v2PaginationSource = 'true';
   slice.style.setProperty('position', 'absolute', 'important');
   slice.style.setProperty('left', '0', 'important');
-  slice.style.setProperty('top', (verticalMargin - ((pageNumber - 1) * contentHeight)) + 'px', 'important');
+  slice.style.setProperty('top', (-((pageNumber - 1) * contentHeight)) + 'px', 'important');
   slice.style.setProperty('width', '210mm', 'important');
   slice.style.setProperty('height', 'auto', 'important');
   slice.style.setProperty('min-height', '297mm', 'important');
@@ -73,7 +84,8 @@ function makePage(documentRef, sourceRoot, pageNumber, pageHeight, contentHeight
   slice.style.setProperty('margin', '0', 'important');
   slice.style.setProperty('transform', 'none', 'important');
   normalizeDocumentRoot(slice);
-  page.appendChild(slice);
+  contentViewport.appendChild(slice);
+  page.appendChild(contentViewport);
   return page;
 }
 
