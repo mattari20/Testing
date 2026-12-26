@@ -9,9 +9,11 @@ export function createCVEditorPreviewNavigation(options={}) {
   page=list.length?Math.min(Math.max(Number(n)||1,1),list.length):0;
   list.forEach((p,index)=>{
    const active=index+1===page;
-   p.hidden=!active;
+   p.hidden=false;
    p.setAttribute('data-page-active',String(active));
   });
+  const target=list[page-1];
+  target?.scrollIntoView?.({behavior:'smooth',block:'start'});
   return page;
  }
  const prev=document.createElement('button');prev.textContent='Previous page';prev.setAttribute('data-preview-action','previous');prev.addEventListener('click',()=>!destroyed&&show(page-1));
