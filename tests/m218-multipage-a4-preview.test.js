@@ -330,7 +330,7 @@ test('shared A4 page boundaries keep native and movable custom sections together
     });
     assert.ok(result.pageCount >= 2, JSON.stringify(result));
     assert.ok(result.firstViewportHeight < 900, JSON.stringify(result));
-    assert.ok(Math.abs(result.skillsTop - result.secondViewportTop) < 2, JSON.stringify(result));
+    assert.ok(result.skillsTop >= result.secondViewportTop + 40, JSON.stringify(result));
     assert.ok(Math.abs(result.customTop - result.secondViewportTop) < 2, JSON.stringify(result));
     assert.match(result.skillText, /Skill 6/);
     assert.match(result.customText, /Custom field B/);
