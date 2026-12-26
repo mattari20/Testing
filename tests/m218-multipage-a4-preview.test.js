@@ -266,3 +266,76 @@ test('native section pagination measures overflowing descendants, not only wrapp
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test('shared A4 page boundaries keep native and movable custom sections together in both columns', async () => {
+  const sourcePath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
+  const server = createServer(async (request, response) => {
+    if (request.url === '/') {
+      response.writeHead(200, { 'content-type': 'text/html' });
+      response.end('<!doctype html><html><head></head><body><div id="preview"></div></body></html>');
+      return;
+    }
+    response.writeHead(200, { 'content-type': 'text/javascript' });
+    response.end(await readFile(sourcePath));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await page.evaluate(() => {
+      const root = document.createElement('div');
+      root.style.cssText = 'position:relative;width:210mm;height:2500px;overflow:visible';
+      root.innerHTML = [
+        '<aside style="position:absolute;left:0;top:0;width:35%">',
+        '<div style="position:absolute;top:100px;height:650px">Earlier sidebar content</div>',
+        '<h2 data-v2-section="skills" style="position:absolute;top:900px;height:30px;margin:0">SKILLS</h2>',
+        '<div class="sidebar-list" style="position:absolute;top:940px;height:210px;width:100%">',
+        '<div style="height:35px">Skill 1</div><div style="height:35px">Skill 2</div>',
+        '<div style="height:35px">Skill 3</div><div style="height:35px">Skill 4</div>',
+        '<div style="height:35px">Skill 5</div><div style="height:35px">Skill 6</div>',
+        '</div></aside>',
+        '<main style="position:absolute;left:35%;top:0;width:65%">',
+        '<div style="position:absolute;top:100px;height:650px">Earlier main content</div>',
+        '<section data-v2-custom-section-id="custom-right" style="position:absolute;top:850px;height:130px;width:100%">',
+        '<h2>Custom section on right</h2><div>Custom field A</div><div>Custom field B</div>',
+        '</section></main>'
+      ].join('');
+      window.__twoColumnSource = root;
+    });
+    const result = await page.evaluate(async () => {
+      const { createA4DocumentPagination, mountA4DocumentPages } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, window.__twoColumnSource);
+      const container = document.querySelector('#preview');
+      mountA4DocumentPages(container, pagination, 1);
+      const pages = [...container.querySelectorAll('[data-page-number]')];
+      const firstPage = pages[0];
+      const secondPage = pages[1];
+      const firstViewport = firstPage.querySelector('.v2-a4-page-content-viewport');
+      const secondViewport = secondPage.querySelector('.v2-a4-page-content-viewport');
+      const pageRect = secondPage.getBoundingClientRect();
+      const top = secondViewport.getBoundingClientRect().top - pageRect.top;
+      const skills = secondPage.querySelector('[data-v2-section="skills"]');
+      const custom = secondPage.querySelector('[data-v2-custom-section-id="custom-right"]');
+      return {
+        pageCount: pagination.pageCount,
+        firstViewportHeight: firstViewport.getBoundingClientRect().height,
+        secondViewportTop: top,
+        skillsTop: skills.getBoundingClientRect().top - pageRect.top,
+        customTop: custom.getBoundingClientRect().top - pageRect.top,
+        skillText: secondPage.querySelector('.sidebar-list').textContent,
+        customText: custom.textContent
+      };
+    });
+    assert.ok(result.pageCount >= 2, JSON.stringify(result));
+    assert.ok(result.firstViewportHeight < 900, JSON.stringify(result));
+    assert.ok(Math.abs(result.skillsTop - result.secondViewportTop) < 2, JSON.stringify(result));
+    assert.ok(Math.abs(result.customTop - result.secondViewportTop) < 2, JSON.stringify(result));
+    assert.match(result.skillText, /Skill 6/);
+    assert.match(result.customText, /Custom field B/);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
