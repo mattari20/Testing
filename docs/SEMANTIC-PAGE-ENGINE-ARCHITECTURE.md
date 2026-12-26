@@ -1,6 +1,6 @@
 # CV Builder V2 — Semantic Page Engine
 
-**Status:** Foundation implementation / integration pending  
+**Status:** Foundation implementation / integration pending; template-decoration contract defined  
 **Module:** `src/layout/semantic-page-engine.js`
 
 ## Architecture boundary
