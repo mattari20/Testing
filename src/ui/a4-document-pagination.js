@@ -108,7 +108,7 @@ export function mountA4DocumentPages(container, pagination, currentPage = 1) {
   const selected = pages.length ? Math.min(Math.max(Number(currentPage) || 1, 1), pages.length) : 0;
   container.replaceChildren(...pages);
   pages.forEach((page, index) => {
-    page.hidden = index + 1 !== selected;
+    page.hidden = false;
     page.setAttribute('data-page-active', String(index + 1 === selected));
   });
   return Object.freeze({ pageCount: pages.length, currentPage: selected, pages });
@@ -120,7 +120,7 @@ export function selectA4DocumentPage(container, pageNumber) {
   const currentPage = pages.length ? Math.min(Math.max(Number(pageNumber) || 1, 1), pages.length) : 0;
   pages.forEach((page, index) => {
     const active = index + 1 === currentPage;
-    page.hidden = !active;
+    page.hidden = false;
     page.setAttribute('data-page-active', String(active));
   });
   return Object.freeze({ pageCount: pages.length, currentPage });
