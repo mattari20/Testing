@@ -71,13 +71,6 @@ function makePage(index, config) {
   };
 }
 
-function chooseSplit(block, remaining, pageHeight) {
-  const candidates = block.splitPoints.filter(point => point <= remaining + EPSILON);
-  if (candidates.length) return candidates[candidates.length - 1];
-  if (block.splittable) return null;
-  return null;
-}
-
 export function createSemanticPageLayout(input = {}) {
   const config = normalizePage(input.page);
   const blocks = normalizeBlocks(input.blocks);
@@ -149,7 +142,7 @@ export function createSemanticPageLayout(input = {}) {
       const absoluteCandidates = remainingPoints.filter(point => point - sourceOffset <= capacity + EPSILON);
       let end = absoluteCandidates.length
         ? absoluteCandidates[absoluteCandidates.length - 1]
-        : null;
+        : (block.height - sourceOffset <= capacity + EPSILON ? block.height : null);
       if (end == null) {
         // No declared split fits. Do not invent a text split or clip content.
         if (current.fragments.length) {
