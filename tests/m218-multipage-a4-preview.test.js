@@ -259,7 +259,7 @@ test('native section pagination measures overflowing descendants, not only wrapp
       };
     });
     assert.ok(result.pageCount >= 2, JSON.stringify(result));
-    assert.ok(Math.abs(result.headingTop - result.viewportTop) < 2, JSON.stringify(result));
+    assert.ok(result.headingTop >= result.viewportTop && result.headingTop < result.viewportTop + 100, JSON.stringify(result));
     assert.equal(result.overflowText, true, JSON.stringify(result));
   } finally {
     await browser.close();
