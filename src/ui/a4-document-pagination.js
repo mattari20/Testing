@@ -48,7 +48,17 @@ function measureDocumentHeight(root) {
   return Math.ceil(bottom);
 }
 
-function measurementRootForSections(renderedRoot, documentRef) {\n  const host = documentRef.createElement('div');\n  host.style.cssText = 'position:absolute;left:-100000px;top:0;width:210mm;visibility:hidden;pointer-events:none;overflow:visible;';\n  const clone = renderedRoot.cloneNode(true);\n  normalizeDocumentRoot(clone);\n  host.appendChild(clone);\n  documentRef.body.appendChild(host);\n  return clone;\n}\n\nfunction measureSectionRanges(root) {
+function measurementRootForSections(renderedRoot, documentRef) {
+  const host = documentRef.createElement('div');
+  host.style.cssText = 'position:absolute;left:-100000px;top:0;width:210mm;visibility:hidden;pointer-events:none;overflow:visible;';
+  const clone = renderedRoot.cloneNode(true);
+  normalizeDocumentRoot(clone);
+  host.appendChild(clone);
+  documentRef.body.appendChild(host);
+  return clone;
+}
+
+function measureSectionRanges(root) {
   const rootRect = root.getBoundingClientRect();
   const ranges = [];
   const markers = [...root.querySelectorAll('[data-v2-section]')];
@@ -152,10 +162,16 @@ export function createA4DocumentPagination(documentRef, renderedRoot, options = 
 
   const verticalMargin = height * A4_PAGE_VERTICAL_MARGIN_MM / 297;
   const contentHeight = height - (verticalMargin * 2);
-  const sectionHost = measurementRootForSections(renderedRoot, documentRef);\n  const sectionRanges = measureSectionRanges(sectionHost);\n  sectionHost.parentElement?.remove();
+  const sectionHost = measurementRootForSections(renderedRoot, documentRef);
+  const sectionRanges = measureSectionRanges(sectionHost);
+  sectionHost.parentElement?.remove();
   const pageOffsets = createSectionAwarePageOffsets(measuredHeight, contentHeight, sectionRanges);
   const pageCount = pageOffsets.length;
-  const pages = pageOffsets.map((pageOffset, index) => {\n    const nextOffset = pageOffsets[index + 1];\n    const pageContentHeight = nextOffset == null ? contentHeight : Math.min(contentHeight, nextOffset - pageOffset);\n    return makePage(documentRef, renderedRoot, index + 1, height, pageContentHeight, verticalMargin, pageOffset);\n  });
+  const pages = pageOffsets.map((pageOffset, index) => {
+    const nextOffset = pageOffsets[index + 1];
+    const pageContentHeight = nextOffset == null ? contentHeight : Math.min(contentHeight, nextOffset - pageOffset);
+    return makePage(documentRef, renderedRoot, index + 1, height, pageContentHeight, verticalMargin, pageOffset);
+  });
   return Object.freeze({
     version: A4_DOCUMENT_PAGINATION_VERSION,
     pageCount,
