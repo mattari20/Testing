@@ -90,3 +90,12 @@ The current branch adds descendant-aware visual-bottom measurement and a browser
 ## Current implementation
 
 The current two-column pagination branch validates each proposed shared boundary against all measured section ranges. When moving a boundary to protect one section would cut another section in the opposite column, it moves the boundary earlier again. A Chromium regression covers a native Skills section in the sidebar and a custom section in the main column. The custom section's configured column remains unchanged.
+
+
+## Finding D — section measurement must follow DOM order across nested wrappers
+
+The T06 template and other native layouts can place a section heading and its repeated content in different nested wrappers. A direct sibling scan is not a reliable definition of the section's visual extent: it can stop at a wrapper boundary and omit content that appears later in document order. That produces a false short section range, so the shared page-break algorithm accepts a boundary through the real section.
+
+The measurement contract is now: for each native section marker, measure every rendered element in document order after that marker and before the next semantic section marker, including descendants and separately nested wrappers. Custom sections remain atomic through their dedicated wrapper marker. This preserves the template's original column DOM and user-selected custom-section column; pagination changes only vertical page boundaries.
+
+Required regression: put a native section heading and its repeated content in separate nested wrappers, add a custom section in the opposite column, and assert that the heading plus all repeated content land together without changing either column placement.

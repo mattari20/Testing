@@ -74,29 +74,38 @@ function getVisualBottom(element, rootRect) {
 function measureSectionRanges(root) {
   const rootRect = root.getBoundingClientRect();
   const ranges = [];
-  // Native headings and generated custom-section wrappers are both
-  // keep-together units. A custom wrapper includes its heading and all fields.
-  const markers = [...root.querySelectorAll('[data-v2-section], [data-v2-custom-section-id]')];
-  for (const marker of markers) {
-    if (marker.hidden || marker.getAttribute('aria-hidden') === 'true') continue;
+  // Treat a native section as the complete DOM interval from its heading
+  // marker to the next section marker, not merely its next siblings. Several
+  // templates wrap the heading/body in different nested containers, so a
+  // sibling-only scan can silently omit the repeated entries below a heading.
+  const markers = [...root.querySelectorAll('[data-v2-section], [data-v2-custom-section-id]')]
+    .filter(marker => !marker.hidden && marker.getAttribute('aria-hidden') !== 'true');
+  const allElements = [...root.querySelectorAll('*')];
+  const isBefore = (left, right) => Boolean(left.compareDocumentPosition(right) & 4);
+  for (let index = 0; index < markers.length; index += 1) {
+    const marker = markers[index];
+    const nextMarker = markers[index + 1] || null;
     const markerRect = marker.getBoundingClientRect();
     const start = markerRect.top - rootRect.top;
     let end = getVisualBottom(marker, rootRect);
+
     if (marker.hasAttribute('data-v2-custom-section-id')) {
       if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
-        ranges.push({ start: Math.max(0, start), end: Math.max(0, end) });
+        ranges.push({ start: Math.max(0, start), end: Math.max(0, end), kind: 'custom' });
       }
       continue;
     }
-    let sibling = marker.nextElementSibling;
-    while (sibling && !sibling.hasAttribute('data-v2-section') && !sibling.hasAttribute('data-v2-custom-section-id')) {
-      if (!sibling.hidden && sibling.getAttribute('aria-hidden') !== 'true') {
-        end = Math.max(end, getVisualBottom(sibling, rootRect));
-      }
-      sibling = sibling.nextElementSibling;
+
+    // Include every rendered descendant/sibling in document order until the
+    // next semantic section marker, even when wrappers differ between levels.
+    for (const element of allElements) {
+      if (element === marker || !isBefore(marker, element)) continue;
+      if (nextMarker && !isBefore(element, nextMarker)) continue;
+      if (element.hidden || element.getAttribute('aria-hidden') === 'true') continue;
+      end = Math.max(end, getVisualBottom(element, rootRect));
     }
     if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
-      ranges.push({ start: Math.max(0, start), end: Math.max(0, end) });
+      ranges.push({ start: Math.max(0, start), end: Math.max(0, end), kind: 'native' });
     }
   }
   return ranges.sort((a, b) => a.start - b.start || a.end - b.end);
