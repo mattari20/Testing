@@ -1,4 +1,4 @@
-export const A4_DOCUMENT_PAGINATION_VERSION = '1.0.0';
+export const A4_DOCUMENT_PAGINATION_VERSION = '1.1.0';
 
 export const A4_PAGE_WIDTH_PX = 793.7008;
 export const A4_PAGE_HEIGHT_PX = 1122.5197;
@@ -96,32 +96,58 @@ function measureSectionRanges(root) {
       continue;
     }
 
-    // Native renderer repeats are explicitly tagged with their canonical
-    // section type. Use that semantic relationship as the authoritative body
-    // boundary instead of relying only on DOM adjacency: templates may place
-    // the heading and repeat container in different wrappers or columns.
+    // Repeated native sections must paginate by entry, not as one enormous
+    // section. Each rendered entry has a stable semantic owner and a concrete
+    // DOM box, so measure it independently and let the page planner move only
+    // the entry that would otherwise be split.
     const sectionType = String(marker.getAttribute('data-v2-section') || '');
     const repeatedItems = sectionType ? allElements.filter(element =>
-      element.getAttribute('data-v2-preview-section-type') === sectionType ||
-      element.getAttribute('data-v2-skills-languages-item') === sectionType
+      element.getAttribute('data-v2-preview-section-type') === sectionType &&
+      !element.parentElement?.closest?.('[data-v2-preview-entry-id]')
     ) : [];
+    const visibleItems = repeatedItems.filter(element =>
+      !element.hidden && element.getAttribute('aria-hidden') !== 'true'
+    );
 
-    for (const element of repeatedItems) {
-      if (element.hidden || element.getAttribute('aria-hidden') === 'true') continue;
-      end = Math.max(end, getVisualBottom(element, rootRect));
+    if (visibleItems.length) {
+      const itemRanges = visibleItems.map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          element,
+          start: Math.max(0, rect.top - rootRect.top),
+          end: Math.max(0, getVisualBottom(element, rootRect))
+        };
+      }).filter(range => Number.isFinite(range.start) && Number.isFinite(range.end) && range.end > range.start)
+        .sort((a, b) => a.start - b.start || a.end - b.end);
+
+      // Keep the heading attached to the first entry only. This prevents an
+      // orphan heading without forcing every later entry onto the next page.
+      if (itemRanges.length) {
+        ranges.push({
+          start: Math.max(0, start),
+          end: Math.max(end, itemRanges[0].end),
+          kind: 'native-heading-entry'
+        });
+      }
+      for (const range of itemRanges) {
+        ranges.push({ start: range.start, end: range.end, kind: 'native-entry' });
+      }
     }
 
-    // Retain support for native template bodies that are not renderer repeats
-    // (summary text, static content blocks, etc.). Stop at the next semantic
-    // heading, but never let a DOM-order scan shrink the semantic repeat range.
+    // Static native bodies (objective, summary, template-specific text) still
+    // use the heading-to-next-heading interval. Exclude semantic repeated
+    // entries so a long Experience/Education section is never made atomic.
+    let staticEnd = getVisualBottom(marker, rootRect);
     for (const element of allElements) {
       if (element === marker || !isBefore(marker, element)) continue;
       if (nextMarker && !isBefore(element, nextMarker)) continue;
       if (element.hidden || element.getAttribute('aria-hidden') === 'true') continue;
-      end = Math.max(end, getVisualBottom(element, rootRect));
+      if (visibleItems.some(item => item === element || item.contains(element) || element.contains(item))) continue;
+      if (element.closest?.('[data-v2-preview-entry-id]')) continue;
+      staticEnd = Math.max(staticEnd, getVisualBottom(element, rootRect));
     }
-    if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
-      ranges.push({ start: Math.max(0, start), end: Math.max(0, end), kind: 'native' });
+    if (!visibleItems.length && Number.isFinite(start) && Number.isFinite(staticEnd) && staticEnd > start) {
+      ranges.push({ start: Math.max(0, start), end: Math.max(0, staticEnd), kind: 'native-static' });
     }
   }
   return ranges.sort((a, b) => a.start - b.start || a.end - b.end);
