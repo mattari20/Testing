@@ -11,9 +11,9 @@ This document records the production pagination contract and the diagnostic less
 1. Every preview page is A4 (210mm × 297mm).
 2. Preserve the existing template-specific left and right layout. Do not normalize horizontal margins across templates.
 3. Keep the 12mm top and bottom content-safe margins on every page.
-4. Keep a section heading with its associated content when the complete section can fit within one page's usable content height.
+4. Keep a native section heading with its first associated entry when that heading-entry pair fits; paginate subsequent repeated entries independently.
 5. Do not leave a heading at the bottom of a page while its body starts on the next page.
-6. For a section taller than one page, split only at a meaningful child/entry boundary where supported; never create an infinite loop or silently clip content.
+6. For repeated sections taller than one page, move individual entries at safe boundaries instead of moving the whole section. An individual entry taller than one page may continue across pages without clipping or losing its content.
 7. Preview and PDF output must use equivalent page boundaries and content.
 8. Keep native template sections and user-created custom sections in scope.
 
@@ -36,12 +36,14 @@ The measurement now calculates the furthest rendered descendant bottom for the h
 ## Implementation contract
 
 - Section markers currently include `[data-v2-section]` and `[data-v2-custom-section-id]`.
-- A native heading's associated range continues through following siblings until the next native heading or custom-section wrapper.
+- A native heading is kept with its first repeated entry; subsequent repeated entries are independent keep-together ranges.
+- Repeated entries are identified by data-v2-preview-entry-id and data-v2-preview-section-type; section-level grouping must not make an entire Experience/Education list atomic.
+- Static native bodies without repeated entries continue to use the heading-to-next-heading interval.
 - A custom section wrapper is measured as one unit, including its descendants.
 - Hidden elements must not create page-break ranges.
 - All measurements must be made after the native template renderer has populated dynamic repeats and applied visibility.
 - Measurement must use the same width and template CSS as the actual rendered CV. A generic-width or unstyled measurement is not authoritative.
-- A section may be moved intact only if its complete visual height is no greater than the usable A4 content height. Oversized sections require a deliberate continuation policy.
+- A repeated entry may be moved intact only if its visual height is no greater than the usable A4 content height. The section as a whole is never the keep-together unit when it contains repeated entries.
 - Cache-busting must be updated for every changed runtime module along the actual production import chain.
 
 ## Finding C — adjusted page breaks can create a split in the other column
@@ -61,6 +63,8 @@ The preview uses one shared vertical page boundary for a two-column sheet. Movin
 1. Native section with a simple heading and body.
 2. Native section whose body is a container with overflowing descendants.
 3. Skills/Languages with enough repeated items to cross a natural page boundary.
+4. Experience/Education with multiple entries crossing page boundaries; each entry must remain intact without moving the whole section.
+5. A single repeated entry taller than one page must continue without losing or clipping its text.
 4. Custom section with heading and multiple fields.
 5. A section that fits exactly near the page content limit.
 6. A section taller than one page.
@@ -108,3 +112,12 @@ A native template section can consist of a heading marker followed by a repeated
 The native renderer already annotates repeated entries with `data-v2-preview-section-type`; Skills and Languages also receive `data-v2-skills-languages-item`. A4 pagination now uses these semantic renderer bindings to extend each native section's measured range through all of its rendered repeated items. DOM-interval measurement remains as a compatibility path for non-repeat static section content. Custom sections continue to use their atomic `data-v2-custom-section-id` wrapper.
 
 Required acceptance fixture: use the actual production T06 template HTML and CSS, render seven Skills entries with the same semantic attributes as the native renderer, place the Skills group near an A4 boundary, and assert that the heading and all seven entries fit inside one page content viewport. Do not accept a synthetic-only pagination test as proof of the production template behaviour.
+
+
+## Finding F — repeated section pagination must be entry-aware
+
+The production screenshots exposed a gap in the section-level strategy: moving an entire Experience or Education section to the next page creates large unused areas, while allowing an oversized section to flow as one document slice can split an entry between pages. Neither outcome is acceptable.
+
+The pagination engine now creates independent ranges for each rendered repeated entry using the native renderer's data-v2-preview-entry-id and data-v2-preview-section-type attributes. The section heading is grouped only with the first entry. Later entries remain independent keep-together units. This preserves the original template DOM and column geometry while allowing a long section to continue naturally across multiple A4 pages.
+
+The regression fixture uses eight repeated Experience entries spanning three A4 pages and asserts that every entry is fully contained on exactly one page. The test must remain part of the focused multi-page A4 suite. Additional production-template checks for Education, long descriptions, preview/PDF parity and live cache loading remain required before release.
