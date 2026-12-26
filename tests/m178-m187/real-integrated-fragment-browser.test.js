@@ -56,7 +56,7 @@ try{
   assert.equal(result.rendered,true,item.id);
   assert.ok(result.pageCount>=2,item.id+' should paginate long content');
   assert.equal(result.selectedPage,2,item.id+' should select page two');
-  assert.equal(result.visiblePages,1,item.id+' should show one page at a time');
+  assert.equal(result.visiblePages,result.pageCount,item.id+' should keep all A4 pages visible in continuous preview');
   assert.equal(result.continuationVisible,true,item.id+' should show continuation content on page two');
   nativeTemplatePaginationEvidence.push({id:item.id,...result});
  }
