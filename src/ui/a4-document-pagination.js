@@ -2,6 +2,11 @@ export const A4_DOCUMENT_PAGINATION_VERSION = '1.0.0';
 
 export const A4_PAGE_WIDTH_PX = 793.7008;
 export const A4_PAGE_HEIGHT_PX = 1122.5197;
+// Reserve vertical print-safe space on every sheet while preserving the
+// template's own horizontal layout and column geometry.
+export const A4_PAGE_VERTICAL_MARGIN_MM = 12;
+export const A4_PAGE_VERTICAL_MARGIN_PX = A4_PAGE_HEIGHT_PX * A4_PAGE_VERTICAL_MARGIN_MM / 297;
+export const A4_PAGE_CONTENT_HEIGHT_PX = A4_PAGE_HEIGHT_PX - (A4_PAGE_VERTICAL_MARGIN_PX * 2);
 
 function normalizeDocumentRoot(root) {
   root.style.setProperty('height', 'auto', 'important');
@@ -43,7 +48,7 @@ function measureDocumentHeight(root) {
   return Math.ceil(bottom);
 }
 
-function makePage(documentRef, sourceRoot, pageNumber, pageHeight) {
+function makePage(documentRef, sourceRoot, pageNumber, pageHeight, contentHeight, verticalMargin) {
   const page = documentRef.createElement('div');
   page.className = 'v2-preview-page v2-a4-page-slice';
   page.dataset.pageNumber = String(pageNumber);
@@ -60,7 +65,7 @@ function makePage(documentRef, sourceRoot, pageNumber, pageHeight) {
   slice.dataset.v2PaginationSource = 'true';
   slice.style.setProperty('position', 'absolute', 'important');
   slice.style.setProperty('left', '0', 'important');
-  slice.style.setProperty('top', (-((pageNumber - 1) * pageHeight)) + 'px', 'important');
+  slice.style.setProperty('top', (verticalMargin - ((pageNumber - 1) * contentHeight)) + 'px', 'important');
   slice.style.setProperty('width', '210mm', 'important');
   slice.style.setProperty('height', 'auto', 'important');
   slice.style.setProperty('min-height', '297mm', 'important');
@@ -88,9 +93,11 @@ export function createA4DocumentPagination(documentRef, renderedRoot, options = 
   const measuredHeight = Math.max(height, measureDocumentHeight(measurementRoot));
   measurementHost.remove();
 
-  const pageCount = Math.max(1, Math.ceil((measuredHeight - 1) / height));
+  const verticalMargin = height * A4_PAGE_VERTICAL_MARGIN_MM / 297;
+  const contentHeight = height - (verticalMargin * 2);
+  const pageCount = Math.max(1, Math.ceil((measuredHeight - 1) / contentHeight));
   const pages = Array.from({ length: pageCount }, (_, index) =>
-    makePage(documentRef, renderedRoot, index + 1, height)
+    makePage(documentRef, renderedRoot, index + 1, height, contentHeight, verticalMargin)
   );
   return Object.freeze({
     version: A4_DOCUMENT_PAGINATION_VERSION,
@@ -98,6 +105,8 @@ export function createA4DocumentPagination(documentRef, renderedRoot, options = 
     width,
     height,
     measuredHeight,
+    verticalMargin,
+    contentHeight,
     pages: Object.freeze(pages)
   });
 }
