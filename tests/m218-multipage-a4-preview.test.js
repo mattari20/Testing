@@ -493,3 +493,70 @@ test('production T06 template keeps the complete rendered Skills group together 
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test('native repeated sections paginate at entry boundaries instead of moving the whole section', async () => {
+  const sourcePath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
+  const server = createServer(async (request, response) => {
+    if (request.url === '/') {
+      response.writeHead(200, { 'content-type': 'text/html' });
+      response.end('<!doctype html><html><head></head><body><div id="preview"></div></body></html>');
+      return;
+    }
+    response.writeHead(200, { 'content-type': 'text/javascript' });
+    response.end(await readFile(sourcePath));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await page.evaluate(() => {
+      const root = document.createElement('div');
+      root.style.cssText = 'position:relative;width:210mm;height:2700px;overflow:visible';
+      root.innerHTML = [
+        '<div style="position:absolute;top:0;height:850px;width:100%">Earlier content</div>',
+        '<h2 data-v2-section="experience" style="position:absolute;top:900px;height:30px;margin:0">EXPERIENCE</h2>',
+        ...Array.from({ length: 8 }, (_, index) =>
+          '<article data-v2-preview-entry-id="experience-' + (index + 1) + '" data-v2-preview-section-type="experience" style="position:absolute;top:' + (940 + index * 190) + 'px;height:140px;width:100%;box-sizing:border-box;border:1px solid #333">' +
+          '<h3>Experience entry ' + (index + 1) + '</h3><p>Role and description for entry ' + (index + 1) + '</p></article>'
+        )
+      ].join('');
+      window.__entryPaginationSource = root;
+    });
+    const result = await page.evaluate(async () => {
+      const { createA4DocumentPagination } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, window.__entryPaginationSource);
+      const pageEvidence = pagination.pages.map((pageNode, index) => {
+        const viewport = pageNode.querySelector('.v2-a4-page-content-viewport');
+        const viewportRect = viewport.getBoundingClientRect();
+        const entries = [...pageNode.querySelectorAll('[data-v2-preview-section-type="experience"]')].map(entry => {
+          const rect = entry.getBoundingClientRect();
+          return {
+            id: entry.getAttribute('data-v2-preview-entry-id'),
+            top: rect.top - viewportRect.top,
+            bottom: rect.bottom - viewportRect.top,
+            height: rect.height
+          };
+        });
+        return { page: index + 1, viewportHeight: viewportRect.height, entries };
+      });
+      return { pageCount: pagination.pageCount, pageEvidence };
+    });
+    assert.ok(result.pageCount >= 3, JSON.stringify(result));
+    const entryLocations = new Map();
+    for (const pageEvidence of result.pageEvidence) {
+      for (const entry of pageEvidence.entries) {
+        if (entry.top >= -1 && entry.bottom <= pageEvidence.viewportHeight + 1) {
+          entryLocations.set(entry.id, (entryLocations.get(entry.id) || 0) + 1);
+        }
+      }
+    }
+    assert.equal(entryLocations.size, 8, JSON.stringify(result));
+    assert.ok([...entryLocations.values()].every(count => count === 1), JSON.stringify(result));
+    assert.ok(result.pageEvidence.some(pageEvidence => pageEvidence.page === 2 && pageEvidence.entries.some(entry => entry.id === 'experience-5' && entry.top >= -1 && entry.bottom <= pageEvidence.viewportHeight + 1)), JSON.stringify(result));
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
