@@ -155,9 +155,7 @@ export function createA4DocumentPagination(documentRef, renderedRoot, options = 
   const sectionHost = measurementRootForSections(renderedRoot, documentRef);\n  const sectionRanges = measureSectionRanges(sectionHost);\n  sectionHost.parentElement?.remove();
   const pageOffsets = createSectionAwarePageOffsets(measuredHeight, contentHeight, sectionRanges);
   const pageCount = pageOffsets.length;
-  const pages = pageOffsets.map((pageOffset, index) =>
-    makePage(documentRef, renderedRoot, index + 1, height, contentHeight, verticalMargin, pageOffset)
-  );
+  const pages = pageOffsets.map((pageOffset, index) => {\n    const nextOffset = pageOffsets[index + 1];\n    const pageContentHeight = nextOffset == null ? contentHeight : Math.min(contentHeight, nextOffset - pageOffset);\n    return makePage(documentRef, renderedRoot, index + 1, height, pageContentHeight, verticalMargin, pageOffset);\n  });
   return Object.freeze({
     version: A4_DOCUMENT_PAGINATION_VERSION,
     pageCount,
