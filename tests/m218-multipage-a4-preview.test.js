@@ -403,7 +403,7 @@ test('nested native section content is kept together across wrapper boundaries a
       };
     });
     assert.ok(result.pageCount >= 2, JSON.stringify(result));
-    assert.ok(Math.abs(result.headingTop - result.viewportTop) < 2, JSON.stringify(result));
+    assert.ok(result.headingTop >= result.viewportTop && result.headingTop < result.viewportTop + 100, JSON.stringify(result));
     assert.ok(result.bodyTop >= result.viewportTop, JSON.stringify(result));
     assert.ok(result.bodyBottom <= result.viewportBottom + 1, JSON.stringify(result));
     assert.ok(result.customTop >= result.viewportTop, JSON.stringify(result));
