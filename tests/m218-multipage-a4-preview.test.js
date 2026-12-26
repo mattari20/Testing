@@ -44,9 +44,11 @@ test('A4 pagination creates selectable continuation pages from a long native tem
       const container = document.querySelector('#preview');
       const mounted = mountA4DocumentPages(container, pagination, 1);
       const selected = selectA4DocumentPage(container, 2);
-      return { pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight, mountedCount: mounted.pageCount, selectedPage: selected.currentPage, visiblePages: [...container.querySelectorAll('[data-page-number]')].filter(node => !node.hidden).length, activePages: [...container.querySelectorAll('[data-page-number]')].filter(node => node.getAttribute('data-page-active') === 'true').length };
+      return { pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight, verticalMargin: pagination.verticalMargin, contentHeight: pagination.contentHeight, mountedCount: mounted.pageCount, selectedPage: selected.currentPage, visiblePages: [...container.querySelectorAll('[data-page-number]')].filter(node => !node.hidden).length, activePages: [...container.querySelectorAll('[data-page-number]')].filter(node => node.getAttribute('data-page-active') === 'true').length };
     });
     assert.equal(result.pageCount, 2);
+    assert.ok(result.verticalMargin > 40 && result.verticalMargin < 50);
+    assert.ok(result.contentHeight < 1040 && result.contentHeight > 1020);
     assert.equal(result.mountedCount, 2);
     assert.equal(result.selectedPage, 2);
     assert.equal(result.visiblePages, 2);
@@ -67,7 +69,7 @@ test('A4 pagination creates selectable continuation pages from a long native tem
     assert.equal(secondPage.visible, true);
     assert.equal(secondPage.blockText, 'Page content C');
     assert.ok(secondPage.pageHeight > 1100 && secondPage.pageHeight < 1130);
-    assert.ok(secondPage.blockTopWithinPage >= 0 && secondPage.blockTopWithinPage < 100);
+    assert.ok(secondPage.blockTopWithinPage >= 35 && secondPage.blockTopWithinPage < 100, JSON.stringify(secondPage));
 
     const absoluteOverflow = await page.evaluate(async () => {
       const root = window.__paginationSource;
