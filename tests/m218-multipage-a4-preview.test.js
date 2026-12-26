@@ -414,3 +414,82 @@ test('nested native section content is kept together across wrapper boundaries a
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+
+test('production T06 template keeps the complete rendered Skills group together at an A4 page break', async () => {
+  const paginationPath = new URL('../src/ui/a4-document-pagination.js', import.meta.url);
+  const templatePath = new URL('../src/templates/assets/v2/t06-professional-cv-graphic-designer_modern.html', import.meta.url);
+  const server = createServer(async (request, response) => {
+    if (request.url === '/') {
+      response.writeHead(200, { 'content-type': 'text/html' });
+      response.end(await readFile(templatePath, 'utf8'));
+      return;
+    }
+    response.writeHead(200, { 'content-type': 'text/javascript' });
+    response.end(await readFile(paginationPath, 'utf8'));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1500 } });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    const result = await page.evaluate(async () => {
+      const root = document.querySelector('[data-v2-template-root]');
+      const heading = root.querySelector('[data-v2-section="skills"]');
+      const repeat = root.querySelector('[data-v2-repeat="skills:values"]');
+      if (!root || !heading || !repeat) throw new Error('T06 Skills source contract was not found.');
+
+      // Reproduce the native renderer's repeated-item output, including its
+      // semantic section binding. Keep the actual production T06 template CSS.
+      const list = repeat.parentElement;
+      const prototype = repeat.cloneNode(true);
+      prototype.removeAttribute('data-v2-repeat');
+      const fragment = document.createDocumentFragment();
+      for (let index = 1; index <= 7; index += 1) {
+        const item = prototype.cloneNode(true);
+        item.setAttribute('data-v2-preview-section-type', 'skills');
+        item.setAttribute('data-v2-skills-languages-item', 'skills');
+        item.querySelector('[data-v2-item-value="skill"]').textContent = 'Production skill ' + index;
+        fragment.appendChild(item);
+      }
+      repeat.replaceWith(fragment);
+
+      // Push the real Skills group close to the A4 content boundary to force
+      // the exact production failure mode shown in the user's screenshot.
+      const spacer = document.createElement('div');
+      spacer.setAttribute('data-v2-pagination-test-spacer', 'true');
+      spacer.style.cssText = 'height:760px;min-height:760px;flex:0 0 760px';
+      heading.parentNode.insertBefore(spacer, heading);
+
+      const { createA4DocumentPagination } = await import('/a4-document-pagination.js');
+      const pagination = createA4DocumentPagination(document, root);
+      const pageResults = pagination.pages.map(pageNode => {
+        const viewport = pageNode.querySelector('.v2-a4-page-content-viewport');
+        const viewportRect = viewport.getBoundingClientRect();
+        const sectionHeading = pageNode.querySelector('[data-v2-section="skills"]');
+        const items = [...pageNode.querySelectorAll('[data-v2-skills-languages-item="skills"]')];
+        const rects = [sectionHeading, ...items].map(element => {
+          const rect = element.getBoundingClientRect();
+          return { top: rect.top - viewportRect.top, bottom: rect.bottom - viewportRect.top };
+        });
+        const allInside = rects.length === 8 &&
+          rects.every(rect => rect.top >= -1 && rect.bottom <= viewportRect.height + 1);
+        return {
+          allInside,
+          headingTop: rects[0].top,
+          itemCount: items.length,
+          itemText: items.map(item => item.textContent.trim()),
+          viewportHeight: viewportRect.height
+        };
+      });
+      return { pageCount: pagination.pageCount, pageResults };
+    });
+
+    assert.ok(result.pageCount >= 2, JSON.stringify(result));
+    assert.ok(result.pageResults.some(page => page.allInside && page.itemCount === 7), JSON.stringify(result));
+    assert.ok(result.pageResults.every(page => page.itemText.length === 7), JSON.stringify(result));
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});

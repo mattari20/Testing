@@ -99,3 +99,12 @@ The T06 template and other native layouts can place a section heading and its re
 The measurement contract is now: for each native section marker, measure every rendered element in document order after that marker and before the next semantic section marker, including descendants and separately nested wrappers. Custom sections remain atomic through their dedicated wrapper marker. This preserves the template's original column DOM and user-selected custom-section column; pagination changes only vertical page boundaries.
 
 Required regression: put a native section heading and its repeated content in separate nested wrappers, add a custom section in the opposite column, and assert that the heading plus all repeated content land together without changing either column placement.
+
+
+## Finding E — renderer repeats need an explicit semantic association with their native section
+
+A native template section can consist of a heading marker followed by a repeated data container or individually rendered repeat items. The previous range logic relied primarily on DOM interval measurement. That is insufficient as a correctness contract: the pagination layer must know which rendered repeated entries belong to which canonical section, independent of wrapper depth or the placement of other template blocks.
+
+The native renderer already annotates repeated entries with `data-v2-preview-section-type`; Skills and Languages also receive `data-v2-skills-languages-item`. A4 pagination now uses these semantic renderer bindings to extend each native section's measured range through all of its rendered repeated items. DOM-interval measurement remains as a compatibility path for non-repeat static section content. Custom sections continue to use their atomic `data-v2-custom-section-id` wrapper.
+
+Required acceptance fixture: use the actual production T06 template HTML and CSS, render seven Skills entries with the same semantic attributes as the native renderer, place the Skills group near an A4 boundary, and assert that the heading and all seven entries fit inside one page content viewport. Do not accept a synthetic-only pagination test as proof of the production template behaviour.

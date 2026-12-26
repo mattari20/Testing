@@ -96,8 +96,24 @@ function measureSectionRanges(root) {
       continue;
     }
 
-    // Include every rendered descendant/sibling in document order until the
-    // next semantic section marker, even when wrappers differ between levels.
+    // Native renderer repeats are explicitly tagged with their canonical
+    // section type. Use that semantic relationship as the authoritative body
+    // boundary instead of relying only on DOM adjacency: templates may place
+    // the heading and repeat container in different wrappers or columns.
+    const sectionType = String(marker.getAttribute('data-v2-section') || '');
+    const repeatedItems = sectionType ? allElements.filter(element =>
+      element.getAttribute('data-v2-preview-section-type') === sectionType ||
+      element.getAttribute('data-v2-skills-languages-item') === sectionType
+    ) : [];
+
+    for (const element of repeatedItems) {
+      if (element.hidden || element.getAttribute('aria-hidden') === 'true') continue;
+      end = Math.max(end, getVisualBottom(element, rootRect));
+    }
+
+    // Retain support for native template bodies that are not renderer repeats
+    // (summary text, static content blocks, etc.). Stop at the next semantic
+    // heading, but never let a DOM-order scan shrink the semantic repeat range.
     for (const element of allElements) {
       if (element === marker || !isBefore(marker, element)) continue;
       if (nextMarker && !isBefore(element, nextMarker)) continue;
