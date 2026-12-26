@@ -44,6 +44,18 @@ The measurement now calculates the furthest rendered descendant bottom for the h
 - A section may be moved intact only if its complete visual height is no greater than the usable A4 content height. Oversized sections require a deliberate continuation policy.
 - Cache-busting must be updated for every changed runtime module along the actual production import chain.
 
+## Finding C — adjusted page breaks can create a split in the other column
+
+The preview uses one shared vertical page boundary for a two-column sheet. Moving that boundary upward to protect a section in one column can inadvertently place it through a different section in the other column. Therefore it is not sufficient to find only sections crossing the original nominal page boundary. The algorithm must repeatedly validate the adjusted candidate boundary against every keep-together section in both columns, moving it earlier until no eligible section crosses it. Custom sections may be placed in either column and must participate in this same shared-boundary calculation. If a previously selected boundary is found to be unsafe, it must be revised before proceeding.
+
+## Two-column placement contract
+
+- Preserve the user's configured left/right placement for every custom section; pagination must not move a section between columns.
+- Both columns share the same A4 sheet boundary, but all native and custom section ranges in both columns participate in boundary safety checks.
+- When moving a boundary for one column would cut a section in the other column, move the boundary earlier again.
+- Do not independently reflow or reorder the columns as a side effect of pagination.
+- Keep existing template widths, column proportions, horizontal padding and styling unchanged.
+
 ## Required regression matrix before merge
 
 1. Native section with a simple heading and body.
@@ -52,10 +64,11 @@ The measurement now calculates the furthest rendered descendant bottom for the h
 4. Custom section with heading and multiple fields.
 5. A section that fits exactly near the page content limit.
 6. A section taller than one page.
-7. Multiple columns, especially content in both sidebar and main column.
-8. Hidden sections and hidden entries.
-9. A4 top/bottom margin geometry on every page.
-10. PDF export page count, page breaks and content completeness against preview.
+7. Multiple columns, including a native Skills section in one column and custom sections in the other; validate that adjusting the shared page boundary does not create a new split.
+8. Custom sections placed in either column, verifying pagination preserves their configured placement.
+9. Hidden sections and hidden entries.
+10. A4 top/bottom margin geometry on every page.
+11. PDF export page count, page breaks and content completeness against preview.
 
 ## Required production verification
 
@@ -73,3 +86,7 @@ Do not merge a pagination change until the focused Chromium regression and full 
 ## Current investigation change
 
 The current branch adds descendant-aware visual-bottom measurement and a browser regression in which a section's child extends beyond its wrapper box. This specifically covers the second root cause described above. The final template-level Skills/Languages and PDF verification remains part of the release gate; a synthetic regression by itself is not enough.
+
+## Current implementation
+
+The current two-column pagination branch validates each proposed shared boundary against all measured section ranges. When moving a boundary to protect one section would cut another section in the opposite column, it moves the boundary earlier again. A Chromium regression covers a native Skills section in the sidebar and a custom section in the main column. The custom section's configured column remains unchanged.
