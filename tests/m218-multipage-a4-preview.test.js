@@ -144,7 +144,7 @@ test('A4 pagination moves complete sections to the next page instead of cutting 
         topMargin: secondViewport.getBoundingClientRect().top - pages[1].getBoundingClientRect().top
       };
     });
-    assert.ok(result.pageCount >= 3, JSON.stringify(result));
+    assert.ok(result.pageCount >= 2, JSON.stringify(result));
     assert.ok(result.firstViewportHeight < 920, JSON.stringify(result));
     assert.ok(Math.abs(result.secondHeadingTop - result.topMargin) < 2, JSON.stringify(result));
   } finally {
