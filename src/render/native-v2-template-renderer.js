@@ -1103,14 +1103,34 @@ function applySectionOrder(root, snapshot) {
   }
 }
 
+export function resolveNativeTemplateColumns(root) {
+  const main = root?.querySelector?.('.cv-main, main, [data-v2-column="left"]') || null;
+  const sidebar = root?.querySelector?.('.cv-sidebar, aside, [data-v2-column="right"]') || null;
+  if (!main || !sidebar || main === sidebar) {
+    return Object.freeze({ left: main || sidebar || root, right: sidebar || main || root });
+  }
+  // Native templates do not share one tag-to-side convention: an <aside>
+  // can be the visual left rail. Resolve placement from rendered geometry.
+  const mainRect = main.getBoundingClientRect();
+  const sidebarRect = sidebar.getBoundingClientRect();
+  if (Math.abs(mainRect.left - sidebarRect.left) > 1) {
+    return mainRect.left < sidebarRect.left
+      ? Object.freeze({ left: main, right: sidebar })
+      : Object.freeze({ left: sidebar, right: main });
+  }
+  // In a stacked/single-column layout retain the established semantic order.
+  return Object.freeze({ left: main, right: sidebar });
+}
+
 function applyCustomSections(root, snapshot) {
   const sections=Array.isArray(snapshot?.careerData?.sections)?snapshot.careerData.sections:[];
   const hidden=new Set(Array.isArray(snapshot?.configuration?.hiddenSections)?snapshot.configuration.hiddenSections.map(String):[]);
   const placements=snapshot?.configuration?.presentation?.sectionPlacement||{};
   const configuredOrder=Array.isArray(snapshot?.configuration?.sectionOrder)?snapshot.configuration.sectionOrder.map(String):[];
   const rank=new Map(configuredOrder.map((id,index)=>[id,index]));
-  const main=root.querySelector('.cv-main, main, [data-v2-column="left"]');
-  const sidebar=root.querySelector('.cv-sidebar, aside, [data-v2-column="right"]');
+  const columns = resolveNativeTemplateColumns(root);
+  const main = columns.left;
+  const sidebar = columns.right;
   const fallback=main||sidebar||root;
   const staticGroupStart=(parent,targetRank)=>{
     const headings=[...parent.children].filter(el=>el.hasAttribute?.('data-v2-section'));

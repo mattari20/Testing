@@ -67,6 +67,19 @@ test('A4 pagination creates selectable continuation pages from a long native tem
     assert.equal(secondPage.blockText, 'Page content C');
     assert.ok(secondPage.pageHeight > 1100 && secondPage.pageHeight < 1130);
     assert.ok(secondPage.blockTopWithinPage >= 0 && secondPage.blockTopWithinPage < 100);
+
+    const absoluteOverflow = await page.evaluate(async () => {
+      const root = window.__paginationSource;
+      const overflow = document.createElement('div');
+      overflow.style.cssText = 'position:absolute;left:0;top:2450px;width:100px;height:120px;background:#ddd';
+      overflow.textContent = 'positioned continuation';
+      root.appendChild(overflow);
+      const { createA4DocumentPagination } = await import('/a4-document-pagination.js');
+      const result = createA4DocumentPagination(document, root);
+      return { pageCount: result.pageCount, measuredHeight: result.measuredHeight };
+    });
+    assert.ok(absoluteOverflow.measuredHeight >= 2570, JSON.stringify(absoluteOverflow));
+    assert.ok(absoluteOverflow.pageCount >= 3, JSON.stringify(absoluteOverflow));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
