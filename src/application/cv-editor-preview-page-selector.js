@@ -8,7 +8,7 @@ export function createCVEditorPreviewPageSelector(options={}){
   page=pages.length?Math.min(Math.max(Number(n)||1,1),pages.length):0;
   pages.forEach((element,index)=>{
    const active=index+1===page;
-   element.hidden=!active;
+   element.hidden=false;
    element.setAttribute('data-page-active',String(active));
   });
   return page;
