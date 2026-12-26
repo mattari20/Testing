@@ -104,23 +104,53 @@ function measureSectionRanges(root) {
 
 function createSectionAwarePageOffsets(measuredHeight, contentHeight, ranges) {
   const offsets = [0];
-  let offset = 0;
   let guard = 0;
-  while (offset + contentHeight < measuredHeight - 1 && guard++ < 500) {
+
+  while (guard++ < 500) {
+    const offset = offsets[offsets.length - 1];
     const target = offset + contentHeight;
-    // If a complete section would be cut by this boundary, start that section
-    // at the top of the next page. Oversized sections remain naturally splittable.
-    const crossing = ranges.find(range =>
-      range.start > offset + 2 &&
-      range.start < target &&
-      range.end > target &&
-      range.end - range.start <= contentHeight
-    );
-    let nextOffset = crossing ? crossing.start : target;
-    if (!(nextOffset > offset + 1)) nextOffset = target;
-    offsets.push(nextOffset);
-    offset = nextOffset;
+    if (target >= measuredHeight - 1) break;
+
+    // A boundary is unsafe whenever it intersects a section that can fit on
+    // one page. Consider every section in both columns and custom placements.
+    // Choose the earliest start among all crossing sections so one shared A4
+    // page boundary cannot split a section in either column.
+    const crossings = ranges
+      .filter(range =>
+        Number.isFinite(range.start) &&
+        Number.isFinite(range.end) &&
+        range.end > target + 1 &&
+        range.start < target - 1 &&
+        range.end - range.start <= contentHeight
+      )
+      .sort((a, b) => a.start - b.start);
+
+    if (!crossings.length) {
+      offsets.push(target);
+      continue;
+    }
+
+    const earliest = crossings[0].start;
+    if (earliest > offset + 1) {
+      offsets.push(earliest);
+      continue;
+    }
+
+    // A previous page boundary was already placed inside this section. Move
+    // that boundary back to the section start and recalculate from there.
+    // This backtracking is essential when a prior section-driven break and a
+    // later section in the other column interact.
+    if (offsets.length > 1 && earliest > offsets[offsets.length - 2] + 1) {
+      offsets[offsets.length - 1] = earliest;
+      continue;
+    }
+
+    // Defensive fallback for malformed/overlapping ranges: keep progress and
+    // allow genuinely oversized or unresolvable overlapping content to flow.
+    offsets.push(target);
   }
+
+  if (guard >= 500) throw new Error('A4 pagination exceeded its page-boundary safety limit.');
   return offsets;
 }
 
