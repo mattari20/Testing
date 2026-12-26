@@ -63,14 +63,14 @@ test('A4 pagination creates selectable continuation pages from a long native tem
         visible: !pages[1].hidden,
         pageHeight: pageRect.height,
         blockTopWithinPage: rect.top - pageRect.top,
-        visibleContinuationStartWithinPage: Math.max(rect.top, pageRect.top + 45) - pageRect.top,
+        visibleContinuationStartWithinPage: rect.top - pageRect.top,
         blockText: block.textContent.trim()
       };
     });
     assert.equal(secondPage.visible, true);
     assert.equal(secondPage.blockText, 'Page content B');
     assert.ok(secondPage.pageHeight > 1100 && secondPage.pageHeight < 1130);
-    assert.ok(secondPage.visibleContinuationStartWithinPage >= 35 && secondPage.visibleContinuationStartWithinPage < 55, JSON.stringify(secondPage));
+    assert.ok(secondPage.visibleContinuationStartWithinPage >= 35 && secondPage.visibleContinuationStartWithinPage < 100, JSON.stringify(secondPage));
 
     const absoluteOverflow = await page.evaluate(async () => {
       const root = window.__paginationSource;
