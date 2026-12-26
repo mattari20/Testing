@@ -13,7 +13,10 @@ export function createCVEditorPreviewNavigation(options={}) {
    p.setAttribute('data-page-active',String(active));
   });
   const target=list[page-1];
-  target?.scrollIntoView?.({behavior:'smooth',block:'start'});
+  if(target){
+   const top=target.getBoundingClientRect().top+(document.defaultView?.scrollY||0)-24;
+   document.defaultView?.scrollTo?.({top:Math.max(0,top),behavior:'smooth'});
+  }
   return page;
  }
  const prev=document.createElement('button');prev.textContent='Previous page';prev.setAttribute('data-preview-action','previous');prev.addEventListener('click',()=>!destroyed&&show(page-1));
