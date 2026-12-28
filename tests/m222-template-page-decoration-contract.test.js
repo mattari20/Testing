@@ -70,6 +70,27 @@ test('spatial columns paginate independently and align by page index', () => {
 test('invalid page furniture geometry is rejected rather than overlapping content', () => {
   assert.throws(() => resolveTemplatePageGeometry({
     page: { width: 500, height: 600, margins: 20 },
-    capabilities: { pageDecorations: { header: { supported: true, height: 400 } } }
+    capabilities: { pageDecorations: { header: { supported: true, height: 550 } } }
   }), /invalid or non-positive/);
+});
+
+
+test('continuation pages use their own header and footer reservation geometry', () => {
+  const result = createTemplateAwareColumnLayout({
+    columns: [{ id: 'main', blocks: [
+      { id: 'first-page-content', height: 850 },
+      { id: 'continuation-content', height: 500 }
+    ] }],
+    page: { width: 800, height: 1000, margins: 40 },
+    capabilities: {
+      pageDecorations: {
+        header: { supported: true, height: 80, repeatOnContinuation: true },
+        footer: { supported: true, height: 60, repeatOnContinuation: false }
+      }
+    }
+  });
+  assert.equal(result.pageCount, 2);
+  assert.equal(result.pages[0].columns[0].remainingHeight, 0);
+  assert.equal(result.pages[1].columns[0].fragments[0].blockId, 'continuation-content');
+  assert.equal(result.pages[1].columns[0].remainingHeight, 320);
 });
