@@ -385,6 +385,8 @@
     "test:m232": "node --test tests/m232-v2-native-template-real-pdf.test.js",
     "test:native-template-real-pdf": "npm run test:m232",
     "test:real-pdf-generation": "npm run test:m231",
-    "test:semantic-export-engines": "npm run test:m229 && npm run test:m230"
+    "test:semantic-export-engines": "npm run test:m229 && npm run test:m230",
+    "test:m233": "node --test tests/m233-v2-full-native-catalog-real-pdf.test.js",
+    "test:full-native-catalog-real-pdf": "npm run test:m233"
   }
 }
