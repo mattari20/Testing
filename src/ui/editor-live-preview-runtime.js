@@ -29,6 +29,8 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let resizeObserver = null;
   let resizeTarget = null;
   let resizeHandler = null;
+  let latestSemanticOutputContract = null;
+  let latestPreviewOutput = null;
   let destroyed = false;
 
   function fitPreviewPage(stage, page) {
@@ -80,6 +82,9 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
 
   async function refresh() {
     const token = ++revision;
+    // Never let an export consume a contract from an earlier document revision.
+    latestSemanticOutputContract = null;
+    latestPreviewOutput = null;
     const session = surface.getState().session;
     const targetedCV = session?.application?.targetedCV;
     const templateId = options.templateId || targetedCV?.configuration?.template?.id;
@@ -124,6 +129,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       model: semanticPageModel, renderedRoot: rendered.root, document: root.ownerDocument
     });
     const previewConsumerView = semanticPreviewSequence.view;
+    latestSemanticOutputContract = previewConsumerView ? semanticPreviewSequence.contract : null;
     const pagination = previewConsumerView
       ? null
       : createA4DocumentPagination(root.ownerDocument, rendered.root);
@@ -154,6 +160,13 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     view?.addEventListener?.('resize', resizeHandler, { passive: true });
 
     inlineBinding = bindPreviewInlineEditing(root, surface);
+    latestPreviewOutput = Object.freeze({
+      templateId,
+      templateVersion: template.version,
+      pageCount: mountedPages.pageCount ?? pagination?.pageCount ?? 0,
+      pageSequenceSource: previewConsumerView ? 'canonical-semantic-page-model' : 'legacy-a4-fallback',
+      semanticOutputContractStatus: semanticPreviewSequence.status
+    });
     return Object.freeze({
       version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
       stale: false,
@@ -178,6 +191,12 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   return Object.freeze({
     version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
     refresh,
+    getSemanticOutputContract() {
+      return destroyed ? null : latestSemanticOutputContract;
+    },
+    getOutputState() {
+      return destroyed ? null : latestPreviewOutput;
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;

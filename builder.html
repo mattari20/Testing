@@ -947,7 +947,12 @@
       // markers remain a fallback for templates that cannot yet be composed
       // semantically; never collapse a multi-page semantic CV to its first
       // native template root.
-      const semanticPages=[...(preview?.querySelectorAll('.v2-semantic-page-sheet')||[])];
+      const semanticContract=runtime.previewRuntime?.getSemanticOutputContract?.()||null;
+      const semanticPrintView=semanticContract?.status==='ready'&&semanticContract.supports?.('print')
+        ? semanticContract.createConsumerView('print')
+        : null;
+      const semanticPages=semanticPrintView?.pages?.map(page=>page.element)
+        || [...(preview?.querySelectorAll('.v2-semantic-page-sheet')||[])];
       const legacyPages=[...(preview?.querySelectorAll('[data-page-number]')||[])];
       const templateRoot=preview?.querySelector('[data-v2-template-root]');
       const pageSources=semanticPages.length?semanticPages:legacyPages.length?legacyPages:templateRoot?[templateRoot]:[];
