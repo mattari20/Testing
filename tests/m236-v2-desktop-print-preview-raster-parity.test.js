@@ -66,7 +66,6 @@ for (const [templateId, filename] of templates) {
           })[field.getAttribute('data-v2-value')] || ('Desktop print fixture ' + (index + 1));
         });
         Object.assign(root.style, {
-          display: 'block',
           boxSizing: 'border-box',
           width: '793.7008px',
           height: '1122.5197px',
