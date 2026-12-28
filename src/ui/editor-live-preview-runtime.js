@@ -47,7 +47,11 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       fitTarget.scrollHeight || 0,
       targetRect.height || 0
     ) || 1123;
-    const availableWidth = Math.max(1, stage.clientWidth);
+    const stageRect = stage.getBoundingClientRect();
+    // Use the visible stage width, not its untransformed clientWidth. The
+    // responsive editor can apply a containing scale/zoom, so clientWidth
+    // and the on-screen preview width may be in different coordinate spaces.
+    const availableWidth = Math.max(1, stageRect.width || stage.clientWidth);
     const zoom = Math.min(2, Math.max(0.5,
       Number(root.getAttribute?.('data-preview-zoom')) ||
       Number(stage.dataset.previewZoom) || 1
