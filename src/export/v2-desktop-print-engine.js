@@ -82,7 +82,7 @@ export async function printV2Desktop(view, options = {}) {
       '</title><style>' + css + '</style><style>' +
       '@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important}' +
       'body{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-      '[data-v2-desktop-print-page]{display:block!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;overflow:hidden!important;position:relative!important;transform:none!important;margin:0!important;break-after:page;page-break-after:always}' +
+      '[data-v2-desktop-print-page]{box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;overflow:hidden!important;position:relative!important;transform:none!important;margin:0!important;break-after:page;page-break-after:always}' +
       '[data-v2-desktop-print-page]:last-child{break-after:auto;page-break-after:auto}' +
       '</style></head><body>' + pages + '</body></html>');
     frameDoc.close();
