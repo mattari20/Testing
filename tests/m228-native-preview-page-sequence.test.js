@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 
+const modelSource = (await readFile(new URL('../src/layout/native-semantic-page-model.js', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
 const fragmentSource = (await readFile(new URL('../src/layout/native-semantic-fragment-renderer.js', import.meta.url), 'utf8')).replace(/^export /gm, '');
 const contractSource = (await readFile(new URL('../src/layout/native-semantic-output-contract.js', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
 const sequenceSource = (await readFile(new URL('../src/layout/native-preview-page-sequence.js', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
