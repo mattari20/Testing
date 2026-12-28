@@ -1,3 +1,13 @@
+/**
+ * LEGACY / DEPRECATED — CV BUILDER V2
+ *
+ * Historical generic provider-boundary runtime. It is not used by the live
+ * mobile-PDF or desktop-print button handlers. Do not extend for new V2
+ * production work. Keep only until its legacy test/release references have
+ * been audited and the V2-specific export engines are fully verified.
+ *
+ * See docs/LEGACY_PDF_PRINT_ENGINE_DEPRECATION.md.
+ */
 import { createPdfPrintGenerationPlan, GENERATION_MODE } from './pdf-print-generator.js';
 
 export const PDF_PRINT_RUNTIME_VERSION = '1.0.0';
