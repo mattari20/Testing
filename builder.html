@@ -447,6 +447,8 @@
     import { createCVEditorPreviewPageSelector } from './src/application/cv-editor-preview-page-selector.js?v=20261224.1';
     import { createCVEditorZoomController } from './src/application/cv-editor-zoom-controller.js';
     import { createCVEditorAccessibilityAnnouncer } from './src/application/cv-editor-accessibility-announcer.js';
+    import { generateV2MobilePdf } from './src/export/v2-mobile-pdf-engine.js';
+    import { printV2Desktop } from './src/export/v2-desktop-print-engine.js';
 
     const templates = listNativeV2Templates();
     const initialProfile = {
@@ -941,44 +943,45 @@
       catch (error) { status.textContent = 'Clear failed: ' + (error?.message || error); }
     });
 
-    document.querySelector('#print-btn').addEventListener('click', () => {
-      const preview=document.querySelector('[data-v2-editor-preview-root]');
-      // Prefer the canonical semantic page sequence. The legacy A4 slice
-      // markers remain a fallback for templates that cannot yet be composed
-      // semantically; never collapse a multi-page semantic CV to its first
-      // native template root.
-      const semanticContract=runtime.previewRuntime?.getSemanticOutputContract?.()||null;
-      const semanticPrintView=semanticContract?.status==='ready'&&semanticContract.supports?.('print')
-        ? semanticContract.createConsumerView('print')
-        : null;
-      const semanticPages=semanticPrintView?.pages?.map(page=>page.element)
-        || [...(preview?.querySelectorAll('.v2-semantic-page-sheet')||[])];
-      const legacyPages=[...(preview?.querySelectorAll('[data-page-number]')||[])];
-      const templateRoot=preview?.querySelector('[data-v2-template-root]');
-      const pageSources=semanticPages.length?semanticPages:legacyPages.length?legacyPages:templateRoot?[templateRoot]:[];
-      if(!pageSources.length){window.print();return;}
-      const printWindow=window.open('', '_blank', 'width=1000,height=900');
-      if(!printWindow){window.print();return;}
-      const sourceRoot=pageSources[0].matches?.('[data-v2-template-root]')
-        ? pageSources[0]
-        : pageSources[0].querySelector?.('[data-v2-template-root]');
-      const templateStyles=[...(sourceRoot?.querySelectorAll('style')||[])].map(style=>style.outerHTML).join('');
-      const printablePages=pageSources.map(page=>page.cloneNode(true));
-      printablePages.forEach((page,index)=>{
-        page.hidden=false;
-        page.removeAttribute('hidden');
-        page.setAttribute('data-print-page',String(index+1));
-        page.querySelectorAll('[contenteditable]').forEach(node=>node.removeAttribute('contenteditable'));
-        page.querySelectorAll('[data-v2-preview-edit],[data-v2-preview-target]').forEach(node=>{
-          node.removeAttribute('data-v2-preview-edit');node.removeAttribute('data-v2-preview-target');
-        });
-      });
-      const pageMarkup=printablePages.map(page=>page.outerHTML).join('');
-      printWindow.document.open();
-      printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>CV — Print</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}body{width:210mm}.print-cv{width:210mm;margin:0 auto}.v2-a4-page-slice,.v2-semantic-page-sheet{display:block!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;overflow:hidden!important;contain:paint!important;break-inside:avoid!important;page-break-inside:avoid!important;position:relative!important;margin:0!important;transform:none!important;break-after:page;page-break-after:always}.v2-a4-page-slice:last-child,.v2-semantic-page-sheet:last-child{break-after:auto;page-break-after:auto}.v2-a4-page-slice [data-v2-template-root],.v2-semantic-page-sheet [data-v2-template-root]{box-shadow:none!important;transform:none!important;margin:0!important}</style>'+templateStyles+'</head><body><main class="print-cv">'+pageMarkup+'</main></body></html>');
-      printWindow.document.close();
-      const doPrint=()=>{printWindow.focus();printWindow.print();};
-      if(printWindow.document.fonts?.ready) printWindow.document.fonts.ready.then(()=>setTimeout(doPrint,80)); else setTimeout(doPrint,250);
+    document.querySelector('#print-btn').addEventListener('click', async () => {
+      const button = document.querySelector('#print-btn');
+      if (button.disabled) return;
+      button.disabled = true;
+      const previousLabel = button.textContent;
+      button.textContent = 'Preparing export…';
+      try {
+        const semanticContract = runtime.previewRuntime?.getSemanticOutputContract?.() || null;
+        const outputState = runtime.previewRuntime?.getOutputState?.() || null;
+        if (!semanticContract || semanticContract.status !== 'ready' ||
+            outputState?.pageSequenceSource !== 'canonical-semantic-page-model') {
+          throw new Error('The current CV does not have a completed canonical semantic page sequence. Refresh the preview and try again.');
+        }
+        const isMobile = window.matchMedia('(max-width: 991px)').matches;
+        const consumer = isMobile ? 'pdf' : 'print';
+        if (!semanticContract.supports?.(consumer)) {
+          throw new Error('The selected semantic page contract does not support ' + consumer + ' output.');
+        }
+        const view = semanticContract.createConsumerView(consumer);
+        if (!view || view.pageCount !== semanticContract.model?.pageCount ||
+            view.pages?.length !== view.pageCount || view.pageCount < 1) {
+          throw new Error('The semantic page sequence is incomplete. Export has been stopped to protect your CV layout.');
+        }
+        if (isMobile) {
+          button.textContent = 'Generating mobile PDF…';
+          const result = await generateV2MobilePdf(view);
+          status.textContent = 'Mobile PDF generated: ' + result.filename + ' (' + result.pageCount + ' pages).';
+        } else {
+          button.textContent = 'Preparing desktop print…';
+          const result = await printV2Desktop(view);
+          status.textContent = 'Desktop print document prepared (' + result.pageCount + ' pages). Complete saving from the browser print dialog.';
+        }
+      } catch (error) {
+        status.textContent = 'Export failed: ' + String(error?.message || error);
+        console.error('[CV Builder V2] export failed:', error);
+      } finally {
+        button.disabled = false;
+        button.textContent = previousLabel;
+      }
     });
 
     const initialActive = workspace.getState().activeDocumentId;
