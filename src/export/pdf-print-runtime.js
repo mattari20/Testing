@@ -13,6 +13,9 @@ export function createPdfPrintRuntimeRequest(input = {}) {
       source: plan.documentSnapshot,
       template: plan.template,
       layout: plan.layoutResult,
+      semanticPageModel: plan.semanticPageModel,
+      semanticPages: plan.semanticPages,
+      pageSequenceSource: plan.generation.pageSequenceSource,
       presentation: input.presentation || {}
     },
     providerBoundary: {

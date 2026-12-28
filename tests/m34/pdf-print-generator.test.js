@@ -31,3 +31,25 @@ test('blocks generation when layout is missing or contains no pages',()=>{
  assert.throws(()=>createPdfPrintGenerationPlan({...base,layoutResult:null}),/Export is blocked|layout/i);
  assert.throws(()=>createPdfPrintGenerationPlan({...base,layoutResult:{pages:[]}}),/Export is blocked|layout/i);
 });
+
+test('uses canonical semantic page sequence for PDF instead of legacy pagination count',()=>{
+ const model={version:'1.0.0',status:'ready',templateId:'t1',pageCount:2,pages:[{index:1},{index:2}]};
+ const semanticOutputContract={
+  status:'ready',model,supports:consumer=>['pdf','print'].includes(consumer),
+  createConsumerView(consumer){return {consumer,model,pageCount:2,pages:[
+   {index:1,sourceBlockIds:['first'],element:{cloneNode(){return {page:1}}}},
+   {index:2,sourceBlockIds:['second'],element:{cloneNode(){return {page:2}}}}
+  ]};}
+ };
+ const plan=createPdfPrintGenerationPlan({...base,layoutResult:{pages:[{index:1}]},semanticOutputContract});
+ assert.equal(plan.generation.pageCount,2);
+ assert.equal(plan.generation.pageSequenceSource,'canonical-semantic-model');
+ assert.equal(plan.semanticPageModel,model);
+ assert.deepEqual(plan.semanticPages.map(page=>page.index),[1,2]);
+ assert.deepEqual(plan.semanticPages.map(page=>page.sourceBlockIds),[['first'],['second']]);
+});
+test('blocks incomplete canonical semantic output rather than silently exporting a partial document',()=>{
+ const semanticOutputContract={status:'ready',model:{pageCount:2},supports:()=>true,
+  createConsumerView:()=>({pageCount:2,pages:[{index:1}]})};
+ assert.throws(()=>createPdfPrintGenerationPlan({...base,semanticOutputContract}),/semantic page sequence is incomplete/i);
+});
