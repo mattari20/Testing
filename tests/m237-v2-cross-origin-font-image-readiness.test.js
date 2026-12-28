@@ -140,6 +140,9 @@ for (const [templateId, filename] of templates) {
       assert.ok(!download.error, 'cross-origin asset PDF must download');
       const path = await download.path();
       assert.ok(path, 'cross-origin asset PDF download must have a file path');
+      const pdfBytes = await readFile(path);
+      assert.ok(pdfBytes.length > 1000);
+      assert.equal(pdfBytes.subarray(0, 5).toString('ascii'), '%PDF-');
     } finally {
       await browser.close();
       await close(appServer);
