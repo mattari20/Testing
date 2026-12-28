@@ -31,8 +31,17 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
 
   function fitPreviewPage(stage, page) {
     if (!stage || !page) return;
-    const naturalWidth = page.offsetWidth || page.getBoundingClientRect().width || 794;
-    const naturalHeight = page.offsetHeight || page.getBoundingClientRect().height || 1123;
+    const pageRect = page.getBoundingClientRect();
+    // Native templates can intentionally extend beyond the physical page shell.
+    // Fit the full rendered content bounds, not only the shell's offsetWidth,
+    // otherwise a mobile preview can still overflow while the shell appears fitted.
+    const contentRects = [page, ...page.querySelectorAll('[data-v2-template-root], [data-v2-template-id]')]
+      .map(node => node.getBoundingClientRect());
+    const contentLeft = Math.min(pageRect.left, ...contentRects.map(rect => rect.left));
+    const contentRight = Math.max(pageRect.right, ...contentRects.map(rect => rect.right));
+    const contentBottom = Math.max(pageRect.bottom, ...contentRects.map(rect => rect.bottom));
+    const naturalWidth = Math.max(page.offsetWidth || 0, page.scrollWidth || 0, contentRight - contentLeft) || 794;
+    const naturalHeight = Math.max(page.offsetHeight || 0, page.scrollHeight || 0, contentBottom - pageRect.top) || 1123;
     const availableWidth = Math.max(1, stage.clientWidth);
     const scale = Math.min(1, availableWidth / naturalWidth);
     const zoom = Math.min(2, Math.max(0.5, Number(root.getAttribute?.('data-preview-zoom')) || Number(stage.dataset.previewZoom) || 1));
