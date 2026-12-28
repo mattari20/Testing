@@ -90,12 +90,13 @@ for (const [templateId, filename] of templates) {
           document,
           candidateName: 'M236 Desktop Print Candidate'
         });
-        return { output, width: rect.width, height: rect.height, templateId: root.dataset.v2TemplateId };
+        return { output, width: rect.width, height: rect.height, templateId: root.dataset.v2TemplateId, printInvoked: window.__v2M236PrintInvoked === true };
       }, templateId);
 
       assert.equal(setup.output.status, 'print-dialog-opened');
       assert.equal(setup.output.pageCount, 1);
       assert.equal(setup.templateId, templateId);
+      assert.equal(setup.printInvoked, true, 'desktop print adapter must invoke the browser print path');
       assert.ok(Math.abs(setup.width - 793.7) < 1.5);
       assert.ok(Math.abs(setup.height - 1122.5) < 2);
 
@@ -103,6 +104,7 @@ for (const [templateId, filename] of templates) {
       const printPage = printFrame.locator('[data-v2-desktop-print-page="1"]');
       await printPage.waitFor({ state: 'visible', timeout: 5000 });
       const printPng = await printPage.screenshot({ type: 'png', animations: 'disabled' });
+      await page.locator('iframe[title="CV Builder V2 print document"]').evaluate(frame => { frame.style.visibility = 'hidden'; });
       const previewPng = await page.locator('[data-v2-template-root]').screenshot({ type: 'png', animations: 'disabled' });
       const comparison = await page.evaluate(async ({ printData, previewData }) => {
         const loadImage = data => createImageBitmap(new Blob([new Uint8Array(data)], { type: 'image/png' }));
