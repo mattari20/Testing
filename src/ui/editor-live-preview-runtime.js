@@ -43,12 +43,15 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     const naturalWidth = Math.max(page.offsetWidth || 0, page.scrollWidth || 0, contentRight - contentLeft) || 794;
     const naturalHeight = Math.max(page.offsetHeight || 0, page.scrollHeight || 0, contentBottom - pageRect.top) || 1123;
     const availableWidth = Math.max(1, stage.clientWidth);
-    const scale = Math.min(1, availableWidth / naturalWidth);
     const zoom = Math.min(2, Math.max(0.5, Number(root.getAttribute?.('data-preview-zoom')) || Number(stage.dataset.previewZoom) || 1));
+    // Keep the requested zoom when it fits, but constrain the effective scale
+    // to the stage width on narrow viewports.
+    const scale = Math.min(1, availableWidth / (naturalWidth * zoom));
+    const effectiveScale = scale * zoom;
     page.style.transformOrigin = 'top center';
-    page.style.transform = `scale(${scale * zoom})`;
-    stage.style.height = `${Math.ceil(naturalHeight * scale * zoom)}px`;
-    stage.dataset.previewScale = scale.toFixed(4);
+    page.style.transform = `scale(${effectiveScale})`;
+    stage.style.height = `${Math.ceil(naturalHeight * effectiveScale)}px`;
+    stage.dataset.previewScale = effectiveScale.toFixed(4);
     stage.dataset.previewZoom = String(zoom);
   }
 
