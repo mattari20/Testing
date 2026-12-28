@@ -391,6 +391,8 @@
     "test:m234": "node --test tests/m234-v2-multipage-continuation-decorations.test.js",
     "test:multipage-continuation-decorations": "npm run test:m234",
     "test:m235": "node --test tests/m235-v2-native-preview-pdf-raster-parity.test.js",
-    "test:native-preview-pdf-raster-parity": "npm run test:m235"
+    "test:native-preview-pdf-raster-parity": "npm run test:m235",
+    "test:m236": "node --test tests/m236-v2-desktop-print-preview-raster-parity.test.js",
+    "test:desktop-print-preview-raster-parity": "npm run test:m236"
   }
 }
