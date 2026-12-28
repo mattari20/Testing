@@ -63,6 +63,10 @@ async function buildTwoPageNativeView(page, templateId) {
     const root = document.querySelector('[data-v2-template-root]');
     if (!root || root.dataset.v2TemplateId !== expectedId) throw new Error('Native template identity mismatch: ' + expectedId);
     root.querySelectorAll('img').forEach(image => image.remove());
+    if (expectedId === 't01-modern-minimalist-cv-design_simple') {
+      root.style.setProperty('--simple-accent-soft', '#eaf0f8');
+      root.querySelectorAll('.simple-tag').forEach(node => node.style.setProperty('border-color', '#c3ccda', 'important'));
+    }
     root.querySelectorAll('[data-v2-value]').forEach((field, index) => {
       field.textContent = ({
         'identity.fullName': 'M234 Continuation Candidate',
