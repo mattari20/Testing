@@ -55,6 +55,8 @@ jobs:
         run: npm run test:m227
       - name: Canonical semantic live preview page sequence
         run: npm run test:m228
+      - name: Separate V2 mobile PDF and desktop print adapters
+        run: npm run test:m229
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
