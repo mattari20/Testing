@@ -374,6 +374,8 @@
     "test:m221": "node --test tests/m221-native-template-semantic-browser.test.js",
     "test:m222": "node --test tests/m222-template-page-decoration-contract.test.js",
     "test:m223": "node --test tests/m223-native-semantic-page-model.test.js",
-    "test:m224": "node --test tests/m224-native-preview-semantic-integration.test.js"
+    "test:m224": "node --test tests/m224-native-preview-semantic-integration.test.js",
+    "test:m225": "node --test tests/m225-native-semantic-fragment-renderer.test.js",
+    "test:m226": "node --test tests/m226-native-semantic-fragment-browser.test.js"
   }
 }

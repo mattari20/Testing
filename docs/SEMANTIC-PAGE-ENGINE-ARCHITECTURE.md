@@ -187,3 +187,12 @@ The new module `src/layout/native-preview-semantic-integration.js` mounts the re
 This is a non-destructive integration stage. Native template rendering and current A4 preview pagination remain unchanged. Semantic measurement failures are reported without breaking the current preview. Missing template decoration declarations remain unsupported. The semantic model is not yet used to render continuation-page fragments; native template-aware continuation composition and preview/print/PDF parity remain the next production gate.
 
 `tests/m224-native-preview-semantic-integration.test.js` verifies actual-root measurement, measurement-host cleanup, and safe decoration defaults. CI runs `test:m224`.
+
+
+## Phase 6 — Native semantic fragment composition
+
+**Status:** A guarded native-template compositor and source-node mapping contract are implemented. It creates page-specific clones of the rendered native root, preserves native wrapper/style structure, and removes only semantic blocks not assigned to the page. The original template shell remains in place so template-owned headers and other native furniture follow the template's existing markup behavior.
+
+The semantic extractor records a stable child-node path for each measured block. The compositor resolves those paths against a clone of the exact rendered root and maps each page fragment back to its original semantic block ID. It refuses partial source-block fragments with `PARTIAL_NATIVE_BLOCK_UNSUPPORTED` rather than clipping or fabricating text. Partial entry rendering still requires a template-specific split renderer.
+
+`composeNativeSemanticPageFragments` is an isolated adapter, not the production preview/print/PDF authority. Native header/footer repetition follows the native root markup; no generic page number, border, header, or footer is injected. Browser parity and template-specific partial-entry rendering remain required before production cutover.

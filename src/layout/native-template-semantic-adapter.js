@@ -38,6 +38,18 @@ function semanticType(element) {
   return section ? section + '-section' : 'content';
 }
 
+function sourcePathFromRoot(element, root) {
+  const path = [];
+  let current = element;
+  while (current && current !== root) {
+    const parent = current.parentNode;
+    if (!parent) return null;
+    path.unshift([...parent.childNodes].indexOf(current));
+    current = parent;
+  }
+  return current === root ? Object.freeze(path) : null;
+}
+
 function stableId(element, index, prefix) {
   const explicit = element.getAttribute('data-v2-layout-block-id');
   if (explicit) return explicit;
@@ -126,6 +138,7 @@ export function extractNativeTemplateSemanticBlocks(root, options = {}) {
       splitPoints,
       geometry: rect,
       sourceIndex,
+      sourcePath: sourcePathFromRoot(element, root),
       metadata: Object.freeze({
         marker: isRepeat ? 'repeat' : 'layout-block',
         layoutKind: element.getAttribute('data-v2-layout-kind') || null,
