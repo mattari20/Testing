@@ -97,6 +97,9 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
       };
       return {
         stage: rect(stage),
+        stageClientWidth: stage?.clientWidth || 0,
+        stageOffsetWidth: stage?.offsetWidth || 0,
+        stageComputedWidth: stage ? getComputedStyle(stage).width : null,
         sheet: rect(sheet),
         template: rect(template),
         scale: stage?.dataset.previewScale || null,
