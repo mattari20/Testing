@@ -12,7 +12,7 @@ For every template, the test sends the resulting page sequence through:
 - The actual V2 mobile PDF adapter with pinned html2canvas 1.4.1 and jsPDF 2.5.1.
 - The actual V2 desktop print adapter in Chromium with the print dialog intercepted for deterministic evidence.
 
-Assertions verify two real PDF page objects and A4 MediaBoxes, both native template roots retained, native identity/header/footer furniture present on both pages, source semantic blocks assigned once and in order, and unsupported page numbers/borders not injected.
+Assertions verify two real PDF page objects and A4 MediaBoxes, both native template roots retained, template furniture preserved according to its native semantic placement (first-page-only furniture is not artificially repeated), source semantic blocks assigned once and in order, desktop print carries the same page furniture as the composed preview, and unsupported page numbers/borders are not injected.
 
 ## Decoration renderer
 
