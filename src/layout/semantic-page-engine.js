@@ -11,7 +11,7 @@ export const SEMANTIC_PAGE_ENGINE_VERSION = '0.1.0';
 const EPSILON = 0.01;
 const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
 
-function normalizePage(page = {}) {
+function normalizePageGeometry(page = {}) {
   const width = Number(page.width ?? 793.7008);
   const height = Number(page.height ?? 1122.5197);
   const margin = typeof page.margins === 'number'
@@ -28,6 +28,14 @@ function normalizePage(page = {}) {
     contentWidth: width - margin.left - margin.right,
     contentHeight: height - margin.top - margin.bottom
   });
+}
+
+function normalizePage(page = {}) {
+  const firstPage = normalizePageGeometry(page);
+  const continuationPage = page.continuationMargins == null
+    ? firstPage
+    : normalizePageGeometry({ ...page, margins: page.continuationMargins });
+  return Object.freeze({ ...firstPage, continuationPage });
 }
 
 function normalizeBlocks(input) {
@@ -76,11 +84,11 @@ export function createSemanticPageLayout(input = {}) {
   const blocks = normalizeBlocks(input.blocks);
   const pages = [makePage(1, config)];
   const diagnostics = [];
-  const pageCapacity = config.contentHeight;
   let current = pages[0];
 
   const nextPage = () => {
-    current = makePage(pages.length + 1, config);
+    const nextIndex = pages.length + 1;
+    current = makePage(nextIndex, nextIndex === 1 ? config : config.continuationPage);
     pages.push(current);
   };
   const place = (block, start, end, continuedFromPrevious = false, continuesOnNext = false) => {
@@ -102,12 +110,13 @@ export function createSemanticPageLayout(input = {}) {
   for (let index = 0; index < blocks.length; index += 1) {
     const block = blocks[index];
     const next = blocks[index + 1];
-    const remaining = pageCapacity - current.usedHeight;
+    const remaining = current.contentHeight - current.usedHeight;
     const keepPairHeight = block.height + (block.keepWithNext && next ? next.height : 0);
-    const mustMovePair = block.keepWithNext && next && keepPairHeight <= pageCapacity + EPSILON && keepPairHeight > remaining + EPSILON;
-    const oversized = block.height > pageCapacity + EPSILON;
+    const mustMovePair = block.keepWithNext && next && keepPairHeight <= current.contentHeight + EPSILON && keepPairHeight > remaining + EPSILON;
 
     if (mustMovePair && current.fragments.length) nextPage();
+    const pageCapacity = current.contentHeight;
+    const oversized = block.height > pageCapacity + EPSILON;
 
     if (!oversized) {
       if (block.height > pageCapacity - current.usedHeight + EPSILON && current.fragments.length) nextPage();
@@ -135,9 +144,9 @@ export function createSemanticPageLayout(input = {}) {
     let sourceOffset = 0;
     let continuation = false;
     while (sourceOffset < block.height - EPSILON) {
-      const available = pageCapacity - current.usedHeight;
+      const available = current.contentHeight - current.usedHeight;
       if (available <= EPSILON) nextPage();
-      const capacity = pageCapacity - current.usedHeight;
+      const capacity = current.contentHeight - current.usedHeight;
       const remainingPoints = block.splitPoints.filter(point => point > sourceOffset + EPSILON);
       const absoluteCandidates = remainingPoints.filter(point => point - sourceOffset <= capacity + EPSILON);
       // Prefer completing the block when its entire tail fits. Otherwise an
