@@ -1,7 +1,7 @@
 # CV Builder V2 — Existing Mobile and Desktop Export Engine Integration
 
 **Document type:** Engineering architecture and implementation decision record  
-**Status:** Approved implementation direction; code integration pending  
+**Status:** Initial V2 adapters implemented; browser and full artifact validation pending  
 **Scope:** CV Builder V2 only  
 **Related work:** PR #191 — Semantic Page Engine  
 **Baseline sources reviewed:** `builder-mobile-engine.js` (1,345 lines), `builder-desktop-engine.js` (552 lines)
@@ -196,7 +196,7 @@ The original mobile engine uses global html2canvas and jsPDF references. Before 
 
 The desktop engine relies on browser-native iframe printing and therefore does not require the mobile PDF libraries.
 
-The V2 implementation must not depend on V1 runtime globals such as `window.cv` or `window.previewEngine`. Candidate file naming and export metadata should be supplied from the V2 snapshot/context.
+The V2 implementation does not depend on V1 runtime globals such as `window.cv` or `window.previewEngine`. Candidate file naming is supplied through V2 export options/model context. The builder currently loads the baseline-pinned html2canvas 1.4.1 and jsPDF 2.5.1 browser distributions for the mobile pipeline.
 
 ## 7. Acceptance gates
 
@@ -225,6 +225,26 @@ A green unit-test suite alone does not establish visual/export parity.
 - Changing CV Builder V1.
 - Declaring production readiness before browser and artifact-integrity evidence is available.
 
-## 9. Current status
+## 9. Implemented in the current V2 branch
 
-This document records the source-code review and the implementation direction. It does not claim that either engine has already been connected to V2. The next implementation slice is to add the V2-owned mobile and desktop adapters, integrate explicit semantic page inputs, and add focused automated tests before any production routing switch.
+The first integration slice now includes:
+
+- `src/export/v2-mobile-pdf-engine.js`: V2 semantic-page mobile PDF adapter, preserving the baseline html2canvas/jsPDF mechanism and capturing one semantic page per A4 PDF page.
+- `src/export/v2-desktop-print-engine.js`: V2 semantic-page desktop adapter using an isolated iframe and browser-native print.
+- `builder.html`: export routing based on the mobile breakpoint, with fail-closed semantic contract checks. Mobile invokes the mobile PDF adapter; desktop invokes the desktop print adapter.
+- Pinned browser dependencies: html2canvas 1.4.1 and jsPDF 2.5.1.
+- `tests/m229-v2-export-engines.test.js`: focused consumer-boundary, incomplete-sequence and dependency-boundary tests.
+- `package.json` and `.github/workflows/cv-workspace-validation.yml`: registered the focused test suite in CI.
+
+## 10. Remaining acceptance work
+
+The first implementation slice is not a release certification. Still required:
+
+- Real-browser execution of mobile PDF generation and desktop print.
+- Visual parity review across representative V2 templates and multi-page documents.
+- Verification of PDF page count by parsing the generated PDF, rather than trusting the semantic count alone.
+- Cross-origin font/image behavior and failure-path cleanup validation in Chromium.
+- Candidate-name provenance from the live V2 document snapshot (the current adapter uses a safe generic filename unless candidate name is supplied in the semantic model).
+- Full repository CI confirmation after these commits.
+
+No CV Builder V1 code has been changed. The V2 adapters remain separate and consume the same canonical semantic page contract.
