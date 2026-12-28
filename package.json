@@ -382,6 +382,8 @@
     "test:m229": "node --test tests/m229-v2-export-engines.test.js",
     "test:m230": "node --test tests/m230-v2-export-browser-engines.test.js",
     "test:m231": "node --test tests/m231-v2-real-pdf-generation.test.js",
+    "test:m232": "node --test tests/m232-v2-native-template-real-pdf.test.js",
+    "test:native-template-real-pdf": "npm run test:m232",
     "test:real-pdf-generation": "npm run test:m231",
     "test:semantic-export-engines": "npm run test:m229 && npm run test:m230"
   }
