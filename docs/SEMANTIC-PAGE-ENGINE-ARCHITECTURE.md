@@ -159,3 +159,20 @@ The implementation is in `src/layout/template-page-decoration-contract.js` and i
 
 No native template is currently granted decoration capabilities without an audited declaration. This phase does not add generic page furniture to existing templates and does not replace the production preview paginator. Phase 4 remains responsible for connecting the shared page model to preview/print/PDF after browser acceptance.
 
+
+## Phase 4 — Canonical native semantic page-model integration seam
+
+**Status:** Integration bridge and focused contract tests added; production preview/print/PDF cutover remains gated.
+
+`src/layout/native-semantic-page-model.js` composes the existing asset-readiness wait, native-template semantic extraction, and template-aware column paginator into one canonical immutable page model. It requires explicit physical page geometry and does not guess when template markers are absent. In that case it returns `fallback-required` with the extraction diagnostic so callers can retain the legacy path safely.
+
+Each page fragment is associated with its measured source block, allowing downstream render adapters to resolve the native template content without reconstructing semantic identity. `assertSharedSemanticPageModel` is the validation boundary for consumers: a preview, print, or PDF adapter must receive the same ready model instance/value and must not paginate independently.
+
+### Validation
+
+- `tests/m223-native-semantic-page-model.test.js` covers ready-model construction, stable fragment/source association, missing-marker fallback, and required page geometry.
+- CI runs `test:m223` after the Phase 3 contract suite.
+
+### Production integration gate
+
+This bridge is not yet wired into the active editor boot path. Existing `cv-editor-runtime` still creates its legacy pagination result, and current preview/export adapters consume that result. A production switch is intentionally blocked until the native V2 template renderer exposes a reliable rendered-root lifecycle and template-specific physical geometry/capabilities, and browser parity tests prove the same canonical model is consumed by preview, print, and PDF. No existing template is silently assigned decoration capabilities.
