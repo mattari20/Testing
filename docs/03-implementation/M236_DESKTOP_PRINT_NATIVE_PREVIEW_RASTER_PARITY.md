@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and registered in CV Workspace Validation. Acceptance is pending exact-commit CI.
+Implemented and registered in CV Workspace Validation. Acceptance: **PASS** — all nine native template desktop-print raster comparisons passed in full CV Workspace Validation run [#52282944314](https://github.com/mattari20/Testing/actions/runs/52282944314).
 
 ## Scope
 
