@@ -70,7 +70,7 @@ test('spatial columns paginate independently and align by page index', () => {
 test('invalid page furniture geometry is rejected rather than overlapping content', () => {
   assert.throws(() => resolveTemplatePageGeometry({
     page: { width: 500, height: 600, margins: 20 },
-    capabilities: { pageDecorations: { header: { supported: true, height: 550 } } }
+    capabilities: { pageDecorations: { header: { supported: true, height: 560 } } }
   }), /invalid or non-positive/);
 });
 
