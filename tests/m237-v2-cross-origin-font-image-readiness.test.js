@@ -84,6 +84,7 @@ for (const [templateId, filename] of templates) {
       const evidence = await page.evaluate(async ({ expectedId, assetOrigin }) => {
         const root = document.querySelector('[data-v2-template-root]');
         if (!root || root.dataset.v2TemplateId !== expectedId) throw new Error('Native template identity mismatch: ' + expectedId);
+        root.querySelectorAll('img').forEach(image => image.remove());
         const style = document.createElement('style');
         style.textContent = "@font-face{font-family:'CrossOriginInter';src:url('" + assetOrigin + "/font.woff2') format('woff2');font-style:normal;font-weight:400;font-display:block;}";
         document.head.appendChild(style);
