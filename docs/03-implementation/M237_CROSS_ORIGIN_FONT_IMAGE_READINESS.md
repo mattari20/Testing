@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and registered in CV Workspace Validation. Acceptance is pending exact-commit CI.
+Implemented and registered in CV Workspace Validation. Acceptance: **PASS** — both representative native templates passed cross-origin WOFF2 and image readiness through mobile PDF and desktop print in full CV Workspace Validation run [#52283392970](https://github.com/mattari20/Testing/actions/runs/52283392970).
 
 ## Scope
 
