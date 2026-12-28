@@ -42,7 +42,7 @@ test('real Chromium mobile PDF adapter assembles one A4 PDF page per canonical s
         calls.canvases.push(canvas);
         return canvas;
       };
-      const view = { consumer: 'pdf', pageCount: 2, model: { pageCount: 2, candidateName: 'Browser Test' }, pages };
+      const view = { consumer: 'pdf', pageCount: 2, model: { pageCount: 2, candidateName: 'Browser Test', pages: pages.map(page => ({ index: page.index })) }, pages };
       const output = await window.generateV2MobilePdf(view, { document, html2canvas, jsPDF: MockPdf, candidateName: 'Browser Test' });
       return {
         output, calls, stagingCount: document.querySelectorAll('[data-v2-mobile-pdf-staging]').length,
@@ -95,7 +95,7 @@ test('real Chromium desktop print adapter preserves semantic page order and temp
         element.innerHTML = '<header>Header ' + index + '</header><main>Semantic desktop page ' + index + '</main><footer>Footer ' + index + '</footer>';
         return { index: index - 1, element };
       });
-      const view = { consumer: 'print', pageCount: 2, model: { pageCount: 2, candidateName: 'Browser Test' }, pages };
+      const view = { consumer: 'print', pageCount: 2, model: { pageCount: 2, candidateName: 'Browser Test', pages: pages.map(page => ({ index: page.index })) }, pages };
       const output = await window.printV2Desktop(view, { document, candidateName: 'Browser Test' });
       await new Promise(resolve => setTimeout(resolve, 30));
       return { output, iframeCount: document.querySelectorAll('iframe[title="CV Builder V2 print document"]').length, evidence: window.__v2PrintEvidence || null };
