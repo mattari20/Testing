@@ -23,6 +23,10 @@ Acceptance thresholds:
 
 The iframe print invocation is asserted, and the print adapter's afterprint cleanup is triggered after capture.
 
+## Production defect identified and corrected
+
+The first M236 raster run exposed a real desktop-print defect: the print iframe forced every native page root to `display:block!important`. Several templates intentionally use `display:flex!important` for their native two-column or structured layout, so the print override changed their visual composition. The forced display declaration has been removed; the adapter now preserves each template's own display mode while retaining A4 dimensions, overflow, positioning, and page-break rules.
+
 ## Evidence boundary
 
 M236 measures desktop print iframe rendering against the native preview under the same Chromium engine, viewport, and loaded native CSS/font environment. It does not prove identical physical output across different printer drivers, operating systems, browsers, or remote production font/image origins. Production-host asset readiness and cross-origin behavior remain a separate environment verification item.
