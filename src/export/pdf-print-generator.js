@@ -1,3 +1,15 @@
+/**
+ * LEGACY / DEPRECATED — CV BUILDER V2
+ *
+ * Generic PDF/print planning and manifest layer retained for historical
+ * contract/release tests. It is not the live V2 output implementation.
+ * New V2 production work must use the dedicated semantic-page consumers:
+ * v2-mobile-pdf-engine.js and v2-desktop-print-engine.js.
+ *
+ * Do not remove until the legacy test and release references are migrated
+ * and the dedicated engines pass the full verification gate.
+ * See docs/LEGACY_PDF_PRINT_ENGINE_DEPRECATION.md.
+ */
 import { EXPORT_TYPE } from './export-engine.js';
 import { assertProductionExportReady } from './production-export.js';
 
