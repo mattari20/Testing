@@ -24,7 +24,7 @@ jobs:
           node-version: 20
       - run: npm install --no-audit --no-fund
       - name: Install pinned browser export and test dependencies
-        run: npm install --no-save --no-audit --no-fund playwright html2canvas@1.4.1 jspdf@2.5.1
+        run: npm install --no-save --no-audit --no-fund playwright html2canvas@1.4.1 jspdf@2.5.1 pdfjs-dist@3.11.174
       - name: Install Chromium for real mobile browser tests
         run: npx playwright install --with-deps chromium
       - name: Targeted editor command and surface validation
@@ -67,6 +67,8 @@ jobs:
         run: npm run test:m233
       - name: V2 multi-page native continuation and decoration verification
         run: npm run test:m234
+      - name: V2 native preview and real PDF raster visual parity
+        run: npm run test:m235
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
