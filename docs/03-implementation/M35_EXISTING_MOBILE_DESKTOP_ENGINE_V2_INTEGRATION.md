@@ -1,7 +1,7 @@
 # CV Builder V2 — Existing Mobile and Desktop Export Engine Integration
 
 **Document type:** Engineering architecture and implementation decision record  
-**Status:** Initial V2 adapters implemented; browser and full artifact validation pending  
+**Status:** V2 adapters implemented; Chromium engine integration tests added; CI and full artifact/visual verification pending  
 **Scope:** CV Builder V2 only  
 **Related work:** PR #191 — Semantic Page Engine  
 **Baseline sources reviewed:** `builder-mobile-engine.js` (1,345 lines), `builder-desktop-engine.js` (552 lines)
@@ -248,3 +248,17 @@ The first implementation slice is not a release certification. Still required:
 - Full repository CI confirmation after these commits.
 
 No CV Builder V1 code has been changed. The V2 adapters remain separate and consume the same canonical semantic page contract.
+
+
+## 11. Chromium export-engine integration tests
+
+A dedicated browser test suite has now been added at `tests/m230-v2-export-browser-engines.test.js` and registered in the CV Workspace Validation workflow.
+
+The suite exercises the actual V2 adapter modules in Chromium with controlled output-provider stubs:
+
+- Mobile PDF: two real DOM semantic pages are cloned and captured independently; the test verifies one A4 PDF page per semantic page, PDF MIME/size validation, save invocation, preservation of source preview nodes, and canvas/staging cleanup.
+- Desktop print: two real DOM semantic pages are written to the isolated iframe; the test verifies canonical order, template CSS transfer, A4 print rules, print invocation and iframe cleanup after the simulated `afterprint` event.
+
+**Evidence boundary:** these are real-browser adapter/lifecycle integration tests, but the mobile PDF provider is mocked. They do not replace a separate test using the actual pinned html2canvas/jsPDF browser libraries, parsed PDF page-count validation, or visual comparison against rendered production templates. The desktop test simulates the browser print event and does not certify a user's physical printer/PDF dialog output.
+
+The new suite is registered as `npm run test:m230` and is run immediately after `test:m229` in CI. Its result must be checked on the exact resulting commit before this phase is marked verified.
