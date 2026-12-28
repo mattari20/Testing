@@ -37,7 +37,7 @@ for (const [templateId, filename] of templates) {
       await page.addScriptTag({ content: jsPdfSource });
       await page.addScriptTag({ content: mobileSource });
 
-      const downloadPromise = page.waitForEvent('download');
+      const downloadPromise = page.waitForEvent('download').catch(error => ({ error }));
       const evidence = await page.evaluate(async (expectedId) => {
         const root = document.querySelector('[data-v2-template-root]');
         if (!root || root.dataset.v2TemplateId !== expectedId) {
@@ -62,8 +62,9 @@ for (const [templateId, filename] of templates) {
           });
         });
 
-        const rect = root.getBoundingClientRect();
-        const furniture = populatedRoot.querySelectorAll('header, footer, [data-v2-layout-kind="header"], [data-v2-layout-kind="footer"]').length;
+        const pageSurface = root.querySelector('.cv-shell') || root;
+        const rect = pageSurface.getBoundingClientRect();
+        const furniture = populatedRoot.querySelectorAll('header, footer, [data-v2-layout-kind="header"], [data-v2-layout-kind="footer"], [data-v2-section="identity"]').length;
         const view = {
           consumer: 'pdf',
           pageCount: 1,
@@ -90,6 +91,7 @@ for (const [templateId, filename] of templates) {
       }, templateId);
 
       const download = await downloadPromise;
+      assert.ok(!download.error, 'native template PDF download event must occur: ' + (download.error?.message || 'unknown error'));
       const filePath = join(tempDir, templateId + '.pdf');
       await download.saveAs(filePath);
       const bytes = await readFile(filePath);
