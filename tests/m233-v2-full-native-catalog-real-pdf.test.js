@@ -45,13 +45,10 @@ for (const [templateId, filename] of templates) {
         }
         await document.fonts.ready;
         root.querySelectorAll('img').forEach(image => image.remove());
-        // html2canvas 1.4.1 cannot parse CSS color-mix(); replace only those two fixture color values, not layout or template structure.
+        // html2canvas 1.4.1 cannot parse CSS color-mix(); override only the affected fixture colors inline.
         if (expectedId === 't01-modern-minimalist-cv-design_simple') {
-          root.ownerDocument.querySelectorAll('style').forEach(style => {
-            style.textContent = style.textContent
-              .replaceAll('color-mix(in srgb, var(--simple-blue) 10%, white)', '#eaf0f8')
-              .replaceAll('color-mix(in srgb, var(--simple-blue) 28%, #d0d5dd)', '#c3ccda');
-          });
+          root.style.setProperty('--simple-accent-soft', '#eaf0f8');
+          root.querySelectorAll('.simple-tag').forEach(node => node.style.setProperty('border-color', '#c3ccda', 'important'));
         }
 
         const populatedRoot = root.cloneNode(true);
