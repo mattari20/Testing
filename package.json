@@ -380,6 +380,7 @@
     "test:m227": "node --test tests/m227-native-semantic-output-contract.test.js",
     "test:m228": "node --test tests/m228-native-preview-page-sequence.test.js",
     "test:m229": "node --test tests/m229-v2-export-engines.test.js",
-    "test:semantic-export-engines": "npm run test:m229"
+    "test:m230": "node --test tests/m230-v2-export-browser-engines.test.js",
+    "test:semantic-export-engines": "npm run test:m229 && npm run test:m230"
   }
 }
