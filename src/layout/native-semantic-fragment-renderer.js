@@ -101,7 +101,7 @@ export function composeNativeSemanticPageFragments(model, renderedRoot, document
     const sheet = documentRef.createElement('div');
     sheet.className = 'v2-semantic-page-sheet';
     sheet.setAttribute('data-v2-semantic-page', String(pageModel.index));
-    sheet.style.cssText = 'position:relative;box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;overflow:hidden;break-after:page;page-break-after:always;background:#fff;';
+    sheet.style.cssText = 'position:relative;display:block;flex:0 0 auto;box-sizing:border-box;width:' + geometry.width + 'px;height:' + geometry.height + 'px;min-height:' + geometry.height + 'px;overflow:hidden;transform-origin:top center;break-after:page;page-break-after:always;background:#fff;';
     clone.setAttribute('data-v2-semantic-page-content', String(pageModel.index));
     clone.style.setProperty('min-height', '0', 'important');
     sheet.appendChild(clone);

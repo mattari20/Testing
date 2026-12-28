@@ -31,13 +31,11 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
 
   function fitPreviewPage(stage, page) {
     if (!stage || !page) return;
-    // The canonical compositor wraps each native template root in a page
-    // fragment. Scale the actual native root (the visible A4 sheet), not the
-    // outer fragment wrapper; scaling only the wrapper can leave the inner
-    // fixed-width template visually overflowing on mobile.
-    const fitTarget = page.matches?.('[data-v2-template-root], [data-v2-template-id]')
-      ? page
-      : page.querySelector?.('[data-v2-template-root], [data-v2-template-id]') || page;
+    // Scale the complete physical page shell. Native templates may own their
+    // own transforms (for example, photo positioning); scaling the template
+    // root directly can be overridden by template CSS and leaves the page
+    // shell's layout height unscaled. The shell is the single fit boundary.
+    const fitTarget = page;
     const targetRect = fitTarget.getBoundingClientRect();
     const naturalWidth = Math.max(
       fitTarget.offsetWidth || 0,
@@ -54,14 +52,16 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       Number(root.getAttribute?.('data-preview-zoom')) ||
       Number(stage.dataset.previewZoom) || 1
     ));
-    // The page must always fit the available stage. User zoom is honored only
-    // where it does not introduce horizontal overflow.
     const effectiveScale = Math.min(zoom, availableWidth / naturalWidth, 1);
     fitTarget.style.transformOrigin = 'top center';
     fitTarget.style.transform = `scale(${effectiveScale})`;
+    fitTarget.style.flex = '0 0 auto';
     stage.style.height = `${Math.ceil(naturalHeight * effectiveScale)}px`;
     stage.dataset.previewScale = effectiveScale.toFixed(4);
     stage.dataset.previewZoom = String(zoom);
+    stage.dataset.previewNaturalWidth = String(Math.round(naturalWidth));
+    stage.dataset.previewNaturalHeight = String(Math.round(naturalHeight));
+    stage.dataset.previewAvailableWidth = String(Math.round(availableWidth));
   }
 
   function createPreviewStage(page) {
