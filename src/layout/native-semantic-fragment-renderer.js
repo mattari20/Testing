@@ -7,6 +7,51 @@ function nodeAtPath(root, path) {
 function pageFragments(page) { return (page?.columns || []).flatMap(column => column.fragments || []); }
 function ancestorOf(ancestor, node) { return ancestor !== node && ancestor.contains?.(node); }
 
+function appendPageDecorations(sheet, pageModel, pageCount, documentRef) {
+  const border = pageModel?.border;
+  if (border?.supported === true && Number.isFinite(Number(border.width)) && Number(border.width) > 0) {
+    const frame = documentRef.createElement('div');
+    frame.setAttribute('data-v2-semantic-page-border', 'true');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:absolute;inset:0;box-sizing:border-box;border:' +
+      Number(border.width) + 'px solid currentColor;pointer-events:none;z-index:3;';
+    if (typeof border.styleToken === 'string' && /^[A-Za-z_][A-Za-z0-9_-]*$/.test(border.styleToken)) {
+      frame.classList.add(border.styleToken);
+    }
+    sheet.appendChild(frame);
+  }
+
+  const pageNumber = pageModel?.pageNumber;
+  const placement = pageNumber?.placement;
+  const validPlacement = new Set([
+    'header-start', 'header-center', 'header-end',
+    'footer-start', 'footer-center', 'footer-end'
+  ]).has(placement);
+  if (pageNumber?.visible !== true || Number(pageCount) <= 1 || !validPlacement) return;
+
+  const number = documentRef.createElement('span');
+  const index = Number(pageModel.index);
+  number.setAttribute('data-v2-semantic-page-number', String(index));
+  number.setAttribute('aria-label', 'Page ' + index + ' of ' + pageCount);
+  number.textContent = String(index);
+  number.style.cssText = 'position:absolute;z-index:4;display:block;box-sizing:border-box;' +
+    'font:inherit;font-size:9pt;line-height:1.2;white-space:nowrap;pointer-events:none;';
+  const side = placement.endsWith('-start') ? 'left' : placement.endsWith('-end') ? 'right' : 'center';
+  const isHeader = placement.startsWith('header-');
+  const regionHeight = Number(isHeader ? pageModel.header?.height : pageModel.footer?.height) || 0;
+  const reserved = Number(isHeader ? pageModel.geometry?.margins?.top : pageModel.geometry?.margins?.bottom) || 0;
+  const offset = Math.max(4, reserved - regionHeight);
+  if (isHeader) number.style.top = offset + 'px';
+  else number.style.bottom = offset + 'px';
+  if (side === 'left') number.style.left = '16px';
+  else if (side === 'right') number.style.right = '16px';
+  else {
+    number.style.left = '50%';
+    number.style.transform = 'translateX(-50%)';
+  }
+  sheet.appendChild(number);
+}
+
 function normalizePageGeometry(page) {
   const geometry = page?.geometry || {};
   const margins = geometry.margins || {};
@@ -105,6 +150,7 @@ export function composeNativeSemanticPageFragments(model, renderedRoot, document
     clone.setAttribute('data-v2-semantic-page-content', String(pageModel.index));
     clone.style.setProperty('min-height', '0', 'important');
     sheet.appendChild(clone);
+    appendPageDecorations(sheet, pageModel, model.pageCount, documentRef);
     return Object.freeze({ index: pageModel.index, element: sheet, sourceBlockIds: Object.freeze(pageContentIds) });
   });
 
