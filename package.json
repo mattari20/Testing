@@ -387,6 +387,8 @@
     "test:real-pdf-generation": "npm run test:m231",
     "test:semantic-export-engines": "npm run test:m229 && npm run test:m230",
     "test:m233": "node --test tests/m233-v2-full-native-catalog-real-pdf.test.js",
-    "test:full-native-catalog-real-pdf": "npm run test:m233"
+    "test:full-native-catalog-real-pdf": "npm run test:m233",
+    "test:m234": "node --test tests/m234-v2-multipage-continuation-decorations.test.js",
+    "test:multipage-continuation-decorations": "npm run test:m234"
   }
 }
