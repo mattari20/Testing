@@ -10,6 +10,7 @@ const mobileSource = '(function () {\n' + (await readFile(new URL('../src/export
 const html2canvasSource = await readFile(new URL('../node_modules/html2canvas/dist/html2canvas.min.js', import.meta.url), 'utf8');
 const jsPdfSource = await readFile(new URL('../node_modules/jspdf/dist/jspdf.umd.min.js', import.meta.url), 'utf8');
 const pdfJsSource = await readFile(new URL('../node_modules/pdfjs-dist/build/pdf.min.js', import.meta.url), 'utf8');
+const pdfJsWorkerSource = await readFile(new URL('../node_modules/pdfjs-dist/build/pdf.worker.min.js', import.meta.url), 'utf8');
 
 const templates = [
   ['t01-modern-minimalist-cv-design_ats', 't01-modern-minimalist-cv-design_ats.html'],
@@ -109,7 +110,8 @@ for (const [templateId, filename] of templates) {
       const pdfBytes = await readFile(pdfPath);
       assert.equal(pdfBytes.subarray(0, 5).toString('ascii'), '%PDF-');
 
-      const comparison = await page.evaluate(async ({ pdfData, previewData }) => {
+      const comparison = await page.evaluate(async ({ pdfData, previewData, workerSource }) => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
         const loading = window.pdfjsLib.getDocument({ data: new Uint8Array(pdfData), disableWorker: true });
         const pdf = await loading.promise;
         const pdfPage = await pdf.getPage(1);
@@ -154,7 +156,7 @@ for (const [templateId, filename] of templates) {
           mae: absoluteError / (pixelCount * 3),
           changedRatio: changed / pixelCount
         };
-      }, { pdfData: [...pdfBytes], previewData: [...previewPng] });
+      }, { pdfData: [...pdfBytes], previewData: [...previewPng], workerSource: pdfJsWorkerSource });
 
       assert.equal(comparison.sameDimensions, true, 'preview and PDF raster must use identical pixel dimensions');
       assert.ok(comparison.mae <= 12, 'preview/PDF mean RGB absolute error must remain within JPEG tolerance: ' + comparison.mae);
