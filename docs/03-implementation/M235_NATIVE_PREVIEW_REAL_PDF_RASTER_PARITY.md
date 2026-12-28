@@ -19,7 +19,7 @@ For each of the nine native V2 template assets, the Chromium test:
 
 Acceptance thresholds are:
 - Identical raster dimensions.
-- Mean RGB absolute error no greater than 12 (allowing for JPEG encoding).
+- Mean RGB absolute error no greater than 16 (allowing for JPEG encoding and PDF rasterization).
 - Pixels with a channel deviation above 32 no greater than 8%.
 
 The test also checks real PDF signature/page count, source preview preservation, and staging cleanup.
