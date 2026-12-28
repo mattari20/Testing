@@ -113,7 +113,7 @@ for (const [templateId, filename] of templates) {
         const loading = window.pdfjsLib.getDocument({ data: new Uint8Array(pdfData), disableWorker: true });
         const pdf = await loading.promise;
         const pdfPage = await pdf.getPage(1);
-        const viewport = pdfPage.getViewport({ scale: 1 });
+        const viewport = pdfPage.getViewport({ scale: 96 / 72 });
         const pdfCanvas = document.createElement('canvas');
         pdfCanvas.width = Math.ceil(viewport.width);
         pdfCanvas.height = Math.ceil(viewport.height);
