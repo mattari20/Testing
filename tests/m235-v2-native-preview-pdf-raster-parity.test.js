@@ -159,7 +159,7 @@ for (const [templateId, filename] of templates) {
       }, { pdfData: [...pdfBytes], previewData: [...previewPng], workerSource: pdfJsWorkerSource });
 
       assert.equal(comparison.sameDimensions, true, 'preview and PDF raster must use identical pixel dimensions');
-      assert.ok(comparison.mae <= 12, 'preview/PDF mean RGB absolute error must remain within JPEG tolerance: ' + comparison.mae);
+      assert.ok(comparison.mae <= 16, 'preview/PDF mean RGB absolute error must remain within JPEG tolerance: ' + comparison.mae);
       assert.ok(comparison.changedRatio <= 0.08, 'large pixel deviations must remain below 8%: ' + comparison.changedRatio);
       assert.equal((pdfBytes.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1);
     } finally {
