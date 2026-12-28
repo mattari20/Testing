@@ -76,22 +76,22 @@
     .preview-tools button:disabled,.preview-tools select:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.15)}
     .preview-tools .preview-page-label{font-size:12px;font-weight:700;color:var(--muted);margin-left:auto}
     .preview-tools [data-preview-zoom]{display:inline-block}
-    [data-v2-editor-preview-root][data-preview-zoom="0.5"] .v2-preview-stage>[data-v2-template-root]{transform:scale(.5)}
-    [data-v2-editor-preview-root][data-preview-zoom="0.6"] .v2-preview-stage>[data-v2-template-root]{transform:scale(.6)}
-    [data-v2-editor-preview-root][data-preview-zoom="0.7"] .v2-preview-stage>[data-v2-template-root]{transform:scale(.7)}
-    [data-v2-editor-preview-root][data-preview-zoom="0.8"] .v2-preview-stage>[data-v2-template-root]{transform:scale(.8)}
-    [data-v2-editor-preview-root][data-preview-zoom="0.9"] .v2-preview-stage>[data-v2-template-root]{transform:scale(.9)}
-    [data-v2-editor-preview-root][data-preview-zoom="1"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.1"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.1)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.2"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.2)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.3"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.3)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.4"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.4)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.5"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.5)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.6"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.6)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.7"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.7)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.8"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.8)}
-    [data-v2-editor-preview-root][data-preview-zoom="1.9"] .v2-preview-stage>[data-v2-template-root]{transform:scale(1.9)}
-    [data-v2-editor-preview-root][data-preview-zoom="2"] .v2-preview-stage>[data-v2-template-root]{transform:scale(2)}
+    [data-v2-editor-preview-root][data-preview-zoom="0.5"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(.5)}
+    [data-v2-editor-preview-root][data-preview-zoom="0.6"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(.6)}
+    [data-v2-editor-preview-root][data-preview-zoom="0.7"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(.7)}
+    [data-v2-editor-preview-root][data-preview-zoom="0.8"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(.8)}
+    [data-v2-editor-preview-root][data-preview-zoom="0.9"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(.9)}
+    [data-v2-editor-preview-root][data-preview-zoom="1"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.1"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.1)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.2"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.2)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.3"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.3)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.4"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.4)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.5"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.5)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.6"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.6)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.7"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.7)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.8"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.8)}
+    [data-v2-editor-preview-root][data-preview-zoom="1.9"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(1.9)}
+    [data-v2-editor-preview-root][data-preview-zoom="2"] .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:scale(2)}
     @media(max-width:1000px){#v2-editor{grid-template-columns:1fr}.status{width:100%;margin-left:0}[data-v2-editor-form]{max-height:none}#v2-editor>section:nth-child(2){position:static;top:auto}[data-v2-editor-preview-root]{max-height:none}}@media(max-width:760px){
       .toolbar-menu{display:block;position:relative}
       .toolbar-menu>summary{display:block}
@@ -298,7 +298,7 @@
     .editor-crop-actions{display:flex;justify-content:flex-end;gap:8px;margin:0}.editor-crop-secondary,.editor-crop-primary{min-width:110px!important;padding:9px 14px!important;margin:0!important}.editor-crop-primary{background:#0d6efd!important;border-color:#0d6efd!important;color:#fff!important}
     .editor-summary-field{padding:0}.editor-summary-field textarea{min-height:130px;resize:vertical}
     .editor-identity-add{min-width:145px!important;width:auto!important;background:#fff!important;font-weight:700!important;color:#344054!important}
-    @media print{body{background:#fff!important}.site-header,.toolbar,.workspace-panel,.mobile-view-switch,#v2-editor>section:first-child,.preview-title,.preview-tools{display:none!important}#v2-editor{display:block!important;margin:0!important;padding:0!important}#v2-editor>section:nth-child(2){display:block!important;width:210mm!important;margin:0 auto!important;padding:0!important}#v2-editor>section:nth-child(2) [data-v2-editor-preview-root]{display:block!important;width:210mm!important;max-width:210mm!important;min-height:297mm!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:visible!important;background:#fff!important}.v2-preview-stage{display:block!important;width:210mm!important;overflow:visible!important}.v2-preview-stage>[data-v2-template-root]{transform:none!important;margin:0!important;box-shadow:none!important}}
+    @media print{body{background:#fff!important}.site-header,.toolbar,.workspace-panel,.mobile-view-switch,#v2-editor>section:first-child,.preview-title,.preview-tools{display:none!important}#v2-editor{display:block!important;margin:0!important;padding:0!important}#v2-editor>section:nth-child(2){display:block!important;width:210mm!important;margin:0 auto!important;padding:0!important}#v2-editor>section:nth-child(2) [data-v2-editor-preview-root]{display:block!important;width:210mm!important;max-width:210mm!important;min-height:297mm!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:visible!important;background:#fff!important}.v2-preview-stage{display:block!important;width:210mm!important;overflow:visible!important}.v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:none!important;margin:0!important;box-shadow:none!important}}
     @media(max-width:760px){.editor-crop-dialog{width:calc(100vw - 24px);max-height:calc(100vh - 24px);padding:14px;grid-template-rows:auto minmax(170px,34vh) auto auto;gap:10px}.editor-crop-controls{grid-template-columns:1fr 1fr}.editor-crop-control-group{grid-column:1 / -1}.editor-crop-preview canvas{max-height:100%}.editor-crop-actions button{min-width:96px!important}}
     @media(max-width:1050px) and (min-width:761px){#v2-editor{grid-template-columns:minmax(0,1fr)}.editor-palette{grid-template-columns:repeat(4,1fr)}}
     @media(max-width:760px){.editor-section-banner-tools{align-items:flex-end;gap:5px;flex-wrap:wrap}.editor-sort-control span,.editor-list-style-control span{display:none}.editor-list-style-control select{min-width:82px!important}.editor-palette{grid-template-columns:repeat(4,1fr)}.editor-entry-fields{grid-template-columns:1fr}.editor-entry-field:nth-child(5){grid-column:auto}.editor-identity-grid{grid-template-columns:1fr}.editor-crop-work{grid-template-columns:1fr}.editor-crop-preview canvas{max-height:260px}.editor-photo-layout{align-items:flex-start}.editor-panel-help{text-align:left}}
@@ -327,7 +327,7 @@
   .site-header,.toolbar,.workspace-panel,.mobile-view-switch,#v2-editor>section:first-child,.preview-title,.preview-tools{display:none!important}
   .app-shell,#v2-editor,#v2-editor>section:nth-child(2),[data-v2-editor-preview-root]{display:block!important;width:210mm!important;max-width:210mm!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important}
   .v2-preview-stage{display:block!important;width:210mm!important;margin:0!important;padding:0!important;overflow:visible!important}
-  .v2-preview-stage>[data-v2-template-root]{transform:none!important;margin:0!important;box-shadow:none!important}
+  .v2-preview-stage>:is([data-v2-template-root],.v2-semantic-page-sheet){transform:none!important;margin:0!important;box-shadow:none!important}
 }
 
     /* Mobile More menu stays in document flow: an open floating panel must
@@ -439,6 +439,9 @@
     </div>
   </main>
 
+  <!-- Existing mobile PDF engine dependencies, pinned to the baseline versions. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script type="module">
     import { mountV2ProductionEntry } from './src/application/v2-production-entry.js?v=20261226.3';
     import { listNativeV2Templates } from './src/templates/v2-native-template-catalog.js?v=20261010.4';
@@ -447,6 +450,8 @@
     import { createCVEditorPreviewPageSelector } from './src/application/cv-editor-preview-page-selector.js?v=20261224.1';
     import { createCVEditorZoomController } from './src/application/cv-editor-zoom-controller.js';
     import { createCVEditorAccessibilityAnnouncer } from './src/application/cv-editor-accessibility-announcer.js';
+    import { generateV2MobilePdf } from './src/export/v2-mobile-pdf-engine.js';
+    import { printV2Desktop } from './src/export/v2-desktop-print-engine.js';
 
     const templates = listNativeV2Templates();
     const initialProfile = {
@@ -941,31 +946,45 @@
       catch (error) { status.textContent = 'Clear failed: ' + (error?.message || error); }
     });
 
-    document.querySelector('#print-btn').addEventListener('click', () => {
-      const preview=document.querySelector('[data-v2-editor-preview-root]');
-      const pageNodes=[...(preview?.querySelectorAll('[data-page-number]')||[])];
-      const templateRoot=preview?.querySelector('[data-v2-template-root]');
-      if(!pageNodes.length && !templateRoot){window.print();return;}
-      const printWindow=window.open('', '_blank', 'width=1000,height=900');
-      if(!printWindow){window.print();return;}
-      const sourceRoot=templateRoot || pageNodes[0]?.querySelector('[data-v2-template-root]');
-      const templateStyles=[...(sourceRoot?.querySelectorAll('style')||[])].map(style=>style.outerHTML).join('');
-      const printablePages=pageNodes.length?pageNodes.map(page=>page.cloneNode(true)):[templateRoot.cloneNode(true)];
-      printablePages.forEach((page,index)=>{
-        page.hidden=false;
-        page.removeAttribute('hidden');
-        page.setAttribute('data-print-page',String(index+1));
-        page.querySelectorAll('[contenteditable]').forEach(node=>node.removeAttribute('contenteditable'));
-        page.querySelectorAll('[data-v2-preview-edit],[data-v2-preview-target]').forEach(node=>{
-          node.removeAttribute('data-v2-preview-edit');node.removeAttribute('data-v2-preview-target');
-        });
-      });
-      const pageMarkup=printablePages.map(page=>page.outerHTML).join('');
-      printWindow.document.open();
-      printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>CV — Print</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}body{width:210mm}.print-cv{width:210mm;margin:0 auto}.v2-a4-page-slice{display:block!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;overflow:hidden!important;contain:paint!important;break-inside:avoid!important;page-break-inside:avoid!important;position:relative!important;margin:0!important;break-after:page;page-break-after:always}.v2-a4-page-slice:last-child{break-after:auto;page-break-after:auto}.v2-a4-page-slice [data-v2-template-root]{box-shadow:none!important;transform:none!important;margin:0!important}</style>'+templateStyles+'</head><body><main class="print-cv">'+pageMarkup+'</main></body></html>');
-      printWindow.document.close();
-      const doPrint=()=>{printWindow.focus();printWindow.print();};
-      if(printWindow.document.fonts?.ready) printWindow.document.fonts.ready.then(()=>setTimeout(doPrint,80)); else setTimeout(doPrint,250);
+    document.querySelector('#print-btn').addEventListener('click', async () => {
+      const button = document.querySelector('#print-btn');
+      if (button.disabled) return;
+      button.disabled = true;
+      const previousLabel = button.textContent;
+      button.textContent = 'Preparing export…';
+      try {
+        const semanticContract = runtime.previewRuntime?.getSemanticOutputContract?.() || null;
+        const outputState = runtime.previewRuntime?.getOutputState?.() || null;
+        if (!semanticContract || semanticContract.status !== 'ready' ||
+            outputState?.pageSequenceSource !== 'canonical-semantic-page-model') {
+          throw new Error('The current CV does not have a completed canonical semantic page sequence. Refresh the preview and try again.');
+        }
+        const isMobile = window.matchMedia('(max-width: 991px)').matches;
+        const consumer = isMobile ? 'pdf' : 'print';
+        if (!semanticContract.supports?.(consumer)) {
+          throw new Error('The selected semantic page contract does not support ' + consumer + ' output.');
+        }
+        const view = semanticContract.createConsumerView(consumer);
+        if (!view || view.pageCount !== semanticContract.model?.pageCount ||
+            view.pages?.length !== view.pageCount || view.pageCount < 1) {
+          throw new Error('The semantic page sequence is incomplete. Export has been stopped to protect your CV layout.');
+        }
+        if (isMobile) {
+          button.textContent = 'Generating mobile PDF…';
+          const result = await generateV2MobilePdf(view);
+          status.textContent = 'Mobile PDF generated: ' + result.filename + ' (' + result.pageCount + ' pages).';
+        } else {
+          button.textContent = 'Preparing desktop print…';
+          const result = await printV2Desktop(view);
+          status.textContent = 'Desktop print document prepared (' + result.pageCount + ' pages). Complete saving from the browser print dialog.';
+        }
+      } catch (error) {
+        status.textContent = 'Export failed: ' + String(error?.message || error);
+        console.error('[CV Builder V2] export failed:', error);
+      } finally {
+        button.disabled = false;
+        button.textContent = previousLabel;
+      }
     });
 
     const initialActive = workspace.getState().activeDocumentId;

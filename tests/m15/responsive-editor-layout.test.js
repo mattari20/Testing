@@ -89,12 +89,35 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
 
     const previewFit = await page.evaluate(() => {
       const stage = document.querySelector('.v2-preview-stage');
+      const sheet = stage?.firstElementChild;
       const template = stage?.querySelector('[data-v2-template-root]');
-      return { stage: stage?.getBoundingClientRect().width || 0, page: template?.getBoundingClientRect().width || 0 };
+      const rect = node => {
+        const value = node?.getBoundingClientRect();
+        return value ? { width: value.width, height: value.height } : null;
+      };
+      return {
+        stage: rect(stage),
+        stageClientWidth: stage?.clientWidth || 0,
+        stageOffsetWidth: stage?.offsetWidth || 0,
+        stageComputedWidth: stage ? getComputedStyle(stage).width : null,
+        sheet: rect(sheet),
+        template: rect(template),
+        scale: stage?.dataset.previewScale || null,
+        naturalWidth: stage?.dataset.previewNaturalWidth || null,
+        naturalHeight: stage?.dataset.previewNaturalHeight || null,
+        availableWidth: stage?.dataset.previewAvailableWidth || null,
+        sheetTransform: sheet ? getComputedStyle(sheet).transform : null
+      };
     });
-    assert.ok(previewFit.stage > 0 && previewFit.page > 0);
-    assert.ok(previewFit.page <= previewFit.stage + 2,
-      'J04.09 mobile preview page must fit within its preview stage: ' + JSON.stringify(previewFit));
+    assert.ok(previewFit.stage?.width > 0 && previewFit.stage?.height > 0);
+    assert.ok(previewFit.sheet?.width > 0 && previewFit.sheet?.height > 0);
+    assert.ok(previewFit.template?.width > 0 && previewFit.template?.height > 0);
+    assert.ok(previewFit.sheet.width <= previewFit.stage.width + 2,
+      'J04.09 complete A4 page shell must fit within its preview stage: ' + JSON.stringify(previewFit));
+    assert.ok(previewFit.template.width <= previewFit.stage.width + 2,
+      'J04.09 native template must fit within its preview stage: ' + JSON.stringify(previewFit));
+    assert.ok(previewFit.stage.height + 2 >= previewFit.sheet.height,
+      'J04.09 preview stage must reserve the scaled page height: ' + JSON.stringify(previewFit));
 
     await page.locator('#mobile-edit-tab').click();
     assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'edit');

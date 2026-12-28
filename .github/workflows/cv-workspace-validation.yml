@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/cv-builder-v2-production
+      - feat/cv-builder-v2-semantic-page-engine
   pull_request:
     branches:
       - release/cv-builder-v2-production
@@ -22,8 +23,8 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
-      - name: Install browser test dependency
-        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install pinned browser export and test dependencies
+        run: npm install --no-save --no-audit --no-fund playwright html2canvas@1.4.1 jspdf@2.5.1 pdfjs-dist@3.11.174 @fontsource/inter@5.2.6
       - name: Install Chromium for real mobile browser tests
         run: npx playwright install --with-deps chromium
       - name: Targeted editor command and surface validation
@@ -34,6 +35,44 @@ jobs:
         run: npm run test:m76-m79 && npm run test:m80 && npm run test:m81
       - name: Native V2 renderer validation
         run: npm run test:m14 && npm run test:m15
+      - name: Semantic page engine foundation tests
+        run: npm run test:m219
+      - name: Native template semantic extraction tests
+        run: npm run test:m220
+      - name: Native template semantic browser measurement
+        run: npm run test:m221
+      - name: Template-aware page decoration and column layout contract
+        run: npm run test:m222
+      - name: Native semantic page model integration contract
+        run: npm run test:m223
+      - name: Live native preview semantic measurement integration
+        run: npm run test:m224
+      - name: Native semantic fragment renderer contract
+        run: npm run test:m225
+      - name: Native semantic fragment browser validation
+        run: npm run test:m226
+      - name: Shared native semantic output contract
+        run: npm run test:m227
+      - name: Canonical semantic live preview page sequence
+        run: npm run test:m228
+      - name: Separate V2 mobile PDF and desktop print adapters
+        run: npm run test:m229
+      - name: V2 mobile PDF and desktop print real-browser integration
+        run: npm run test:m230
+      - name: V2 real html2canvas and jsPDF artifact verification
+        run: npm run test:m231
+      - name: V2 native template real PDF integration
+        run: npm run test:m232
+      - name: V2 full native template catalog real PDF coverage
+        run: npm run test:m233
+      - name: V2 multi-page native continuation and decoration verification
+        run: npm run test:m234
+      - name: V2 native preview and real PDF raster visual parity
+        run: npm run test:m235
+      - name: V2 desktop print and native preview raster visual parity
+        run: npm run test:m236
+      - name: V2 cross-origin font and image readiness
+        run: npm run test:m237
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
