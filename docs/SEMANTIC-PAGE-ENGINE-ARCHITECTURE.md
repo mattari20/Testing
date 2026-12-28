@@ -176,3 +176,14 @@ Each page fragment is associated with its measured source block, allowing downst
 ### Production integration gate
 
 This bridge is not yet wired into the active editor boot path. Existing `cv-editor-runtime` still creates its legacy pagination result, and current preview/export adapters consume that result. A production switch is intentionally blocked until the native V2 template renderer exposes a reliable rendered-root lifecycle and template-specific physical geometry/capabilities, and browser parity tests prove the same canonical model is consumed by preview, print, and PDF. No existing template is silently assigned decoration capabilities.
+
+
+## Phase 5 — Live native preview measurement integration
+
+**Status:** Live preview lifecycle now builds a semantic measurement snapshot from actual native V2 renderer output; the existing native A4 paginator remains the visible-output authority pending continuation rendering and parity certification.
+
+The new module `src/layout/native-preview-semantic-integration.js` mounts the rendered native root in an off-screen A4-width measurement host, waits for fonts and images through the shared model builder, extracts measured semantic blocks, and always removes the temporary host. The live preview runtime exposes this model and a non-blocking diagnostic in its refresh result.
+
+This is a non-destructive integration stage. Native template rendering and current A4 preview pagination remain unchanged. Semantic measurement failures are reported without breaking the current preview. Missing template decoration declarations remain unsupported. The semantic model is not yet used to render continuation-page fragments; native template-aware continuation composition and preview/print/PDF parity remain the next production gate.
+
+`tests/m224-native-preview-semantic-integration.test.js` verifies actual-root measurement, measurement-host cleanup, and safe decoration defaults. CI runs `test:m224`.

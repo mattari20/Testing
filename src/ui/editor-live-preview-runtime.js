@@ -3,6 +3,7 @@ import { getNativeV2Template } from '../templates/v2-native-template-catalog.js?
 import { loadNativeTemplateSource } from '../templates/native-template-source-loader.js?v=20261010.4';
 import { renderNativeTemplateSource, createNativeRenderDefinition } from '../render/native-v2-template-renderer.js?v=20261010.4';
 import { bindPreviewInlineEditing } from './editor-preview-inline-controller.js';
+import { measureNativePreviewSemanticModel } from '../layout/native-preview-semantic-integration.js';
 import { createA4DocumentPagination, mountA4DocumentPages } from './a4-document-pagination.js?v=20261226.10';
 
 export const EDITOR_LIVE_PREVIEW_RUNTIME_VERSION = '1.6.0';
@@ -77,6 +78,25 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     inlineBinding?.destroy();
     resizeObserver?.disconnect();
 
+    // Observe the actual native render. Keep the current A4 paginator authoritative
+    // until semantic continuation rendering and output parity are certified.
+    let semanticPageModel = null;
+    let semanticMeasurementDiagnostic = null;
+    try {
+      semanticPageModel = await measureNativePreviewSemanticModel({
+        root: rendered.root, document: root.ownerDocument, template,
+        page: options.semanticPageGeometry || { width: 793.7008, height: 1122.5197, margins: 48 },
+        capabilities: template.pageDecorations || {}
+      });
+    } catch (error) {
+      semanticMeasurementDiagnostic = Object.freeze({
+        code: 'NATIVE_SEMANTIC_MEASUREMENT_FAILED',
+        severity: 'warning',
+        message: String(error?.message || error)
+      });
+    }
+    if (destroyed || token !== revision) return { stale: true };
+
     const pagination = createA4DocumentPagination(root.ownerDocument, rendered.root);
     const mountedPages = mountA4DocumentPages(root, pagination, 1);
     const stages = mountedPages.pages.map(page => {
@@ -103,6 +123,8 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       templateId,
       templateVersion: template.version,
       pagination: Object.freeze({ pageCount: pagination.pageCount, measuredHeight: pagination.measuredHeight }),
+      semanticPageModel,
+      semanticMeasurementDiagnostic,
       rendered
     });
   }
