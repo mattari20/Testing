@@ -33,13 +33,13 @@ test('preview, print and PDF views share one canonical page sequence and model i
           path.unshift([...current.parentNode.childNodes].indexOf(current));
           current = current.parentNode;
         }
-        return { id: node.dataset.v2LayoutBlockId, height: 100, sourcePath: path };
+        return { id: node.dataset.v2LayoutBlockId, height: 100, geometry: { x: 0, y: node.getBoundingClientRect().top - root.getBoundingClientRect().top, width: 400, height: 100 }, sourcePath: path };
       });
       const model = Object.freeze({
         version: '1.0.0', status: 'ready', templateId: 'fixture', pageCount: 2,
         pages: [
-          { index: 1, columns: [{ fragments: [{ blockId: 'a', sourceStart: 0, sourceEnd: 100, source: sources[0] }] }] },
-          { index: 2, columns: [{ fragments: [{ blockId: 'b', sourceStart: 0, sourceEnd: 100, source: sources[1] }] }] }
+          { index: 1, geometry: { width: 793.7, height: 1122.5, margins: { top: 48, right: 48, bottom: 48, left: 48 } }, columns: [{ fragments: [{ blockId: 'a', sourceStart: 0, sourceEnd: 100, height: 100, source: sources[0] }] }] },
+          { index: 2, geometry: { width: 793.7, height: 1122.5, margins: { top: 48, right: 48, bottom: 48, left: 48 } }, columns: [{ fragments: [{ blockId: 'b', sourceStart: 0, sourceEnd: 100, height: 100, source: sources[1] }] }] }
         ]
       });
       const contract = window.__createOutput({ model, renderedRoot: root, document });
@@ -78,7 +78,7 @@ test('unsupported partial native fragments return an explicit safe fallback', as
         version: '1.0.0', status: 'ready', templateId: 'fixture', pageCount: 1,
         pages: [{ index: 1, columns: [{ fragments: [{
           blockId: 'a', sourceStart: 0, sourceEnd: 40,
-          source: { id: 'a', height: 100, sourcePath: [1, 0] }
+          source: { id: 'a', height: 100, geometry: { x: 0, y: 0, width: 100, height: 100 }, sourcePath: [1, 0] }
         }] }] }]
       };
       const contract = window.__createOutput({ model, renderedRoot: root, document });
