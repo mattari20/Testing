@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateV2MobilePdf } from '../../src/export/v2-mobile-pdf-engine.js';
-import { printV2Desktop } from '../../src/export/v2-desktop-print-engine.js';
+import { generateV2MobilePdf } from '../src/export/v2-mobile-pdf-engine.js';
+import { printV2Desktop } from '../src/export/v2-desktop-print-engine.js';
 
 function view(consumer='pdf', count=2) {
   const pages = Array.from({length:count},(_,index)=>({index,element:{cloneNode(){return {setAttribute(){},querySelectorAll(){return []},style:{},outerHTML:'<section></section>',remove(){}};}}}));
