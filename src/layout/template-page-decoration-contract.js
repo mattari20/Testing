@@ -1,3 +1,4 @@
+import { createSemanticPageLayout } from './semantic-page-engine.js';
 /**
  * CV Builder V2 — template-aware page furniture and decoration contract.
  * Missing declarations are deliberately treated as unsupported.
@@ -89,10 +90,6 @@ export function resolveTemplatePageGeometry({ page = {}, capabilities = {}, page
  */
 export function createTemplateAwareColumnLayout({ columns = [], page = {}, capabilities = {} } = {}) {
   if (!Array.isArray(columns)) throw new TypeError('Template columns must be an array.');
-  const { createSemanticPageLayout } = arguments[0].engineModule || {};
-  if (typeof createSemanticPageLayout !== 'function') {
-    throw new TypeError('A semantic page engine function is required.');
-  }
   const layouts = columns.map((column, index) => {
     if (!column || !Array.isArray(column.blocks)) throw new TypeError('Each column requires a blocks array.');
     const geometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: 1 });
