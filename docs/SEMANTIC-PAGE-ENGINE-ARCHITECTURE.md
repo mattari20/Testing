@@ -130,3 +130,30 @@ The browser adapter lives in `src/layout/native-template-semantic-adapter.js`. I
 
 The adapter produces measured semantic columns; it does not yet decide how columns paginate, create continuation-page template variants, reserve header/footer space, or render page decorations. Those are Phase 3 responsibilities. The production preview still uses the legacy pagination path; switching it before the column and decoration contracts are completed and validated would be unsafe.
 
+## Phase 3 — Template-aware page furniture and column layout contract
+
+**Status:** Core contract and unit tests implemented; browser/CI verification pending.
+
+The implementation is in `src/layout/template-page-decoration-contract.js` and is intentionally separate from native template rendering and the pure page planner.
+
+### Capability rules
+
+- Missing declarations default to unsupported. A template does not receive page numbers, borders, headers, or footers merely because global CSS or a user preference exists.
+- Page numbers require explicit template support and, by default, are shown only when the final page count is greater than one.
+- Border width and style tokens are ignored unless the template explicitly declares border support.
+- Header/footer space is reserved only when the template declares support and supplies a measured height.
+- Continuation-page reservation follows the declared repeat/first-page-only behavior.
+- Invalid geometry is rejected rather than allowing content to overlap page furniture.
+
+### Independent column pagination
+
+`createTemplateAwareColumnLayout` invokes the shared semantic page planner separately for each measured spatial column. It aligns resulting column page fragments by page index, rather than forcing left and right columns through one shared vertical cursor. This prevents short sidebar content from controlling the main column's vertical flow.
+
+### Validation
+
+`tests/m222-template-page-decoration-contract.test.js` covers safe defaults, page-number visibility, border capability enforcement, first/continuation header/footer reservation, independent column page flow, and invalid geometry. The suite is registered in the workspace CI workflow.
+
+### Integration boundary
+
+No native template is currently granted decoration capabilities without an audited declaration. This phase does not add generic page furniture to existing templates and does not replace the production preview paginator. Phase 4 remains responsible for connecting the shared page model to preview/print/PDF after browser acceptance.
+
