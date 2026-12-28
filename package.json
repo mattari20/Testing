@@ -389,6 +389,8 @@
     "test:m233": "node --test tests/m233-v2-full-native-catalog-real-pdf.test.js",
     "test:full-native-catalog-real-pdf": "npm run test:m233",
     "test:m234": "node --test tests/m234-v2-multipage-continuation-decorations.test.js",
-    "test:multipage-continuation-decorations": "npm run test:m234"
+    "test:multipage-continuation-decorations": "npm run test:m234",
+    "test:m235": "node --test tests/m235-v2-native-preview-pdf-raster-parity.test.js",
+    "test:native-preview-pdf-raster-parity": "npm run test:m235"
   }
 }
