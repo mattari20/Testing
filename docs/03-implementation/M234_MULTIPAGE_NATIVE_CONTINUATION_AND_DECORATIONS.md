@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and registered in CV Workspace Validation. Acceptance is pending exact-commit CI.
+Implemented and registered in CV Workspace Validation. Acceptance: **PASS** — all ten M234 tests passed in full CV Workspace Validation run [#52280754258](https://github.com/mattari20/Testing/actions/runs/52280754258).
 
 ## Scope
 
