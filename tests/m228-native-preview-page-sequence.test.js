@@ -13,6 +13,7 @@ test('live preview sequence uses canonical multi-page model when native composit
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 1200 } });
     await page.setContent('<div id="root" data-v2-template-id="fixture" style="position:relative;width:793px;height:900px"><header>Native header</header><main><section data-v2-layout-block data-v2-layout-block-id="first" style="height:420px">First content</section><section data-v2-layout-block data-v2-layout-block-id="second" style="height:420px">Second content</section></main></div>');
+    await page.addScriptTag({ content: modelSource + '\nwindow.__assertModel=assertSharedSemanticPageModel;' });
     await page.addScriptTag({ content: fragmentSource + '\nwindow.__compose=composeNativeSemanticPageFragments;' });
     await page.addScriptTag({ content: contractSource + '\nwindow.__createContract=createNativeSemanticOutputContract;' });
     await page.addScriptTag({ content: sequenceSource + '\nwindow.__sequence=createNativePreviewPageSequence;' });
