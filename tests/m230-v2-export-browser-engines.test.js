@@ -33,7 +33,7 @@ test('real Chromium mobile PDF adapter assembles one A4 PDF page per canonical s
         constructor(options) { calls.constructor = options; }
         addPage(size, orientation) { calls.addPages += 1; calls.lastPage = { size, orientation }; }
         addImage(data, type, x, y, width, height) { calls.images += 1; calls.lastImage = { type, x, y, width, height }; }
-        output(kind) { calls.outputKind = kind; return new Blob(['%PDF-1.7\nmock-pdf-content'], { type: 'application/pdf' }); }
+        output(kind) { calls.outputKind = kind; return new Blob(['%PDF-1.7\n' + 'mock-pdf-content-'.repeat(20)], { type: 'application/pdf' }); }
         save(filename) { calls.saves.push(filename); }
       }
       const html2canvas = async (element, options) => {
