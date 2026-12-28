@@ -378,6 +378,8 @@
     "test:m225": "node --test tests/m225-native-semantic-fragment-renderer.test.js",
     "test:m226": "node --test tests/m226-native-semantic-fragment-browser.test.js",
     "test:m227": "node --test tests/m227-native-semantic-output-contract.test.js",
-    "test:m228": "node --test tests/m228-native-preview-page-sequence.test.js"
+    "test:m228": "node --test tests/m228-native-preview-page-sequence.test.js",
+    "test:m229": "node --test tests/m229-v2-export-engines.test.js",
+    "test:semantic-export-engines": "npm run test:m229"
   }
 }
