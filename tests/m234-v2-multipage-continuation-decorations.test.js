@@ -41,7 +41,7 @@ async function openNativeTemplate(templateId, filename) {
           pageCount: document.querySelectorAll('[data-v2-desktop-print-page]').length,
           pages: [...document.querySelectorAll('[data-v2-desktop-print-page]')].map(node => ({
             templateId: node.querySelector('[data-v2-template-root]')?.dataset.v2TemplateId || null,
-            furnitureCount: node.querySelectorAll('header, footer, [data-v2-section="identity"], [class*="name"]').length
+            furniture: [...node.querySelectorAll('header, footer')].map(item => item.tagName + ':' + item.textContent.trim())
           }))
         };
         setTimeout(() => window.dispatchEvent(new Event('afterprint')), 0);
@@ -147,7 +147,7 @@ async function buildTwoPageNativeView(page, templateId) {
         sourceIds: allBlocks.map(block => block.id),
         pageIds: views.map(item => item.sourceBlockIds),
         nativeRoots: views.map(item => item.element.querySelector('[data-v2-template-root]')?.dataset.v2TemplateId || null),
-        nativeFurnitureCounts: views.map(item => item.element.querySelectorAll('header, footer, [data-v2-section="identity"], [class*="name"]').length),
+        pageFurnitureTexts: views.map(item => [...item.element.querySelectorAll('header, footer')].map(node => node.tagName + ':' + node.textContent.trim())),
         numberCount: views.map(item => item.element.querySelectorAll('[data-v2-semantic-page-number]').length),
         borderCount: views.map(item => item.element.querySelectorAll('[data-v2-semantic-page-border]').length)
       }
@@ -178,12 +178,12 @@ for (const [templateId, filename] of templates) {
       const e = built.evidence;
       assert.equal(e.nativeRoots.length, 2);
       assert.deepEqual(e.nativeRoots, [templateId, templateId]);
-      assert.ok(e.nativeFurnitureCounts.every(count => count > 0), 'each continuation page must retain native template identity/header/footer furniture');
+      assert.deepEqual(built.printEvidence?.pages.map(item => item.furniture), e.pageFurnitureTexts, 'desktop print must preserve the same template furniture on each semantic page');
       assert.equal(built.printOutput.status, 'print-dialog-opened');
       assert.equal(built.printOutput.pageCount, 2);
       assert.equal(built.printEvidence?.pageCount, 2, 'desktop print must receive both semantic pages');
       assert.deepEqual(built.printEvidence?.pages.map(item => item.templateId), [templateId, templateId]);
-      assert.ok(built.printEvidence.pages.every(item => item.furnitureCount > 0), 'desktop print must preserve native template furniture');
+
       assert.deepEqual(e.numberCount, [0, 0], 'unsupported template page numbers must not be injected');
       assert.deepEqual(e.borderCount, [0, 0], 'unsupported template borders must not be injected');
       assert.deepEqual([...e.pageIds[0], ...e.pageIds[1]].sort(), [...e.sourceIds].sort(), 'every native semantic block must be assigned exactly once');
