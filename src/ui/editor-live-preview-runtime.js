@@ -27,6 +27,8 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let revision = 0;
   let inlineBinding = null;
   let resizeObserver = null;
+  let resizeTarget = null;
+  let resizeHandler = null;
   let destroyed = false;
 
   function fitPreviewPage(stage, page) {
@@ -138,8 +140,18 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     requestAnimationFrame(fit);
     if (typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(fit);
+      // Observe both the page stages and the preview viewport. A stage can be
+      // hidden while the editor is in mobile "edit" mode, then become visible
+      // at a narrower width without a reliable stage-only observer delivery.
       stages.forEach(stage => resizeObserver.observe(stage));
+      resizeTarget = root;
+      if (resizeTarget) resizeObserver.observe(resizeTarget);
     } else resizeObserver = null;
+    // Viewport changes can alter the preview panel's available width while its
+    // stage is display:none. Refit on the next frame after responsive CSS settles.
+    const view = root.ownerDocument?.defaultView;
+    resizeHandler = () => view?.requestAnimationFrame?.(fit);
+    view?.addEventListener?.('resize', resizeHandler, { passive: true });
 
     inlineBinding = bindPreviewInlineEditing(root, surface);
     return Object.freeze({
@@ -174,6 +186,10 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       inlineBinding = null;
       resizeObserver?.disconnect();
       resizeObserver = null;
+      const view = root.ownerDocument?.defaultView;
+      if (resizeHandler) view?.removeEventListener?.('resize', resizeHandler);
+      resizeHandler = null;
+      resizeTarget = null;
       unsubscribe();
     }
   });
