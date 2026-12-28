@@ -78,7 +78,7 @@ test('invalid page furniture geometry is rejected rather than overlapping conten
 test('continuation pages use their own header and footer reservation geometry', () => {
   const result = createTemplateAwareColumnLayout({
     columns: [{ id: 'main', blocks: [
-      { id: 'first-page-content', height: 820 },
+      { id: 'first-page-content', height: 780 },
       { id: 'continuation-content', height: 500 }
     ] }],
     page: { width: 800, height: 1000, margins: 40 },
