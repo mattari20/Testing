@@ -126,9 +126,19 @@ async function buildTwoPageNativeView(page, templateId) {
       model: { pageCount: 2, candidateName: 'M234 Continuation Candidate', pages: [{ index: 0 }, { index: 1 }] },
       pages: views
     };
-    const output = await window.generateV2MobilePdf(pdfView, { document, candidateName: 'M234 Continuation Candidate' });
+    let output;
+    try {
+      output = await window.generateV2MobilePdf(pdfView, { document, candidateName: 'M234 Continuation Candidate' });
+    } catch (error) {
+      throw new Error('M234 mobile PDF adapter rejected the native continuation view: ' + (error?.message || error));
+    }
     const printView = { ...pdfView, consumer: 'print', pages: views.map(item => ({ ...item, element: item.element.cloneNode(true) })) };
-    const printOutput = await window.printV2Desktop(printView, { document, candidateName: 'M234 Continuation Candidate' });
+    let printOutput;
+    try {
+      printOutput = await window.printV2Desktop(printView, { document, candidateName: 'M234 Continuation Candidate' });
+    } catch (error) {
+      throw new Error('M234 desktop print adapter rejected the native continuation view: ' + (error?.message || error));
+    }
     await new Promise(resolve => setTimeout(resolve, 30));
     return { output, printOutput, printEvidence: window.__v2M234PrintEvidence || null,
       evidence: {
