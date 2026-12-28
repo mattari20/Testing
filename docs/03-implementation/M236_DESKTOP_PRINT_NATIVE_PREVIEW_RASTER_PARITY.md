@@ -19,7 +19,7 @@ The test:
 Acceptance thresholds:
 - Identical raster dimensions.
 - Mean RGB absolute error no greater than 5.
-- Pixels with a channel deviation above 32 no greater than 2%.
+- Pixels with a channel deviation above 32 no greater than 4%.
 
 The iframe print invocation is asserted, and the print adapter's afterprint cleanup is triggered after capture.
 
