@@ -47,6 +47,10 @@ for (const template of templates) {
         const header = root.querySelector('header');
         const headerStyle = header ? getComputedStyle(header) : null;
         const pageElement = root.cloneNode(true);
+        const nameField = pageElement.querySelector('[data-v2-value="identity.fullName"]');
+        const titleField = pageElement.querySelector('[data-v2-value="identity.jobTitle"]');
+        if (nameField) nameField.textContent = 'Phase 9 Candidate';
+        if (titleField) titleField.textContent = 'Native Template Verification';
         const view = {
           consumer: 'pdf',
           pageCount: 1,
@@ -61,7 +65,7 @@ for (const template of templates) {
           templateId: root.dataset.v2TemplateId,
           width: rect.width,
           height: rect.height,
-          headerText: header?.textContent.trim() || '',
+          headerText: pageElement.querySelector('header')?.textContent.trim() || '',
           headerDisplay: headerStyle?.display || null,
           headerColor: headerStyle?.color || null,
           stagingCount: document.querySelectorAll('[data-v2-mobile-pdf-staging]').length
