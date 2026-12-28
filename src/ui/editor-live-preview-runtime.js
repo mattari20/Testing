@@ -50,8 +50,18 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     const effectiveScale = scale * zoom;
     page.style.transformOrigin = 'top center';
     page.style.transform = `scale(${effectiveScale})`;
-    stage.style.height = `${Math.ceil(naturalHeight * effectiveScale)}px`;
-    stage.dataset.previewScale = effectiveScale.toFixed(4);
+    // Verify the actual transformed border box. Native template overflow and
+    // browser sub-pixel rounding can make measured content bounds differ from
+    // the page shell width; apply a final correction against the visible box.
+    const renderedWidth = page.getBoundingClientRect().width;
+    const correctedScale = renderedWidth > availableWidth
+      ? effectiveScale * (availableWidth / renderedWidth)
+      : effectiveScale;
+    if (correctedScale !== effectiveScale) {
+      page.style.transform = `scale(${correctedScale})`;
+    }
+    stage.style.height = `${Math.ceil(naturalHeight * correctedScale)}px`;
+    stage.dataset.previewScale = correctedScale.toFixed(4);
     stage.dataset.previewZoom = String(zoom);
   }
 
