@@ -51,6 +51,8 @@ jobs:
         run: npm run test:m225
       - name: Native semantic fragment browser validation
         run: npm run test:m226
+      - name: Shared native semantic output contract
+        run: npm run test:m227
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity

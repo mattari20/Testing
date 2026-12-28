@@ -196,3 +196,21 @@ This is a non-destructive integration stage. Native template rendering and curre
 The semantic extractor records a stable child-node path for each measured block. The compositor resolves those paths against a clone of the exact rendered root and maps each page fragment back to its original semantic block ID. It refuses partial source-block fragments with `PARTIAL_NATIVE_BLOCK_UNSUPPORTED` rather than clipping or fabricating text. Partial entry rendering still requires a template-specific split renderer.
 
 `composeNativeSemanticPageFragments` is an isolated adapter, not the production preview/print/PDF authority. Native header/footer repetition follows the native root markup; no generic page number, border, header, or footer is injected. Browser parity and template-specific partial-entry rendering remain required before production cutover.
+
+
+## Phase 7 — Shared native semantic output contract
+
+**Status:** A guarded output-consumer contract and real-browser contract tests are implemented. Production preview/print/PDF cutover remains blocked pending template-specific visual parity.
+
+`src/layout/native-semantic-output-contract.js` validates the ready canonical model, composes the native page sequence once, and exposes independent DOM-cloned consumer views for preview, print, and PDF. Every view retains the exact same canonical model object and page order/source-block identity. Consumer views cannot request a new pagination pass through this contract.
+
+If any native fragment is incomplete, missing, or cannot be resolved, the contract returns `fallback-required` with structured diagnostics so the established output path remains available. It does not clip native content or silently claim parity.
+
+### Validation
+
+- `tests/m227-native-semantic-output-contract.test.js` uses Chromium to verify shared model identity, page order, source-block identity, independent DOM instances for the three consumers, and explicit fallback for unsupported partial fragments.
+- CI runs `test:m227`.
+
+### Production boundary
+
+This phase establishes the shared output contract, not a production rendering cutover. The current preview still uses the existing A4 paginator, and the export pipeline still consumes its existing layout contract. The compositor currently preserves native source positions and shell markup; it has not yet proven correct continuation-page reflow, first/continuation header/footer variants, or print/PDF visual parity across the native template catalogue. Therefore the output contract must not be wired as the visible production authority until those browser and visual acceptance gates pass.
