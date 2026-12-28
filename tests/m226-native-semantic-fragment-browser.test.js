@@ -10,7 +10,9 @@ for (const path of ['src/templates/assets/v2/t01-modern-minimalist-cv-design_mod
   try {
    const page=await browser.newPage({viewport:{width:1280,height:1500}});
    await page.setContent(await readFile(new URL('../'+path,import.meta.url),'utf8'),{waitUntil:'load'});
-   await page.addScriptTag({content:(await readFile(new URL('../src/layout/native-template-semantic-adapter.js',import.meta.url),'utf8')).replace(/^export /gm,'')+'\nwindow.__extract=extractNativeTemplateSemanticBlocks;'});\n   await page.addScriptTag({content:(await readFile(new URL('../src/layout/native-semantic-fragment-renderer.js',import.meta.url),'utf8')).replace(/^export /gm,'')+'\nwindow.__compose=composeNativeSemanticPageFragments;'});\n   const result=await page.evaluate(()=>{
+   await page.addScriptTag({content:(await readFile(new URL('../src/layout/native-template-semantic-adapter.js',import.meta.url),'utf8')).replace(/^export /gm,'')+'\nwindow.__extract=extractNativeTemplateSemanticBlocks;'});
+   await page.addScriptTag({content:(await readFile(new URL('../src/layout/native-semantic-fragment-renderer.js',import.meta.url),'utf8')).replace(/^export /gm,'')+'\nwindow.__compose=composeNativeSemanticPageFragments;'});
+   const result=await page.evaluate(()=>{
     const root=document.querySelector('[data-v2-template-root]');
     const extraction=window.__extract(root);
     const blocks=extraction.columns.flatMap(c=>c.blocks);
