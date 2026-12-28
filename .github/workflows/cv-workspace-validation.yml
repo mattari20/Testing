@@ -63,6 +63,8 @@ jobs:
         run: npm run test:m231
       - name: V2 native template real PDF integration
         run: npm run test:m232
+      - name: V2 full native template catalog real PDF coverage
+        run: npm run test:m233
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
