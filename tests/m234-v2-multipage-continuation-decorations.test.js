@@ -59,7 +59,7 @@ async function openNativeTemplate(templateId, filename) {
 }
 
 async function buildTwoPageNativeView(page, templateId) {
-  return page.evaluate((expectedId) => {
+  return page.evaluate(async (expectedId) => {
     const root = document.querySelector('[data-v2-template-root]');
     if (!root || root.dataset.v2TemplateId !== expectedId) throw new Error('Native template identity mismatch: ' + expectedId);
     root.querySelectorAll('img').forEach(image => image.remove());
