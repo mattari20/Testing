@@ -51,6 +51,13 @@ export function normalizeTemplatePageDecorations(capabilities = {}) {
  * Computes usable page geometry using template-declared and browser-measured
  * header/footer regions. Unsupported or undeclared regions reserve no space.
  */
+export function shouldRenderTemplatePageNumber(decorations, pageCount) {
+  const normalized = decorations?.version === TEMPLATE_PAGE_DECORATION_CONTRACT_VERSION
+    ? decorations : normalizeTemplatePageDecorations(decorations);
+  return normalized.pageNumbers.supported &&
+    (!normalized.pageNumbers.showOnlyWhenMultiplePages || Number(pageCount) > 1);
+}
+
 export function resolveTemplatePageGeometry({ page = {}, capabilities = {}, pageIndex = 1 } = {}) {
   const decorations = normalizeTemplatePageDecorations(capabilities);
   const baseMargins = typeof page.margins === 'number'
