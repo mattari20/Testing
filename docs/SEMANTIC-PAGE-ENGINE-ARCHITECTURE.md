@@ -102,3 +102,31 @@ These are separate adapters/features and must not be hidden inside the pure core
 8. Multi-template comparison and visual evidence before switching the production runtime.
 
 The existing engine remains the production path until these integration gates pass.
+
+## Phase 2 — Native template semantic extraction and browser measurement
+
+**Status:** Adapter implementation and automated validation added; production integration remains intentionally deferred.
+
+The browser adapter lives in `src/layout/native-template-semantic-adapter.js`. It reads the rendered native template's existing `data-v2-layout-block`, `data-v2-layout-block-id`, `data-v2-layout-kind`, `data-v2-section`, `data-v2-repeat`, and `data-v2-item` markers. It does not rewrite template markup or styles.
+
+### Measurement contract
+
+- Wait for `document.fonts.ready` and image completion/decode before capturing geometry.
+- Measure visible marked blocks relative to the actual native template root.
+- Emit repeated entries as separate semantic blocks rather than treating an entire Experience/Education section as one indivisible unit.
+- Preserve stable marker IDs where supplied; otherwise derive deterministic IDs from section/repeat and entry identifiers.
+- Preserve source indices while grouping blocks into independent spatial column flows and sorting within each column by measured vertical position.
+- Keep block geometry and renderer metadata attached to each semantic block for later layout and diagnostic use.
+- Do not infer missing section boundaries. A template without markers returns an explicit `NO_SEMANTIC_BLOCK_MARKERS` diagnostic.
+- Child-boundary split points are opt-in only; the adapter does not invent text split points.
+
+### Validation added
+
+- `tests/m220-native-template-semantic-adapter.test.js`: extraction, repeated-entry semantics, independent two-column flows, missing-marker diagnostics, and font/image readiness contract.
+- `tests/m221-native-template-semantic-browser.test.js`: real Chromium measurement against native T01 and T05 template source assets.
+- CI runs both test suites after the Phase 1 foundation tests.
+
+### Scope boundary
+
+The adapter produces measured semantic columns; it does not yet decide how columns paginate, create continuation-page template variants, reserve header/footer space, or render page decorations. Those are Phase 3 responsibilities. The production preview still uses the legacy pagination path; switching it before the column and decoration contracts are completed and validated would be unsafe.
+
