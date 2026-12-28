@@ -19,12 +19,32 @@ function validateMode(mode) {
 export function createPdfPrintGenerationPlan(input = {}) {
   const mode = input.outputType || GENERATION_MODE.PDF;
   validateMode(mode);
-  if (!Array.isArray(input.layoutResult?.pages) || input.layoutResult.pages.length < 1) {
+  const semanticContract = input.semanticOutputContract || null;
+  let semanticView = null;
+  if (semanticContract) {
+    if (semanticContract.status !== 'ready' || typeof semanticContract.createConsumerView !== 'function') {
+      throw new Error('Export is blocked: the canonical semantic page contract is not ready.');
+    }
+    if (typeof semanticContract.supports === 'function' && !semanticContract.supports(mode)) {
+      throw new Error('Export is blocked: the semantic page contract does not support ' + mode + '.');
+    }
+    semanticView = semanticContract.createConsumerView(mode);
+    if (!semanticView || semanticView.pageCount !== semanticContract.model?.pageCount ||
+        semanticView.pages?.length !== semanticView.pageCount) {
+      throw new Error('Export is blocked: semantic page sequence is incomplete.');
+    }
+  }
+
+  const effectiveLayout = semanticView
+    ? { ...(input.layoutResult || {}), pages: semanticView.pages.map(page => ({ index: page.index, sourceBlockIds: page.sourceBlockIds })) }
+    : input.layoutResult;
+  if (!Array.isArray(effectiveLayout?.pages) || effectiveLayout.pages.length < 1) {
     throw new Error('Export is blocked: a completed layout result with at least one page is required.');
   }
 
   const ready = assertProductionExportReady({
     ...input,
+    layoutResult: effectiveLayout,
     outputType: mode
   });
 
@@ -34,10 +54,13 @@ export function createPdfPrintGenerationPlan(input = {}) {
     status: 'ready',
     request: ready.request,
     documentSnapshot: clone(input.documentSnapshot),
-    layoutResult: clone(input.layoutResult),
+    layoutResult: clone(effectiveLayout),
+    semanticPageModel: semanticView ? semanticContract.model : null,
+    semanticPages: semanticView ? semanticView.pages : null,
     template: clone(input.template),
     generation: {
-      pageCount: Array.isArray(input.layoutResult?.pages) ? input.layoutResult.pages.length : null,
+      pageCount: effectiveLayout.pages.length,
+      pageSequenceSource: semanticView ? 'canonical-semantic-model' : 'legacy-layout-fallback',
       semanticPaginationRequired: true,
       providerBoundary: true
     }
