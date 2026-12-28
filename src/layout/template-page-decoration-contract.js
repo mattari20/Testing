@@ -99,11 +99,17 @@ export function createTemplateAwareColumnLayout({ columns = [], page = {}, capab
   if (!Array.isArray(columns)) throw new TypeError('Template columns must be an array.');
   const layouts = columns.map((column, index) => {
     if (!column || !Array.isArray(column.blocks)) throw new TypeError('Each column requires a blocks array.');
-    const geometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: 1 });
+    const firstPageGeometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: 1 });
+    const continuationGeometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: 2 });
     return {
       id: String(column.id || 'column-' + (index + 1)),
       layout: createSemanticPageLayout({
-        page: { width: geometry.width, height: geometry.height, margins: geometry.margins },
+        page: {
+          width: firstPageGeometry.width,
+          height: firstPageGeometry.height,
+          margins: firstPageGeometry.margins,
+          continuationMargins: continuationGeometry.margins
+        },
         blocks: column.blocks
       })
     };
