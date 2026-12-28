@@ -34,6 +34,20 @@ async function openNativeTemplate(templateId, filename) {
     viewport: { width: 1280, height: 1500 },
     acceptDownloads: true
   });
+  await page.addInitScript(() => {
+    if (window.parent !== window) {
+      window.print = () => {
+        window.parent.__v2M234PrintEvidence = {
+          pageCount: document.querySelectorAll('[data-v2-desktop-print-page]').length,
+          pages: [...document.querySelectorAll('[data-v2-desktop-print-page]')].map(node => ({
+            templateId: node.querySelector('[data-v2-template-root]')?.dataset.v2TemplateId || null,
+            furnitureCount: node.querySelectorAll('header, footer, [data-v2-section="identity"], [class*="name"]').length
+          }))
+        };
+        setTimeout(() => window.dispatchEvent(new Event('afterprint')), 0);
+      };
+    }
+  });
   await page.setContent(await readFile(new URL('../src/templates/assets/v2/' + filename, import.meta.url), 'utf8'), { waitUntil: 'load' });
   await page.addScriptTag({ content: extractorSource + '\nwindow.__extractNative = extractNativeTemplateSemanticBlocks;' });
   await page.addScriptTag({ content: fragmentSource + '\nwindow.__composeNative = composeNativeSemanticPageFragments;' });
@@ -102,20 +116,24 @@ async function buildTwoPageNativeView(page, templateId) {
       sourceBlockIds: item.sourceBlockIds,
       element: item.element
     }));
-    return {
-      view: {
-        consumer: 'pdf',
-        pageCount: 2,
-        model: { pageCount: 2, candidateName: 'M234 Continuation Candidate', pages: [{ index: 0 }, { index: 1 }] },
-        pages: views
-      },
+    const pdfView = {
+      consumer: 'pdf',
+      pageCount: 2,
+      model: { pageCount: 2, candidateName: 'M234 Continuation Candidate', pages: [{ index: 0 }, { index: 1 }] },
+      pages: views
+    };
+    const output = await window.generateV2MobilePdf(pdfView, { document, candidateName: 'M234 Continuation Candidate' });
+    const printView = { ...pdfView, consumer: 'print', pages: views.map(item => ({ ...item, element: item.element.cloneNode(true) })) };
+    const printOutput = await window.printV2Desktop(printView, { document, candidateName: 'M234 Continuation Candidate' });
+    await new Promise(resolve => setTimeout(resolve, 30));
+    return { output, printOutput, printEvidence: window.__v2M234PrintEvidence || null,
       evidence: {
         templateId: expectedId,
         extractedBlockCount: allBlocks.length,
         sourceIds: allBlocks.map(block => block.id),
         pageIds: views.map(item => item.sourceBlockIds),
         nativeRoots: views.map(item => item.element.querySelector('[data-v2-template-root]')?.dataset.v2TemplateId || null),
-        headerFooterCounts: views.map(item => item.element.querySelectorAll('header, footer').length),
+        nativeFurnitureCounts: views.map(item => item.element.querySelectorAll('header, footer, [data-v2-section="identity"], [class*="name"]').length),
         numberCount: views.map(item => item.element.querySelectorAll('[data-v2-semantic-page-number]').length),
         borderCount: views.map(item => item.element.querySelectorAll('[data-v2-semantic-page-border]').length)
       }
@@ -128,11 +146,9 @@ for (const [templateId, filename] of templates) {
     const { browser, page } = await openNativeTemplate(templateId, filename);
     const tempDir = await mkdtemp(join(tmpdir(), 'cv-v2-m234-'));
     try {
-      const built = await buildTwoPageNativeView(page, templateId);
       const downloadPromise = page.waitForEvent('download').catch(error => ({ error }));
-      const output = await page.evaluate(async view => window.generateV2MobilePdf(view, {
-        document, candidateName: 'M234 Continuation Candidate'
-      }), built.view);
+      const built = await buildTwoPageNativeView(page, templateId);
+      const output = built.output;
       assert.equal(output.status, 'generated');
       assert.equal(output.pageCount, 2);
       const download = await downloadPromise;
@@ -148,7 +164,12 @@ for (const [templateId, filename] of templates) {
       const e = built.evidence;
       assert.equal(e.nativeRoots.length, 2);
       assert.deepEqual(e.nativeRoots, [templateId, templateId]);
-      assert.ok(e.headerFooterCounts.every(count => count > 0), 'each continuation page must retain native template header/footer furniture');
+      assert.ok(e.nativeFurnitureCounts.every(count => count > 0), 'each continuation page must retain native template identity/header/footer furniture');
+      assert.equal(built.printOutput.status, 'print-dialog-opened');
+      assert.equal(built.printOutput.pageCount, 2);
+      assert.equal(built.printEvidence?.pageCount, 2, 'desktop print must receive both semantic pages');
+      assert.deepEqual(built.printEvidence?.pages.map(item => item.templateId), [templateId, templateId]);
+      assert.ok(built.printEvidence.pages.every(item => item.furnitureCount > 0), 'desktop print must preserve native template furniture');
       assert.deepEqual(e.numberCount, [0, 0], 'unsupported template page numbers must not be injected');
       assert.deepEqual(e.borderCount, [0, 0], 'unsupported template borders must not be injected');
       assert.deepEqual([...e.pageIds[0], ...e.pageIds[1]].sort(), [...e.sourceIds].sort(), 'every native semantic block must be assigned exactly once');
