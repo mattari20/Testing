@@ -94,3 +94,53 @@ test('continuation pages use their own header and footer reservation geometry', 
   assert.equal(result.pages[1].columns[0].fragments[0].blockId, 'continuation-content');
   assert.equal(result.pages[1].columns[0].remainingHeight, 340);
 });
+
+
+test('page output carries final page-number and template furniture descriptors', () => {
+  const capabilities = {
+    pageDecorations: {
+      pageNumbers: { supported: true, placement: 'footer-end' },
+      border: { supported: true, width: 2, styleToken: 'template-border' },
+      header: { supported: true, height: 40, repeatOnContinuation: true }
+    }
+  };
+  const onePage = createTemplateAwareColumnLayout({
+    columns: [{ id: 'main', blocks: [{ id: 'only', height: 100 }] }],
+    page: { width: 800, height: 1000, margins: 40 },
+    capabilities
+  });
+  assert.equal(onePage.pages[0].pageNumber.visible, false);
+  assert.equal(onePage.pages[0].pageNumber.placement, 'footer-end');
+  assert.equal(onePage.pages[0].header.visible, true);
+  assert.equal(onePage.pages[0].border.width, 2);
+
+  const multiplePages = createTemplateAwareColumnLayout({
+    columns: [{ id: 'main', blocks: [{ id: 'a', height: 700 }, { id: 'b', height: 700 }] }],
+    page: { width: 800, height: 1000, margins: 40 },
+    capabilities
+  });
+  assert.equal(multiplePages.pageCount, 2);
+  assert.equal(multiplePages.pages.every(item => item.pageNumber.visible), true);
+});
+
+test('supported decorations require complete measured geometry and placement', () => {
+  assert.throws(() => normalizeTemplatePageDecorations({
+    pageDecorations: { pageNumbers: { supported: true } }
+  }), /valid placement/);
+  assert.throws(() => normalizeTemplatePageDecorations({
+    pageDecorations: { header: { supported: true, height: 0 } }
+  }), /positive measured height/);
+  assert.throws(() => normalizeTemplatePageDecorations({
+    pageDecorations: { border: { supported: true, width: 0 } }
+  }), /positive border width/);
+});
+
+test('duplicate spatial column identifiers are rejected', () => {
+  assert.throws(() => createTemplateAwareColumnLayout({
+    columns: [
+      { id: 'main', blocks: [] },
+      { id: 'main', blocks: [] }
+    ],
+    page: { width: 800, height: 1000, margins: 40 }
+  }), /Duplicate template column id/);
+});
