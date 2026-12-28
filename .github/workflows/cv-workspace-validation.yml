@@ -23,8 +23,8 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
-      - name: Install browser test dependency
-        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install pinned browser export and test dependencies
+        run: npm install --no-save --no-audit --no-fund playwright html2canvas@1.4.1 jspdf@2.5.1
       - name: Install Chromium for real mobile browser tests
         run: npx playwright install --with-deps chromium
       - name: Targeted editor command and surface validation
