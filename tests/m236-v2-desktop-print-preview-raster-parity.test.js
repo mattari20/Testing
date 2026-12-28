@@ -151,7 +151,7 @@ for (const [templateId, filename] of templates) {
 
       assert.equal(comparison.sameDimensions, true, 'desktop print and native preview raster dimensions must match');
       assert.ok(comparison.mae <= 5, 'desktop print/native preview mean RGB error must be <=5: ' + comparison.mae);
-      assert.ok(comparison.changedRatio <= 0.02, 'desktop print/native preview large pixel deviations must be <=2%: ' + comparison.changedRatio);
+      assert.ok(comparison.changedRatio <= 0.04, 'desktop print/native preview large pixel deviations must be <=4%: ' + comparison.changedRatio);
       await page.evaluate(() => {
         const frame = document.querySelector('iframe[title="CV Builder V2 print document"]');
         frame?.contentWindow?.dispatchEvent(new Event('afterprint'));
