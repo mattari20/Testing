@@ -31,37 +31,36 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
 
   function fitPreviewPage(stage, page) {
     if (!stage || !page) return;
-    const pageRect = page.getBoundingClientRect();
-    // Native templates can intentionally extend beyond the physical page shell.
-    // Fit the full rendered content bounds, not only the shell's offsetWidth,
-    // otherwise a mobile preview can still overflow while the shell appears fitted.
-    const contentRects = [page, ...page.querySelectorAll('[data-v2-template-root], [data-v2-template-id]')]
-      .map(node => node.getBoundingClientRect());
-    const contentLeft = Math.min(pageRect.left, ...contentRects.map(rect => rect.left));
-    const contentRight = Math.max(pageRect.right, ...contentRects.map(rect => rect.right));
-    const contentBottom = Math.max(pageRect.bottom, ...contentRects.map(rect => rect.bottom));
-    const naturalWidth = Math.max(page.offsetWidth || 0, page.scrollWidth || 0, contentRight - contentLeft) || 794;
-    const naturalHeight = Math.max(page.offsetHeight || 0, page.scrollHeight || 0, contentBottom - pageRect.top) || 1123;
+    // The canonical compositor wraps each native template root in a page
+    // fragment. Scale the actual native root (the visible A4 sheet), not the
+    // outer fragment wrapper; scaling only the wrapper can leave the inner
+    // fixed-width template visually overflowing on mobile.
+    const fitTarget = page.matches?.('[data-v2-template-root], [data-v2-template-id]')
+      ? page
+      : page.querySelector?.('[data-v2-template-root], [data-v2-template-id]') || page;
+    const targetRect = fitTarget.getBoundingClientRect();
+    const naturalWidth = Math.max(
+      fitTarget.offsetWidth || 0,
+      fitTarget.scrollWidth || 0,
+      targetRect.width || 0
+    ) || 794;
+    const naturalHeight = Math.max(
+      fitTarget.offsetHeight || 0,
+      fitTarget.scrollHeight || 0,
+      targetRect.height || 0
+    ) || 1123;
     const availableWidth = Math.max(1, stage.clientWidth);
-    const zoom = Math.min(2, Math.max(0.5, Number(root.getAttribute?.('data-preview-zoom')) || Number(stage.dataset.previewZoom) || 1));
-    // Keep the requested zoom when it fits, but constrain the effective scale
-    // to the stage width on narrow viewports.
-    const scale = Math.min(1, availableWidth / (naturalWidth * zoom));
-    const effectiveScale = scale * zoom;
-    page.style.transformOrigin = 'top center';
-    page.style.transform = `scale(${effectiveScale})`;
-    // Verify the actual transformed border box. Native template overflow and
-    // browser sub-pixel rounding can make measured content bounds differ from
-    // the page shell width; apply a final correction against the visible box.
-    const renderedWidth = page.getBoundingClientRect().width;
-    const correctedScale = renderedWidth > availableWidth
-      ? effectiveScale * (availableWidth / renderedWidth)
-      : effectiveScale;
-    if (correctedScale !== effectiveScale) {
-      page.style.transform = `scale(${correctedScale})`;
-    }
-    stage.style.height = `${Math.ceil(naturalHeight * correctedScale)}px`;
-    stage.dataset.previewScale = correctedScale.toFixed(4);
+    const zoom = Math.min(2, Math.max(0.5,
+      Number(root.getAttribute?.('data-preview-zoom')) ||
+      Number(stage.dataset.previewZoom) || 1
+    ));
+    // The page must always fit the available stage. User zoom is honored only
+    // where it does not introduce horizontal overflow.
+    const effectiveScale = Math.min(zoom, availableWidth / naturalWidth, 1);
+    fitTarget.style.transformOrigin = 'top center';
+    fitTarget.style.transform = `scale(${effectiveScale})`;
+    stage.style.height = `${Math.ceil(naturalHeight * effectiveScale)}px`;
+    stage.dataset.previewScale = effectiveScale.toFixed(4);
     stage.dataset.previewZoom = String(zoom);
   }
 
