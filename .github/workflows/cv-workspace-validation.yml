@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/cv-builder-v2-production
+      - feat/cv-builder-v2-semantic-page-engine
   pull_request:
     branches:
       - release/cv-builder-v2-production
