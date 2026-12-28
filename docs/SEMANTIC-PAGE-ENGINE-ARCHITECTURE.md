@@ -132,7 +132,7 @@ The adapter produces measured semantic columns; it does not yet decide how colum
 
 ## Phase 3 — Template-aware page furniture and column layout contract
 
-**Status:** Core contract and unit tests implemented; browser/CI verification pending.
+**Status:** Core contract, page-specific continuation geometry, final-page decoration descriptors, and regression tests implemented; CI verification in progress.
 
 The implementation is in `src/layout/template-page-decoration-contract.js` and is intentionally separate from native template rendering and the pure page planner.
 
@@ -142,16 +142,18 @@ The implementation is in `src/layout/template-page-decoration-contract.js` and i
 - Page numbers require explicit template support and, by default, are shown only when the final page count is greater than one.
 - Border width and style tokens are ignored unless the template explicitly declares border support.
 - Header/footer space is reserved only when the template declares support and supplies a measured height.
-- Continuation-page reservation follows the declared repeat/first-page-only behavior.
+- Continuation-page reservation follows the declared repeat/first-page-only behavior and is passed into the paginator as separate continuation geometry.
+- Supported page numbers require an explicit valid placement; supported borders require a positive width; supported headers/footers require positive measured heights.
 - Invalid geometry is rejected rather than allowing content to overlap page furniture.
+- Each resulting page descriptor carries its own resolved geometry, page-number visibility/placement, border capability, and header/footer visibility. Page-number visibility is decided only after the final page count is known.
 
 ### Independent column pagination
 
-`createTemplateAwareColumnLayout` invokes the shared semantic page planner separately for each measured spatial column. It aligns resulting column page fragments by page index, rather than forcing left and right columns through one shared vertical cursor. This prevents short sidebar content from controlling the main column's vertical flow.
+`createTemplateAwareColumnLayout` invokes the shared semantic page planner separately for each measured spatial column. It aligns resulting column page fragments by page index, rather than forcing left and right columns through one shared vertical cursor. This prevents short sidebar content from controlling the main column's vertical flow. Duplicate column IDs are rejected. The paginator now accepts first-page and continuation-page margins independently, so a non-repeating first-page footer does not consume continuation-page content height.
 
 ### Validation
 
-`tests/m222-template-page-decoration-contract.test.js` covers safe defaults, page-number visibility, border capability enforcement, first/continuation header/footer reservation, independent column page flow, and invalid geometry. The suite is registered in the workspace CI workflow.
+`tests/m222-template-page-decoration-contract.test.js` covers safe defaults, page-number visibility, border capability enforcement, first/continuation header/footer reservation, independent column page flow, invalid geometry, complete capability declarations, duplicate column IDs, and final per-page decoration descriptors. The suite is registered in the workspace CI workflow.
 
 ### Integration boundary
 
