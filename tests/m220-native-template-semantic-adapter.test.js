@@ -57,7 +57,7 @@ test('extracts stable semantic blocks with measured geometry and template identi
   assert.equal(result.templateId, 'fixture-template');
   assert.equal(result.blockCount, 2);
   assert.equal(result.columns.length, 1);
-  assert.deepEqual(result.columns[0].blocks.map(block => block.id), ['experience-heading', 'experience:exp-1']);
+  assert.deepEqual(result.columns[0].blocks.map(block => block.id), ['experience-heading', 'experience:entries:exp-1']);
   assert.equal(result.columns[0].blocks[0].keepWithNext, true);
   assert.equal(result.columns[0].blocks[1].type, 'experience-entry');
   assert.equal(result.columns[0].blocks[1].height, 180);
