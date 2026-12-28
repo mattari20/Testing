@@ -40,6 +40,8 @@ jobs:
         run: npm run test:m220
       - name: Native template semantic browser measurement
         run: npm run test:m221
+      - name: Template-aware page decoration and column layout contract
+        run: npm run test:m222
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
