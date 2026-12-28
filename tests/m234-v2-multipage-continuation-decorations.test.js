@@ -9,10 +9,10 @@ const extractorSource = (await readFile(new URL('../src/layout/native-template-s
   .replace(/^export /gm, '');
 const fragmentSource = (await readFile(new URL('../src/layout/native-semantic-fragment-renderer.js', import.meta.url), 'utf8'))
   .replace(/^export /gm, '');
-const mobileSource = '(function () {\\n' + (await readFile(new URL('../src/export/v2-mobile-pdf-engine.js', import.meta.url), 'utf8'))
-  .replace('export async function generateV2MobilePdf', 'window.generateV2MobilePdf = async function generateV2MobilePdf') + '\\n})();';
-const desktopSource = '(function () {\\n' + (await readFile(new URL('../src/export/v2-desktop-print-engine.js', import.meta.url), 'utf8'))
-  .replace('export async function printV2Desktop', 'window.printV2Desktop = async function printV2Desktop') + '\\n})();';
+const mobileSource = '(function () {\n' + (await readFile(new URL('../src/export/v2-mobile-pdf-engine.js', import.meta.url), 'utf8'))
+  .replace('export async function generateV2MobilePdf', 'window.generateV2MobilePdf = async function generateV2MobilePdf') + '\n})();';
+const desktopSource = '(function () {\n' + (await readFile(new URL('../src/export/v2-desktop-print-engine.js', import.meta.url), 'utf8'))
+  .replace('export async function printV2Desktop', 'window.printV2Desktop = async function printV2Desktop') + '\n})();';
 const html2canvasSource = await readFile(new URL('../node_modules/html2canvas/dist/html2canvas.min.js', import.meta.url), 'utf8');
 const jsPdfSource = await readFile(new URL('../node_modules/jspdf/dist/jspdf.umd.min.js', import.meta.url), 'utf8');
 
