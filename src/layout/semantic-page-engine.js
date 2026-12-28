@@ -140,9 +140,11 @@ export function createSemanticPageLayout(input = {}) {
       const capacity = pageCapacity - current.usedHeight;
       const remainingPoints = block.splitPoints.filter(point => point > sourceOffset + EPSILON);
       const absoluteCandidates = remainingPoints.filter(point => point - sourceOffset <= capacity + EPSILON);
-      let end = absoluteCandidates.length
-        ? absoluteCandidates[absoluteCandidates.length - 1]
-        : (block.height - sourceOffset <= capacity + EPSILON ? block.height : null);
+      // Prefer completing the block when its entire tail fits. Otherwise an
+      // earlier declared split point can create an unnecessary extra page.
+      let end = block.height - sourceOffset <= capacity + EPSILON
+        ? block.height
+        : (absoluteCandidates.length ? absoluteCandidates[absoluteCandidates.length - 1] : null);
       if (end == null) {
         // No declared split fits. Do not invent a text split or clip content.
         if (current.fragments.length) {
