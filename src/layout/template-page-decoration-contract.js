@@ -11,7 +11,10 @@ const placementValues = new Set(['header-start','header-center','header-end','fo
 function normalizeRegion(region, name) {
   const source = region && typeof region === 'object' ? region : {};
   const supported = source.supported === true;
-  const height = supported && positiveOrZero(source.height) ? Number(source.height) : 0;
+  if (supported && (!Number.isFinite(Number(source.height)) || Number(source.height) <= 0)) {
+    throw new TypeError('A supported template ' + name + ' requires a positive measured height.');
+  }
+  const height = supported ? Number(source.height) : 0;
   return Object.freeze({
     supported,
     height,
@@ -28,7 +31,13 @@ export function normalizeTemplatePageDecorations(capabilities = {}) {
   const pageNumbersSupported = numberSource.supported === true;
   const borderSupported = borderSource.supported === true;
   const placement = placementValues.has(numberSource.placement) ? numberSource.placement : null;
-  const borderWidth = positiveOrZero(borderSource.width) ? Number(borderSource.width) : 0;
+  if (pageNumbersSupported && !placement) {
+    throw new TypeError('A template that supports page numbers must declare a valid placement.');
+  }
+  if (borderSupported && (!Number.isFinite(Number(borderSource.width)) || Number(borderSource.width) <= 0)) {
+    throw new TypeError('A template that supports page borders must declare a positive border width.');
+  }
+  const borderWidth = borderSupported ? Number(borderSource.width) : 0;
   return Object.freeze({
     version: TEMPLATE_PAGE_DECORATION_CONTRACT_VERSION,
     pageNumbers: Object.freeze({
@@ -97,12 +106,16 @@ export function resolveTemplatePageGeometry({ page = {}, capabilities = {}, page
  */
 export function createTemplateAwareColumnLayout({ columns = [], page = {}, capabilities = {} } = {}) {
   if (!Array.isArray(columns)) throw new TypeError('Template columns must be an array.');
+  const columnIds = new Set();
   const layouts = columns.map((column, index) => {
     if (!column || !Array.isArray(column.blocks)) throw new TypeError('Each column requires a blocks array.');
+    const id = String(column.id || 'column-' + (index + 1));
+    if (columnIds.has(id)) throw new Error('Duplicate template column id: ' + id);
+    columnIds.add(id);
     const firstPageGeometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: 1 });
     const continuationGeometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: 2 });
     return {
-      id: String(column.id || 'column-' + (index + 1)),
+      id,
       layout: createSemanticPageLayout({
         page: {
           width: firstPageGeometry.width,
@@ -115,19 +128,32 @@ export function createTemplateAwareColumnLayout({ columns = [], page = {}, capab
     };
   });
   const pageCount = Math.max(1, ...layouts.map(item => item.layout.pageCount));
-  const pages = Array.from({ length: pageCount }, (_, pageIndex) => Object.freeze({
-    index: pageIndex + 1,
+  const decorations = normalizeTemplatePageDecorations(capabilities);
+  const pages = Array.from({ length: pageCount }, (_, pageIndex) => {
+    const index = pageIndex + 1;
+    const geometry = resolveTemplatePageGeometry({ page, capabilities, pageIndex: index });
+    return Object.freeze({
+    index,
+    geometry,
+    pageNumber: Object.freeze({
+      visible: shouldRenderTemplatePageNumber(decorations, pageCount),
+      placement: decorations.pageNumbers.placement
+    }),
+    border: decorations.border,
+    header: geometry.header,
+    footer: geometry.footer,
     columns: Object.freeze(layouts.map(item => Object.freeze({
       id: item.id,
       fragments: item.layout.pages[pageIndex]?.fragments || Object.freeze([]),
       usedHeight: item.layout.pages[pageIndex]?.usedHeight || 0,
       remainingHeight: item.layout.pages[pageIndex]?.remainingHeight ?? item.layout.page.contentHeight
     })))
-  }));
+  });
+  });
   return Object.freeze({
     version: TEMPLATE_PAGE_DECORATION_CONTRACT_VERSION,
     pageCount,
-    decorations: normalizeTemplatePageDecorations(capabilities),
+    decorations,
     pages: Object.freeze(pages),
     columnDiagnostics: Object.freeze(layouts.flatMap(item => item.layout.diagnostics.map(diagnostic =>
       Object.freeze({ ...diagnostic, columnId: item.id }))))
