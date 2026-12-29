@@ -23,7 +23,7 @@ test('preview zoom CSS does not compete with the shared workspace engine', () =>
 test('the workspace engine is the sole runtime preview transform writer', () => {
   assert.match(workspace, /page\.style\.transformOrigin\s*=\s*['"]top center['"]/);
   assert.match(workspace, /page\.style\.transform\s*=\s*`scale\(\$\{scale\}\)`/);
-  assert.match(workspace, /stage\.style\.height\s*=\s*`${Math\.ceil\(naturalHeight \* scale\)\}px`/);
+  assert.ok(workspace.includes('stage.style.height = `${Math.ceil(naturalHeight * scale)}px`;'));
 });
 
 test('zoom compatibility facade delegates without writing page geometry', () => {
