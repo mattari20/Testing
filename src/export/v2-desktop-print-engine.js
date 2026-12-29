@@ -117,10 +117,10 @@ export async function printV2Desktop(view, options = {}) {
     await waitForFrame(frame, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000);
     const printWindow = frame.contentWindow;
     printWindow.addEventListener('afterprint', cleanup, { once: true });
+    // Start the fallback before print() because some browser shims emit afterprint synchronously.
+    fallbackTimer = globalThis.setTimeout(cleanup, 30000);
     printWindow.focus();
     printWindow.print();
-    // Some browsers do not emit afterprint consistently; this is a safety cleanup.
-    fallbackTimer = globalThis.setTimeout(cleanup, 30000);
     return Object.freeze({ status: 'print-dialog-opened', engine: 'v2-desktop-browser-print', pageCount: view.pageCount });
   } catch (error) {
     cleanup();
