@@ -1,20 +1,24 @@
-# R3 — Golden Baseline Closure
+# R3 — CV Builder V2 Standalone Acceptance Closure
 
-**Status:** Conditional  
-**Scope:** Golden Baseline fixture and evidence gate for V1 → V2 release acceptance
+**Owner-approved scope decision:** 2026-12-29  
+**Scope:** CV Builder V2 as a newly built, independently accepted product  
+**Status:** PASS — V2-native baseline and automated evidence accepted; live production smoke remains under R7.
 
-## 1. Objective
+## 1. Acceptance decision
 
-Establish the sanitized Golden Baseline input set and identify the runtime/output evidence required for V2 release acceptance, while keeping historical V1 provenance separate from new V2-native replacements.
+The project owner has explicitly directed that the current release be assessed as a new CV Builder V2 product. Historical CV Builder V1 runtime output, V1/V2 visual equivalence, and reconstruction of unavailable V1 artifacts are not acceptance requirements for this V2 release.
 
-## 2. Existing baseline input coverage
+This is a scope disposition, not a claim that V2 matches V1. No historical equivalence or V1 regression-free claim is made. V1 retirement, deletion, route cutover, or other V1 production changes are not authorized by this decision.
 
-The repository already contains:
+## 2. V2 acceptance baseline
+
+The V2 baseline is defined by the current product requirements, nine native V2 templates, the sanitized synthetic fixture set, and the V2-native runtime/export contracts.
+
+Fixture source:
 
 `tests/fixtures/golden-baseline/synthetic-fixture-set.json`
 
-It provides the nine required fixture categories:
-
+The fixture covers:
 - A — Minimal CV
 - B — Complete CV
 - C — Long CV
@@ -25,76 +29,53 @@ It provides the nine required fixture categories:
 - H — Desktop Preview
 - I — Export
 
-The fixture is explicitly synthetic/sanitized and contains no production personal data.
+The baseline contains synthetic data only; it must not include real personal CV data or production secrets.
 
-## 3. Template baseline coverage
+## 3. V2 evidence accepted
 
-Seven authoritative V1 HTML template sources are currently available:
+The following repository/CI evidence establishes the current V2-native acceptance baseline:
 
-- T01 Modern
-- T02 Modern
-- T03 Modern
-- T04 Modern
-- T05 Modern
-- T06 Modern
-- T07 Modern
+- M233 — real PDF generation across all nine native V2 templates.
+- M234 — multi-page continuation and template-aware page decorations.
+- M235 — native preview versus real PDF raster parity.
+- M236 — desktop print versus native preview raster parity.
+- M237 — font and image readiness.
+- M243 — nine templates across eleven viewport widths (99 combinations).
+- M244 — measured semantic multi-page pagination across all nine native templates.
+- M245 — export readiness, print asset resolution and failure cleanup.
+- Phase 6 post-merge CV Workspace Validation #880 (run `52499257062`) passed all 56 steps.
+- Phase 7 post-merge CV Workspace Validation #884 (run `52501025378`) passed all 58 steps.
+- Phase 7 Template Gallery Validation #330 (run `52501025385`) passed all 10 steps.
 
-Two historical V1 variants remain unavailable as original V1 source artifacts:
+These are automated repository/browser evidence, not a substitute for the owner-run latest-build live smoke required by R7.
 
-- T01 ATS
-- T01 Simple
+## 4. Acceptance boundaries
 
-These are **not silently recreated**. They now have explicit V2-native replacement templates in `src/templates/assets/v2/`. The historical V1 baseline for those two variants therefore remains unrecoverable, while the V2-native product baseline may proceed independently.
+Included:
+- Nine current native V2 templates and their documented capabilities.
+- V2 editor, workspace persistence, preview, semantic pagination, mobile PDF and desktop print.
+- V2 supported import/export behaviour and responsive layouts.
+- V2-only release and deployment scope.
 
-## 4. Evidence required
+Excluded from this release acceptance:
+- Historical V1 runtime/output reconstruction.
+- V1/V2 visual equivalence or paired historical comparison.
+- Unavailable historical V1 T01 ATS/Simple source artifacts.
+- V1 retirement, removal, route cutover, or destructive production changes.
+- Downloadable Word-template binaries, which remain deferred.
 
-For the available seven templates, Golden Baseline evidence must eventually include:
+## 5. Governance
 
-- V1 rendered output;
-- V2 rendered output;
-- browser dimensions/geometry;
-- visual comparison evidence;
-- pagination evidence;
-- visibility behavior;
-- theme behavior;
-- photo behavior;
-- mobile/desktop behavior where applicable;
-- PDF/print evidence;
-- DOCX evidence where applicable.
+A test definition alone is not evidence. The evidence listed above is tied to recorded completed CI runs. Latest-build live behaviour remains pending under R7 and must be recorded separately.
 
-Repository test definitions are not themselves proof that these runtime artifacts were produced.
+The owner-approved V2-only scope does not waive security, deployment integrity, live smoke, or final release governance.
 
-## 5. Current state
+## 6. R3 result
 
-### Confirmed
-- sanitized fixture set exists;
-- fixture coverage matches the documented A–I baseline;
-- seven V1 source templates are stored;
-- seven Native V2 templates are stored;
-- browser evidence harnesses exist;
-- paired V1/V2 browser comparison infrastructure exists.
+**V2-native acceptance scope: APPROVED.**
 
-### Still open
-- authoritative V1 runtime output package for the seven recovered historical templates;
-- final paired V1/V2 evidence package for the seven recovered templates;
-- observed runtime/output evidence for the two new V2-native T01 ATS/Simple replacements;
-- final export artifacts where runtime evidence is still pending;
-- authoritative historical V1 source/output for T01 ATS/Simple remains unavailable and is tracked as provenance, not as a silent reconstruction target.
+**V2 baseline and repository/CI evidence: PASS.**
 
-## 6. Governance rule
+**Historical V1 comparison: OUT OF SCOPE by explicit owner decision; no equivalence claim.**
 
-A test definition, fixture, source file, or configured CI workflow is not treated as runtime evidence until the corresponding execution/artifact is actually observed.
-
-No visual equivalence claim is made from source inspection alone. New V2-native replacement templates are accepted on their own V2 contracts and are not represented as historically equivalent V1 artifacts.
-
-## 7. R3 result
-
-**Golden Baseline input readiness: PASS**
-
-**Golden Baseline evidence readiness: CONDITIONAL — browser execution PASS observed.**
-
-The input fixture foundation is present. Final Golden Baseline closure remains dependent on authoritative V1 runtime/output evidence and observed browser execution.
-
-## 8. Next action
-
-Browser/CI execution remains an evidence gate for release-affecting changes. Proceed with observed V2-native runtime evidence for all current templates and paired historical evidence for the seven recovered V1 templates. Missing historical T01 sources remain documented as unrecovered provenance and must not be silently substituted.
+**R3: PASS for the standalone V2 release scope.** R7 remains independently OPEN until the owner completes the latest-build live smoke test. R2 remains CONDITIONAL until security actions are evidenced.
