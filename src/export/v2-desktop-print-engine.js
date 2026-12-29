@@ -20,11 +20,11 @@ function assertPageView(view) {
 function collectStyles(doc) {
   const rules = [];
   for (const sheet of Array.from(doc.styleSheets || [])) {
-    try { rules.push(Array.from(sheet.cssRules || []).map(rule => rule.cssText).join('\\n')); }
+    try { rules.push(Array.from(sheet.cssRules || []).map(rule => rule.cssText).join('\n')); }
     catch { if (sheet.href) rules.push('@import url(' + JSON.stringify(sheet.href) + ');'); }
   }
   for (const style of Array.from(doc.querySelectorAll('style'))) rules.push(style.textContent || '');
-  return rules.join('\\n');
+  return rules.join('\n');
 }
 
 function waitForFrame(frame, timeoutMs = 15000) {
@@ -66,7 +66,7 @@ function escapeAttribute(value) {
 }
 
 function cleanName(name) {
-  return String(name || 'Candidate').trim().replace(/[<>:"/\\\\|?*]/g, '').replace(/\\s+/g, '_') || 'Candidate';
+  return String(name || 'Candidate').trim().replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, '_') || 'Candidate';
 }
 
 export async function printV2Desktop(view, options = {}) {
