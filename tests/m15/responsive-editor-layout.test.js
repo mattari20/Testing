@@ -105,9 +105,14 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'preview');
     assert.equal(await page.locator('#v2-editor > section').nth(0).evaluate(node => getComputedStyle(node).display), 'none');
     assert.notEqual(await page.locator('#v2-editor > section').nth(1).evaluate(node => getComputedStyle(node).display), 'none');
-    // Allow the deferred observer-driven fit to settle, then capture the
-    // complete geometry in the assertion message if the production fit is stale.
-    await page.waitForTimeout(250);
+    // Wait for a fresh measurement from the visible mobile stage, rather
+    // than sleeping for an arbitrary interval or accepting the desktop width.
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.v2-preview-stage');
+      return stage && stage.clientWidth > 0 &&
+        Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth) &&
+        stage.firstElementChild?.getBoundingClientRect().width <= stage.clientWidth + 2;
+    }, null, { timeout: 5000 });
 
     const previewFit = await page.evaluate(() => {
       const stage = document.querySelector('.v2-preview-stage');
@@ -141,6 +146,19 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     assert.ok(previewFit.stage.height + 2 >= previewFit.sheet.height,
       'J04.09 preview stage must reserve the scaled page height: ' + JSON.stringify(previewFit));
 
+    // Repeated Edit/Preview transitions must each trigger a new visible-width
+    // measurement; stale desktop measurements must never be reused.
+    for (let cycle = 0; cycle < 2; cycle += 1) {
+      await page.locator('#mobile-edit-tab').click();
+      assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'edit');
+      await page.locator('#mobile-preview-tab').click();
+      await page.waitForFunction(() => {
+        const stage = document.querySelector('.v2-preview-stage');
+        return stage && stage.clientWidth > 0 &&
+          Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth) &&
+          stage.firstElementChild?.getBoundingClientRect().width <= stage.clientWidth + 2;
+      }, null, { timeout: 5000 });
+    }
     await page.locator('#mobile-edit-tab').click();
     assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'edit');
     assert.equal(await fullName.inputValue(), 'Responsive Layout Acceptance');
