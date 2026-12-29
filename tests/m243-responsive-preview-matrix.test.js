@@ -59,7 +59,7 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
       { width: 768, height: 900, mobile: false, columns: 1 },
       { width: 1000, height: 900, mobile: false, columns: 1 },
       { width: 1050, height: 900, mobile: false, columns: 1 },
-      { width: 1051, height: 900, mobile: false, columns: 1 },
+      { width: 1051, height: 900, mobile: false, columns: 2 },
       { width: 1100, height: 900, mobile: false, columns: 2 },
       { width: 1440, height: 1000, mobile: false, columns: 2 }
     ];
@@ -93,7 +93,7 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
           const preview = document.querySelector('[data-v2-editor-preview-root]');
           const stage = document.querySelector('.v2-preview-stage');
           const pageShell = stage?.firstElementChild;
-          const columns = getComputedStyle(editor).gridTemplateColumns.trim().split(/\\s+/).length;
+          const columns = getComputedStyle(editor).gridTemplateColumns.trim().split(/\s+/).length;
           const tabletLayout = matchMedia('(max-width: 1050px)').matches;
           const rect = node => {
             const value = node?.getBoundingClientRect();
