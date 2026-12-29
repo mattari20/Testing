@@ -129,7 +129,7 @@ test('M245 desktop print blocks broken images and removes the failed print ifram
         else image.addEventListener('error', resolve, { once: true });
       });
       let error = '';
-      try { await window.printV2Desktop(view('print', element), { document, assetTimeoutMs: 500 }); }
+      try { await window.printV2Desktop({ consumer: 'print', pageCount: 1, model: { pageCount: 1, pages: [{ index: 0 }] }, pages: [{ index: 0, element }] }, { document, assetTimeoutMs: 500 }); }
       catch (caught) { error = caught.message; }
       return {
         error,
