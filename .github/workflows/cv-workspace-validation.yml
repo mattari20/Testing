@@ -124,3 +124,5 @@ jobs:
       - name: Skills and Languages migration regressions
         if: always()
         run: npm run test:r7-skills-languages
+      - name: Phase 7 final release gate must require explicit R1-R8 acceptance
+        run: npm run test:m246
