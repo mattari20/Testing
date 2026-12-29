@@ -6,6 +6,7 @@ import { bindPreviewInlineEditing } from './editor-preview-inline-controller.js'
 import { measureNativePreviewSemanticModel } from '../layout/native-preview-semantic-integration.js';
 import { createNativePreviewPageSequence } from '../layout/native-preview-page-sequence.js';
 import { createA4DocumentPagination, mountA4DocumentPages } from './a4-document-pagination.js?v=20261226.10';
+import { getV2PreviewWorkspaceEngine } from '../application/v2-preview-workspace-engine.js';
 
 export const EDITOR_LIVE_PREVIEW_RUNTIME_VERSION = '1.7.0';
 
@@ -15,6 +16,12 @@ const PREVIEW_COMMANDS = new Set([
   'set-field-definition','set-section-placement','set-visibility','reorder','set-template','set-variant',
   'upload-asset','remove-asset','add-identity-field','remove-identity-field','set-theme-color','set-list-style','set-rating-style','set-item-rating','set-entry-sort','undo','redo'
 ]);
+
+export function fitPreviewPage(stage, page, root) {
+  if (!stage || !page || !root) return false;
+  const engine = getV2PreviewWorkspaceEngine(root);
+  return engine.fitPage(stage, page, root);
+}
 
 export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   if (!surface || typeof surface.getState !== 'function' || typeof surface.subscribe !== 'function') {
@@ -29,47 +36,45 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let resizeObserver = null;
   let resizeTarget = null;
   let resizeHandler = null;
+  let visibilityObserver = null;
+  let mutationObserver = null;
+  let visibilityChangeHandler = null;
+  let fitScheduled = false;
+  let fitRequestedAgain = false;
+  let stagesForFit = null;
+  const workspaceEngine = getV2PreviewWorkspaceEngine(root);
   let latestSemanticOutputContract = null;
   let latestPreviewOutput = null;
   let destroyed = false;
 
-  function fitPreviewPage(stage, page) {
-    if (!stage || !page) return;
-    // Scale the complete physical page shell. Native templates may own their
-    // own transforms (for example, photo positioning); scaling the template
-    // root directly can be overridden by template CSS and leaves the page
-    // shell's layout height unscaled. The shell is the single fit boundary.
-    const fitTarget = page;
-    const targetRect = fitTarget.getBoundingClientRect();
-    const naturalWidth = Math.max(
-      fitTarget.offsetWidth || 0,
-      fitTarget.scrollWidth || 0,
-      targetRect.width || 0
-    ) || 794;
-    const naturalHeight = Math.max(
-      fitTarget.offsetHeight || 0,
-      fitTarget.scrollHeight || 0,
-      targetRect.height || 0
-    ) || 1123;
-    // offsetWidth/scrollWidth and clientWidth are layout-space measurements.
-    // Keep the fit calculation in that same coordinate space: getBoundingClientRect()
-    // includes ancestor transforms and can report a much larger visual width
-    // than the actual constrained stage (notably in the mobile preview panel).
-    const availableWidth = Math.max(1, stage.clientWidth);
-    const zoom = Math.min(2, Math.max(0.5,
-      Number(root.getAttribute?.('data-preview-zoom')) ||
-      Number(stage.dataset.previewZoom) || 1
-    ));
-    const effectiveScale = Math.min(zoom, availableWidth / naturalWidth, 1);
-    fitTarget.style.transformOrigin = 'top center';
-    fitTarget.style.transform = `scale(${effectiveScale})`;
-    fitTarget.style.flex = '0 0 auto';
-    stage.style.height = `${Math.ceil(naturalHeight * effectiveScale)}px`;
-    stage.dataset.previewScale = effectiveScale.toFixed(4);
-    stage.dataset.previewZoom = String(zoom);
-    stage.dataset.previewNaturalWidth = String(Math.round(naturalWidth));
-    stage.dataset.previewNaturalHeight = String(Math.round(naturalHeight));
-    stage.dataset.previewAvailableWidth = String(Math.round(availableWidth));
+  function scheduleFit() {
+    if (destroyed) return;
+    // A resize/visibility event can arrive while a previous two-frame fit is
+    // pending. Do not lose that newer request: the pending pass may have been
+    // queued against the previous responsive layout. Run one follow-up pass
+    // after it so the final measurement always reflects the latest geometry.
+    if (fitScheduled) {
+      fitRequestedAgain = true;
+      return;
+    }
+    fitScheduled = true;
+    const view = root.ownerDocument?.defaultView;
+    const requestFrame = view?.requestAnimationFrame?.bind(view) || globalThis.requestAnimationFrame;
+    if (typeof requestFrame !== 'function') {
+      fitScheduled = false;
+      fitRequestedAgain = false;
+      return;
+    }
+    // Two frames allow responsive CSS and the mobile view switch to settle
+    // before the first measurement is taken.
+    requestFrame(() => requestFrame(() => {
+      fitScheduled = false;
+      if (!destroyed) stagesForFit?.();
+      if (!destroyed && fitRequestedAgain) {
+        fitRequestedAgain = false;
+        scheduleFit();
+      }
+    }));
   }
 
   function createPreviewStage(page) {
@@ -106,7 +111,27 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     if (destroyed || token !== revision) return { stale: true };
 
     inlineBinding?.destroy();
+    inlineBinding = null;
     resizeObserver?.disconnect();
+    resizeObserver = null;
+    visibilityObserver?.disconnect();
+    visibilityObserver = null;
+    mutationObserver?.disconnect();
+    mutationObserver = null;
+    const previousDocument = root.ownerDocument;
+    if (visibilityChangeHandler && previousDocument) {
+      previousDocument.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+    }
+    visibilityChangeHandler = null;
+    const previousView = root.ownerDocument?.defaultView;
+    if (resizeHandler) {
+      previousView?.removeEventListener?.('resize', resizeHandler);
+      previousView?.document?.removeEventListener?.('visibilitychange', resizeHandler);
+    }
+    resizeHandler = null;
+    stagesForFit = null;
+    fitScheduled = false;
+    fitRequestedAgain = false;
 
     let semanticPageModel = null;
     let semanticMeasurementDiagnostic = null;
@@ -137,27 +162,70 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       ? { pages: previewConsumerView.pages.map(page => page.element), pageCount: previewConsumerView.pageCount, measuredHeight: 0 }
       : mountA4DocumentPages(root, pagination, 1);
 
+    // The canonical semantic path mounts pages directly (unlike the legacy
+    // A4 helper, which replaces the container's children). Clear the previous
+    // revision before mounting so disconnected/stale page stages cannot remain
+    // ahead of the current pages in DOM queries or browser measurements.
+    if (previewConsumerView) root.replaceChildren();
+
     const stages = mountedPages.pages.map(page => {
       const stage = createPreviewStage(page);
       root.appendChild(stage);
       return stage;
     });
-    const fit = () => stages.forEach((stage, index) => fitPreviewPage(stage, mountedPages.pages[index]));
-    requestAnimationFrame(fit);
+    const fit = () => workspaceEngine.setPages(stages, mountedPages.pages, root);
+    // scheduleFit is declared above; keep its callback bound to the current
+    // refresh's page collection rather than retaining stale page elements.
+    stagesForFit = fit;
+    scheduleFit();
     if (typeof ResizeObserver === 'function') {
-      resizeObserver = new ResizeObserver(fit);
-      // Observe both the page stages and the preview viewport. A stage can be
-      // hidden while the editor is in mobile "edit" mode, then become visible
-      // at a narrower width without a reliable stage-only observer delivery.
+      resizeObserver = new ResizeObserver(scheduleFit);
       stages.forEach(stage => resizeObserver.observe(stage));
       resizeTarget = root;
       if (resizeTarget) resizeObserver.observe(resizeTarget);
+      if (root.parentElement) resizeObserver.observe(root.parentElement);
+      const editorRoot = root.closest('[data-v2-editor-root]');
+      if (editorRoot) resizeObserver.observe(editorRoot);
     } else resizeObserver = null;
-    // Viewport changes can alter the preview panel's available width while its
-    // stage is display:none. Refit on the next frame after responsive CSS settles.
+
     const view = root.ownerDocument?.defaultView;
-    resizeHandler = () => view?.requestAnimationFrame?.(fit);
+    resizeHandler = scheduleFit;
     view?.addEventListener?.('resize', resizeHandler, { passive: true });
+    view?.document?.addEventListener?.('visibilitychange', scheduleFit);
+    // Explicit activation signal from the mobile workspace controller. This
+    // avoids relying on observer delivery order when a display:none panel is
+    // revealed and guarantees a fresh measurement for every Edit/Preview cycle.
+    const previewDocument = root.ownerDocument;
+    visibilityChangeHandler = event => {
+      if (event?.detail?.view === 'preview' && root.isConnected) scheduleFit();
+    };
+    // The mobile controller dispatches from #v2-editor, which can be an
+    // ancestor of the preview runtime root. Listen at document level so the
+    // bubbling activation event is observed regardless of wrapper structure.
+    previewDocument?.addEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+
+    // Mobile view switches can change ancestor display/class state without a
+    // dependable size notification on the page stage. Observe those state
+    // changes explicitly and refit once the preview becomes visible.
+    const MutationObserverCtor = view?.MutationObserver || globalThis.MutationObserver;
+    if (typeof MutationObserverCtor === 'function') {
+      mutationObserver = new MutationObserverCtor(scheduleFit);
+      let ancestor = root;
+      const editorRoot = root.closest('[data-v2-editor-root]');
+      while (ancestor) {
+        mutationObserver.observe(ancestor, {
+          attributes: true,
+          attributeFilter: ['class', 'style', 'hidden', 'data-mobile-view']
+        });
+        if (ancestor === editorRoot) break;
+        ancestor = ancestor.parentElement;
+      }
+    }
+    const IntersectionObserverCtor = view?.IntersectionObserver || globalThis.IntersectionObserver;
+    if (typeof IntersectionObserverCtor === 'function') {
+      visibilityObserver = new IntersectionObserverCtor(scheduleFit);
+      visibilityObserver.observe(root);
+    }
 
     inlineBinding = bindPreviewInlineEditing(root, surface);
     latestPreviewOutput = Object.freeze({
@@ -205,10 +273,21 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       inlineBinding = null;
       resizeObserver?.disconnect();
       resizeObserver = null;
+      visibilityObserver?.disconnect();
+      visibilityObserver = null;
+      mutationObserver?.disconnect();
+      mutationObserver = null;
+      const previewDocument = root.ownerDocument;
+      if (visibilityChangeHandler && previewDocument) {
+        previewDocument.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+      }
+      visibilityChangeHandler = null;
       const view = root.ownerDocument?.defaultView;
       if (resizeHandler) view?.removeEventListener?.('resize', resizeHandler);
+      if (resizeHandler) view?.document?.removeEventListener?.('visibilitychange', resizeHandler);
       resizeHandler = null;
       resizeTarget = null;
+      fitRequestedAgain = false;
       unsubscribe();
     }
   });
