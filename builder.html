@@ -659,15 +659,6 @@
     previewObserver.observe(previewRoot,{childList:true,subtree:true});
     const mobileEditTab=document.querySelector('#mobile-edit-tab');
     const mobilePreviewTab=document.querySelector('#mobile-preview-tab');
-    const fitMobilePreview=()=>{
-      if(window.innerWidth>760) return;
-      const templateRoot=previewRoot.querySelector('[data-v2-template-root]');
-      if(!templateRoot) return;
-      const available=Math.max(240,previewRoot.clientWidth-20);
-      const nativeWidth=Math.max(1,templateRoot.getBoundingClientRect().width / Math.max(zoomController.get(),0.01));
-      zoomController.set(Math.max(.5,Math.min(1,available/nativeWidth)));
-      document.querySelector('#zoom-reset').textContent=Math.round(zoomController.get()*100)+'%';
-    };
     const setMobileView=view=>{
       document.querySelector('#v2-editor').setAttribute('data-mobile-view',view);
       mobileEditTab.classList.toggle('active',view==='edit'); mobilePreviewTab.classList.toggle('active',view==='preview');
@@ -677,7 +668,8 @@
         // The preview panel is display:none in Edit mode. Notify the semantic
         // page fitter only after the browser has committed the visible layout.
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
-          fitMobilePreview();
+          // The semantic preview runtime is the sole owner of page fitting.
+          // Do not apply a second template-root zoom here.
           document.querySelector('#v2-editor')?.dispatchEvent(new CustomEvent('cv-v2:preview-visibility-change',{
             bubbles:true, detail:{view, viewportWidth:window.innerWidth}
           }));
@@ -687,7 +679,8 @@
     mobileEditTab.addEventListener('click',()=>setMobileView('edit'));
     mobilePreviewTab.addEventListener('click',()=>setMobileView('preview'));
     setMobileView('edit');
-    window.addEventListener('resize',()=>{ if(document.querySelector('#v2-editor').getAttribute('data-mobile-view')==='preview') fitMobilePreview(); });
+    // Responsive page fitting is owned by editor-live-preview-runtime; avoid
+    // a competing legacy zoom pass on viewport changes.
 
 
     window.eStudentCVBuilderV2 = runtime;
