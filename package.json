@@ -400,6 +400,8 @@
     "test:preview-workspace": "npm run test:m240 && npm run test:j04-09",
     "test:cross-origin-asset-readiness": "npm run test:m237",
     "test:m243": "node --test tests/m243-responsive-preview-matrix.test.js",
-    "test:responsive-preview": "npm run test:m243 && npm run test:j04-09"
+    "test:responsive-preview": "npm run test:m243 && npm run test:j04-09",
+    "test:m244": "node --test tests/m244-v2-measured-semantic-multipage-catalog.test.js",
+    "test:template-multipage": "npm run test:m244 && npm run test:m234"
   }
 }
