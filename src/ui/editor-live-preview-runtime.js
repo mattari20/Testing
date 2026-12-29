@@ -162,6 +162,12 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       ? { pages: previewConsumerView.pages.map(page => page.element), pageCount: previewConsumerView.pageCount, measuredHeight: 0 }
       : mountA4DocumentPages(root, pagination, 1);
 
+    // The canonical semantic path mounts pages directly (unlike the legacy
+    // A4 helper, which replaces the container's children). Clear the previous
+    // revision before mounting so disconnected/stale page stages cannot remain
+    // ahead of the current pages in DOM queries or browser measurements.
+    if (previewConsumerView) root.replaceChildren();
+
     const stages = mountedPages.pages.map(page => {
       const stage = createPreviewStage(page);
       root.appendChild(stage);
