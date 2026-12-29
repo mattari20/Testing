@@ -42,7 +42,7 @@ test('M245 mobile PDF rejects a broken image and always removes temporary stagin
       });
       let error = '';
       try {
-        await window.generateV2MobilePdf(view('pdf', element), {
+        await window.generateV2MobilePdf({ consumer: 'pdf', pageCount: 1, model: { pageCount: 1, pages: [{ index: 0 }] }, pages: [{ index: 0, element }] }, {
           document, html2canvas: async () => { throw new Error('capture must not run'); },
           jsPDF: class {}, assetTimeoutMs: 500
         });
@@ -95,7 +95,7 @@ test('M245 desktop print preserves the document base URL and waits for relative 
       const element = document.querySelector('#cv');
       const image = element.querySelector('img');
       await image.decode();
-      const output = await window.printV2Desktop(view('print', element), { document, assetTimeoutMs: 1000 });
+      const output = await window.printV2Desktop({ consumer: 'print', pageCount: 1, model: { pageCount: 1, pages: [{ index: 0 }] }, pages: [{ index: 0, element }] }, { document, assetTimeoutMs: 1000 });
       await new Promise(resolve => setTimeout(resolve, 30));
       return {
         output,
