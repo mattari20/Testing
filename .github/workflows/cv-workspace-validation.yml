@@ -101,6 +101,8 @@ jobs:
         run: npm run test:m242
       - name: Phase 4 responsive preview matrix across all native V2 templates and breakpoints
         run: npm run test:m243
+      - name: Phase 5 measured semantic pagination across all native V2 templates
+        run: npm run test:m244 && npm run test:m234
       - name: J04.09 responsive editor browser certification
         run: npm run test:j04-09
       - name: Skills and Languages architecture validation
