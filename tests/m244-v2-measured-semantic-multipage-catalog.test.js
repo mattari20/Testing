@@ -102,7 +102,7 @@ async function buildMeasuredMultiPageModel(page, expectedTemplateId) {
       sourceIds,
       sourceCount: sourceIds.length,
       pageCount,
-      plannerSanity: { pageCount: plannerSanity.pageCount, details: plannerSanity.pages.map(page => ({ contentHeight: page.contentHeight, usedHeight: page.usedHeight, fragments: page.fragments.length })) },
+      plannerSanity: { pageCount: plannerSanity.pageCount, pageConfig: plannerSanity.page, details: plannerSanity.pages.map(page => ({ contentHeight: page.contentHeight, usedHeight: page.usedHeight, fragments: page.fragments.length })) },
       pageModels: pages,
       plans: columnPlans.map(item => ({
         columnId: item.id,
