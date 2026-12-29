@@ -672,7 +672,17 @@
       document.querySelector('#v2-editor').setAttribute('data-mobile-view',view);
       mobileEditTab.classList.toggle('active',view==='edit'); mobilePreviewTab.classList.toggle('active',view==='preview');
       mobileEditTab.setAttribute('aria-selected',String(view==='edit')); mobilePreviewTab.setAttribute('aria-selected',String(view==='preview'));
-      if(view==='preview'){ refreshPreviewControls(); requestAnimationFrame(fitMobilePreview); }
+      if(view==='preview'){
+        refreshPreviewControls();
+        // The preview panel is display:none in Edit mode. Notify the semantic
+        // page fitter only after the browser has committed the visible layout.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          fitMobilePreview();
+          document.querySelector('#v2-editor')?.dispatchEvent(new CustomEvent('cv-v2:preview-visibility-change',{
+            bubbles:true, detail:{view, viewportWidth:window.innerWidth}
+          }));
+        }));
+      }
     };
     mobileEditTab.addEventListener('click',()=>setMobileView('edit'));
     mobilePreviewTab.addEventListener('click',()=>setMobileView('preview'));
