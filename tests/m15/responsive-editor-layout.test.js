@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { createServer } from 'node:net';
+import { createServer, createConnection } from 'node:net';
 
 async function freePort() {
   const server = createServer();
@@ -21,7 +21,7 @@ async function waitForServer(port, serverProcess, timeoutMs = 5000) {
       throw new Error('J04.09 local HTTP server exited before becoming ready (code ' + serverProcess.exitCode + ')');
     }
     const ready = await new Promise(resolve => {
-      const socket = require('node:net').createConnection({ port, host: '127.0.0.1' });
+      const socket = createConnection({ port, host: '127.0.0.1' });
       socket.once('connect', () => { socket.end(); resolve(true); });
       socket.once('error', () => resolve(false));
     });
