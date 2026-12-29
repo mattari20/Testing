@@ -402,6 +402,8 @@
     "test:m243": "node --test tests/m243-responsive-preview-matrix.test.js",
     "test:responsive-preview": "npm run test:m243 && npm run test:j04-09",
     "test:m244": "node --test tests/m244-v2-measured-semantic-multipage-catalog.test.js",
-    "test:template-multipage": "npm run test:m244 && npm run test:m234"
+    "test:template-multipage": "npm run test:m244 && npm run test:m234",
+    "test:m245": "node --test tests/m245-v2-export-readiness-cleanup.test.js",
+    "test:export-protection": "npm run test:m229 && npm run test:m230 && npm run test:m231 && npm run test:m232 && npm run test:m233 && npm run test:m234 && npm run test:m235 && npm run test:m236 && npm run test:m237 && npm run test:m245"
   }
 }
