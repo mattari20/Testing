@@ -24,7 +24,7 @@ function fixture() {
     closest() { return this; },
     setAttribute(name, value) { this[name] = value; }
   };
-  const root = { ownerDocument: doc, parentElement: owner, isConnected: true };
+  const root = { ownerDocument: doc, parentElement: owner, isConnected: true, closest(selector) { return selector === '[data-v2-editor-root]' ? owner : null; } };
   const stage = { isConnected: true, clientWidth: 312, dataset: {}, style: {}, getClientRects: () => [{}], parentElement: root };
   const page = { isConnected: true, offsetWidth: 794, scrollWidth: 794, offsetHeight: 1123, scrollHeight: 1123, style: {} };
   return { owner, root, stage, page, callbacks, listeners };
