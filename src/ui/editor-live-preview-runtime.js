@@ -66,6 +66,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let resizeHandler = null;
   let visibilityObserver = null;
   let mutationObserver = null;
+  let visibilityChangeHandler = null;
   let fitScheduled = false;
   let stagesForFit = null;
   let latestSemanticOutputContract = null;
@@ -130,6 +131,11 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     visibilityObserver = null;
     mutationObserver?.disconnect();
     mutationObserver = null;
+    const previousEditorRoot = root.closest('[data-v2-editor-root]');
+    if (visibilityChangeHandler && previousEditorRoot) {
+      previousEditorRoot.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+    }
+    visibilityChangeHandler = null;
     const previousView = root.ownerDocument?.defaultView;
     if (resizeHandler) {
       previousView?.removeEventListener?.('resize', resizeHandler);
@@ -192,6 +198,14 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     resizeHandler = scheduleFit;
     view?.addEventListener?.('resize', resizeHandler, { passive: true });
     view?.document?.addEventListener?.('visibilitychange', scheduleFit);
+    // Explicit activation signal from the mobile workspace controller. This
+    // avoids relying on observer delivery order when a display:none panel is
+    // revealed and guarantees a fresh measurement for every Edit/Preview cycle.
+    const editorRoot = root.closest('[data-v2-editor-root]');
+    visibilityChangeHandler = event => {
+      if (event?.detail?.view === 'preview' && root.isConnected) scheduleFit();
+    };
+    editorRoot?.addEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
 
     // Mobile view switches can change ancestor display/class state without a
     // dependable size notification on the page stage. Observe those state
