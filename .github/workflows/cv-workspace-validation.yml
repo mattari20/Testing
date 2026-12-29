@@ -33,6 +33,8 @@ jobs:
         run: npm run test:m72 && npm run test:m73 && npm run test:m75
       - name: Production editor runtime validation
         run: npm run test:m76-m79 && npm run test:m80 && npm run test:m81
+      - name: M238 responsive preview fitting regression
+        run: node --test tests/m238-preview-page-fit.test.js
       - name: Native V2 renderer validation
         run: npm run test:m14 && npm run test:m15
       - name: Semantic page engine foundation tests
