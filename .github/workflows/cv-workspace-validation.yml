@@ -97,6 +97,8 @@ jobs:
         run: npm run test:native-template-a4
       - name: V2 single preview workspace engine regression
         run: npm run test:m240
+      - name: Phase 3 single preview transform ownership regression
+        run: npm run test:m242
       - name: J04.09 responsive editor browser certification
         run: npm run test:j04-09
       - name: Skills and Languages architecture validation
