@@ -131,9 +131,9 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     visibilityObserver = null;
     mutationObserver?.disconnect();
     mutationObserver = null;
-    const previousEditorRoot = root.closest('[data-v2-editor-root]');
-    if (visibilityChangeHandler && previousEditorRoot) {
-      previousEditorRoot.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+    const previousDocument = root.ownerDocument;
+    if (visibilityChangeHandler && previousDocument) {
+      previousDocument.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
     }
     visibilityChangeHandler = null;
     const previousView = root.ownerDocument?.defaultView;
@@ -201,11 +201,14 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     // Explicit activation signal from the mobile workspace controller. This
     // avoids relying on observer delivery order when a display:none panel is
     // revealed and guarantees a fresh measurement for every Edit/Preview cycle.
-    const editorRoot = root.closest('[data-v2-editor-root]');
+    const previewDocument = root.ownerDocument;
     visibilityChangeHandler = event => {
       if (event?.detail?.view === 'preview' && root.isConnected) scheduleFit();
     };
-    editorRoot?.addEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+    // The mobile controller dispatches from #v2-editor, which can be an
+    // ancestor of the preview runtime root. Listen at document level so the
+    // bubbling activation event is observed regardless of wrapper structure.
+    previewDocument?.addEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
 
     // Mobile view switches can change ancestor display/class state without a
     // dependable size notification on the page stage. Observe those state
