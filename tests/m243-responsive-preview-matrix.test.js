@@ -76,6 +76,10 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
 
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        if (viewport.mobile) {
+          await page.locator('#mobile-preview-tab').click();
+          await page.waitForFunction(() => document.querySelector('#v2-editor')?.dataset.mobileView === 'preview');
+        }
         await page.waitForFunction(() => {
           const stage = document.querySelector('.v2-preview-stage');
           return stage?.clientWidth > 0 &&
