@@ -27,6 +27,7 @@ export function createV2PreviewWorkspaceEngine({ owner } = {}) {
   const doc = owner.ownerDocument;
   const view = doc?.defaultView;
   let pages = [];
+  let observedRoot = null;
   let zoom = 1;
   let frameOne = 0;
   let frameTwo = 0;
@@ -82,8 +83,11 @@ export function createV2PreviewWorkspaceEngine({ owner } = {}) {
   }
 
   function setPages(stages, pageElements, previewRoot) {
-    pages = (stages || []).map((stage, index) => ({ stage, page: pageElements?.[index] })).filter(x => x.stage && x.page);
-    observe(previewRoot || pages[0]?.stage?.parentElement || owner);
+    const nextPages = (stages || []).map((stage, index) => ({ stage, page: pageElements?.[index] })).filter(x => x.stage && x.page);
+    const nextRoot = previewRoot || nextPages[0]?.stage?.parentElement || owner;
+    const changed = nextRoot !== observedRoot || nextPages.length !== pages.length || nextPages.some((item, index) => item.stage !== pages[index]?.stage || item.page !== pages[index]?.page);
+    pages = nextPages;
+    if (changed) { observedRoot = nextRoot; observe(nextRoot); }
     scheduleFit();
   }
 
