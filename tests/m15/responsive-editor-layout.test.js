@@ -13,10 +13,29 @@ async function freePort() {
   return port;
 }
 
+
+async function waitForServer(port, serverProcess, timeoutMs = 5000) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    if (serverProcess.exitCode !== null) {
+      throw new Error('J04.09 local HTTP server exited before becoming ready (code ' + serverProcess.exitCode + ')');
+    }
+    const ready = await new Promise(resolve => {
+      const socket = require('node:net').createConnection({ port, host: '127.0.0.1' });
+      socket.once('connect', () => { socket.end(); resolve(true); });
+      socket.once('error', () => resolve(false));
+    });
+    if (ready) return;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error('J04.09 local HTTP server did not become ready on port ' + port);
+}
+
 test('J04.09 responsive editor remains usable across phone, tablet and desktop viewports', async () => {
   const { chromium } = await import('playwright');
   const port = await freePort();
   const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { stdio: 'ignore' });
+  await waitForServer(port, server);
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
