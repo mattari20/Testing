@@ -126,6 +126,30 @@ export function createV2PreviewWorkspaceEngine({ owner } = {}) {
   const api = {
     version: V2_PREVIEW_WORKSPACE_ENGINE_VERSION,
     setPages,
+    fitPage(stage, page, previewRoot) {
+      if (!stage || !page || stage.isConnected === false || page.isConnected === false) return false;
+      const availableWidth = Number(stage.clientWidth) || 0;
+      if (availableWidth <= 1 || (stage.getClientRects && !stage.getClientRects().length)) return false;
+      pages = [{ stage, page }];
+      if (previewRoot) observedRoot = previewRoot;
+      const naturalWidth = Math.max(Number(page.offsetWidth) || 0, Number(page.scrollWidth) || 0);
+      const naturalHeight = Math.max(Number(page.offsetHeight) || 0, Number(page.scrollHeight) || 0);
+      if (naturalWidth <= 1 || naturalHeight <= 1) return false;
+      const fitScale = Math.min(1, availableWidth / naturalWidth);
+      const scale = fitScale * zoom;
+      page.style.transformOrigin = 'top center';
+      page.style.transform = `scale(${scale})`;
+      page.style.flex = '0 0 auto';
+      stage.style.height = `${Math.ceil(naturalHeight * scale)}px`;
+      stage.dataset.previewFitScale = fitScale.toFixed(5);
+      stage.dataset.previewScale = scale.toFixed(5);
+      stage.dataset.previewZoom = String(zoom);
+      stage.dataset.previewNaturalWidth = String(Math.round(naturalWidth));
+      stage.dataset.previewNaturalHeight = String(Math.round(naturalHeight));
+      stage.dataset.previewAvailableWidth = String(Math.round(availableWidth));
+      stage.dataset.previewMeasurementGeneration = String(generation);
+      return true;
+    },
     requestFit: scheduleFit,
     setZoom(value) { zoom = clampZoom(value); owner.setAttribute('data-preview-zoom', String(zoom)); scheduleFit(); return zoom; },
     getZoom() { return zoom; },
