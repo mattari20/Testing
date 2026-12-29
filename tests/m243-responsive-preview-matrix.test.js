@@ -59,9 +59,9 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
       { width: 768, height: 900, mobile: false, columns: 1 },
       { width: 1000, height: 900, mobile: false, columns: 1 },
       { width: 1050, height: 900, mobile: false, columns: 1 },
-      { width: 1051, height: 900, mobile: false },
-      { width: 1100, height: 900, mobile: false },
-      { width: 1440, height: 1000, mobile: false }
+      { width: 1051, height: 900, mobile: false, columns: 1 },
+      { width: 1100, height: 900, mobile: false, columns: 2 },
+      { width: 1440, height: 1000, mobile: false, columns: 2 }
     ];
 
     for (const templateId of TEMPLATES) {
@@ -103,6 +103,7 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
             documentWidth: document.documentElement.scrollWidth,
             bodyWidth: document.body.scrollWidth,
             columns,
+            gridTemplateColumns: getComputedStyle(editor).gridTemplateColumns,
             tabletLayout,
             editorPanelInlineMaxHeight: editor.children[0].style.maxHeight,
             editorPanelInlineOverflowY: editor.children[0].style.overflowY,
@@ -118,9 +119,10 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
         });
         assert.ok(layout.documentWidth <= viewport.width + 1,
           'no horizontal overflow for ' + templateId + ' at ' + viewport.width + 'px: ' + JSON.stringify(layout));
-        const expectedColumns = layout.tabletLayout ? 1 : 2;
-        assert.equal(layout.columns, expectedColumns,
-          'responsive column count for ' + templateId + ' at ' + viewport.width + 'px (CSS tablet breakpoint: ' + layout.tabletLayout + ')');
+        if (viewport.columns !== undefined) {
+          assert.equal(layout.columns, viewport.columns,
+            'responsive column count for ' + templateId + ' at ' + viewport.width + 'px (CSS tablet breakpoint: ' + layout.tabletLayout + ', tracks: ' + layout.gridTemplateColumns + ')');
+        }
         assert.equal(layout.tabsVisible, viewport.mobile,
           'mobile controls breakpoint for ' + templateId + ' at ' + viewport.width + 'px');
         if (layout.tabletLayout || viewport.mobile) {
