@@ -69,9 +69,7 @@ The remaining work is intentionally limited to:
 
 1. production credential rotation/revocation and evidence that the old credentials are no longer accepted;
 2. authoritative Git-history secret verification and remediation if historical secret exposure is confirmed;
-3. no further R3 historical V1 evidence is required under the owner-approved V2-only acceptance scope;
 4. live production smoke testing against the latest deployed V2 commit, including editing, preview synchronization, multi-page pagination, PDF/print, supported import/export, and responsive behaviour;
-5. owner-approved V1 retirement/cutover decision, kept separate from V2 implementation work;
 6. final R8 acceptance only after R1–R7 are PASS and the R8 gate is explicitly marked PASS.
 
 Historical T01 ATS/Simple source recovery is **not** a current deployment blocker. Their V2-native replacements are implemented and covered by current V2 validation.
@@ -88,7 +86,7 @@ The current fragmentation implementation is rendered-DOM vertical slicing driven
 
 **Repository implementation readiness: high / release-candidate ready.**
 
-**Production/release completion: NOT READY.** Repository implementation and CI acceptance are complete through Phase 7, but release closure is blocked by R2 and R7. No production credential rotation, complete historical V1 Golden Baseline package, or latest-build live smoke result is claimed. The R8 gate must remain BLOCKED until those dependencies are closed.
+**Production/release completion: NOT READY.** Repository implementation and CI acceptance are complete through Phase 7, but release closure is blocked by R2 and R7. No production credential rotation or latest-build live smoke result is claimed. Historical V1 runtime/output and equivalence are outside the owner-approved V2-only acceptance scope. The R8 gate must remain BLOCKED until those dependencies are closed.
 
 The governance rule remains: unknown production evidence is never converted into a false PASS.
 
