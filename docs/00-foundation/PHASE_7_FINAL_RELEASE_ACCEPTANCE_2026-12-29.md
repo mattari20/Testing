@@ -82,7 +82,12 @@ Phase 6 production commit:
 - Post-merge CV Workspace Validation #880 — run `52499257062` — SUCCESS, all 56 validation steps passed.
 - The Phase 6 deploy log confirms the two export engine files were replaced and FTPS sync completed.
 
-Phase 7 exact-head PR validation and post-merge validation must be recorded here after this PR's CI runs complete. The new M246 gate regression is mandatory in both runs.
+- Phase 7 PR #198 exact-head CV Workspace Validation run #883 (`52500596506`) — SUCCESS; all 58 job steps passed, including the full legacy M298–M307 gate suite and new M246 suite.
+- Post-merge CV Workspace Validation run #884 (`52501025378`) — SUCCESS; all 58 job steps passed.
+- Post-merge Template Gallery Validation run #330 (`52501025385`) — SUCCESS; all 10 steps passed.
+- Hostinger deployment #349 (`52501025380`) — SUCCESS. Deployment log confirms only `src/release/final-release-gate.js` was replaced (about 1.84 KB); no user-facing editor/template files were changed in Phase 7.
+- PR #198 merged as `dbb43febe6f5269e566b7898112ca562680c7f0a`; production branch HEAD was verified identical to this merge commit.
+- Backup branch `backup/cv-v2-phase7-before-2026-12-29` was verified present.
 
 ## 6. V2-only protection and non-goals
 
