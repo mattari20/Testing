@@ -31,6 +31,17 @@ test('Phase 2: every published native V2 template exposes measurable semantic bl
       const page = await browser.newPage({ viewport: { width: 1440, height: 1600 } });
       try {
         await page.setContent(html, { waitUntil: 'load' });
+        await page.evaluate(() => {
+          document.querySelectorAll('[data-v2-repeat]').forEach((entry, index) => {
+            const fields = entry.querySelectorAll('[data-v2-entry-value], [data-v2-item-value]');
+            fields.forEach((field, fieldIndex) => {
+              field.textContent = 'Semantic extraction fixture ' + (index + 1) + '.' + (fieldIndex + 1);
+            });
+            if (!fields.length && !entry.textContent.trim()) {
+              entry.textContent = 'Semantic extraction fixture ' + (index + 1);
+            }
+          });
+        });
         await page.addScriptTag({ content: browserAdapter });
         const result = await page.evaluate(async expectedTemplateId => {
           const root = document.querySelector('[data-v2-template-root]');
