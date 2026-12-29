@@ -20,28 +20,47 @@ function assertPageView(view) {
 function collectStyles(doc) {
   const rules = [];
   for (const sheet of Array.from(doc.styleSheets || [])) {
-    try { rules.push(Array.from(sheet.cssRules || []).map(rule => rule.cssText).join('\n')); }
+    try { rules.push(Array.from(sheet.cssRules || []).map(rule => rule.cssText).join('\\n')); }
     catch { if (sheet.href) rules.push('@import url(' + JSON.stringify(sheet.href) + ');'); }
   }
   for (const style of Array.from(doc.querySelectorAll('style'))) rules.push(style.textContent || '');
-  return rules.join('\n');
+  return rules.join('\\n');
 }
 
-function waitForFrame(frame) {
+function waitForFrame(frame, timeoutMs = 15000) {
   const win = frame.contentWindow;
   const doc = frame.contentDocument;
-  const images = Array.from(doc.images || []);
+  const bounded = (promise, label) => Promise.race([
+    promise,
+    new Promise((resolve, reject) => globalThis.setTimeout(
+      () => reject(new Error('Print export timed out while waiting for ' + label + '.')), timeoutMs))
+  ]);
+  const imageReady = image => bounded((async () => {
+    if (!image.complete) {
+      await new Promise(resolve => {
+        image.addEventListener('load', resolve, { once: true });
+        image.addEventListener('error', resolve, { once: true });
+      });
+    }
+    if (image.decode) { try { await image.decode(); } catch { /* validated below */ } }
+    if (!image.complete || image.naturalWidth === 0) {
+      throw new Error('Print export blocked: an image could not be prepared.');
+    }
+  })(), 'an image');
+  const fontsReady = doc.fonts?.ready || Promise.resolve();
   return Promise.all([
-    doc.fonts?.ready || Promise.resolve(),
-    ...images.map(image => image.complete ? Promise.resolve() : new Promise(resolve => {
-      image.addEventListener('load', resolve, { once: true });
-      image.addEventListener('error', resolve, { once: true });
-    }))
+    bounded(Promise.resolve(fontsReady), 'fonts'),
+    ...Array.from(doc.images || []).map(imageReady)
   ]).then(() => new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve))));
 }
 
+function escapeAttribute(value) {
+  return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function cleanName(name) {
-  return String(name || 'Candidate').trim().replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, '_') || 'Candidate';
+  return String(name || 'Candidate').trim().replace(/[<>:"/\\\\|?*]/g, '').replace(/\\s+/g, '_') || 'Candidate';
 }
 
 export async function printV2Desktop(view, options = {}) {
@@ -56,9 +75,11 @@ export async function printV2Desktop(view, options = {}) {
   });
   doc.body.appendChild(frame);
   let cleaned = false;
+  let fallbackTimer = null;
   const cleanup = () => {
     if (cleaned) return;
     cleaned = true;
+    if (fallbackTimer !== null) globalThis.clearTimeout(fallbackTimer);
     frame.remove();
   };
   try {
@@ -77,7 +98,8 @@ export async function printV2Desktop(view, options = {}) {
     }).join('');
     const css = collectStyles(doc);
     frameDoc.open();
-    frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><title>' +
+    frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><base href="' +
+      escapeAttribute(doc.baseURI) + '"><title>' +
       title.replace(/[&<>"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char])) +
       '</title><style>' + css + '</style><style>' +
       '@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important}' +
@@ -86,14 +108,13 @@ export async function printV2Desktop(view, options = {}) {
       '[data-v2-desktop-print-page]:last-child{break-after:auto;page-break-after:auto}' +
       '</style></head><body>' + pages + '</body></html>');
     frameDoc.close();
-    await waitForFrame(frame);
+    await waitForFrame(frame, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000);
     const printWindow = frame.contentWindow;
-    const afterPrint = () => cleanup();
-    printWindow.addEventListener('afterprint', afterPrint, { once: true });
+    printWindow.addEventListener('afterprint', cleanup, { once: true });
     printWindow.focus();
     printWindow.print();
     // Some browsers do not emit afterprint consistently; this is a safety cleanup.
-    globalThis.setTimeout(cleanup, 30000);
+    fallbackTimer = globalThis.setTimeout(cleanup, 30000);
     return Object.freeze({ status: 'print-dialog-opened', engine: 'v2-desktop-browser-print', pageCount: view.pageCount });
   } catch (error) {
     cleanup();
