@@ -59,8 +59,9 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
       { width: 768, height: 900, mobile: false, columns: 1 },
       { width: 1000, height: 900, mobile: false, columns: 1 },
       { width: 1050, height: 900, mobile: false, columns: 1 },
-      { width: 1051, height: 900, mobile: false, columns: 2 },
-      { width: 1440, height: 1000, mobile: false, columns: 2 }
+      { width: 1051, height: 900, mobile: false },
+      { width: 1100, height: 900, mobile: false },
+      { width: 1440, height: 1000, mobile: false }
     ];
 
     for (const templateId of TEMPLATES) {
@@ -93,6 +94,7 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
           const stage = document.querySelector('.v2-preview-stage');
           const pageShell = stage?.firstElementChild;
           const columns = getComputedStyle(editor).gridTemplateColumns.trim().split(/\\s+/).length;
+          const tabletLayout = matchMedia('(max-width: 1050px)').matches;
           const rect = node => {
             const value = node?.getBoundingClientRect();
             return value ? { width: value.width, height: value.height } : null;
@@ -101,6 +103,7 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
             documentWidth: document.documentElement.scrollWidth,
             bodyWidth: document.body.scrollWidth,
             columns,
+            tabletLayout,
             editorPanelInlineMaxHeight: editor.children[0].style.maxHeight,
             editorPanelInlineOverflowY: editor.children[0].style.overflowY,
             tabsVisible: getComputedStyle(document.querySelector('.mobile-view-switch')).display !== 'none',
@@ -115,11 +118,12 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
         });
         assert.ok(layout.documentWidth <= viewport.width + 1,
           'no horizontal overflow for ' + templateId + ' at ' + viewport.width + 'px: ' + JSON.stringify(layout));
-        assert.equal(layout.columns, viewport.columns,
-          'responsive column count for ' + templateId + ' at ' + viewport.width + 'px');
+        const expectedColumns = layout.tabletLayout ? 1 : 2;
+        assert.equal(layout.columns, expectedColumns,
+          'responsive column count for ' + templateId + ' at ' + viewport.width + 'px (CSS tablet breakpoint: ' + layout.tabletLayout + ')');
         assert.equal(layout.tabsVisible, viewport.mobile,
           'mobile controls breakpoint for ' + templateId + ' at ' + viewport.width + 'px');
-        if (viewport.width <= 1050) {
+        if (layout.tabletLayout || viewport.mobile) {
           assert.equal(layout.editorPanelInlineMaxHeight, '',
             'stacked editor panel must not inherit desktop preview height for ' + templateId + ' at ' + viewport.width + 'px');
           assert.equal(layout.editorPanelInlineOverflowY, '',
