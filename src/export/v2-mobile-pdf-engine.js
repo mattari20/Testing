@@ -33,14 +33,34 @@ function collectStyles(doc) {
   return chunks.join('\n');
 }
 
-function waitForImages(root) {
+function waitForImages(root, timeoutMs = 15000) {
   return Promise.all(Array.from(root.querySelectorAll('img')).map(async image => {
-    if (!image.complete) await new Promise(resolve => {
-      image.addEventListener('load', resolve, { once: true });
-      image.addEventListener('error', resolve, { once: true });
-    });
-    if (image.decode) { try { await image.decode(); } catch { /* failed image is caught by validation below */ } }
-    if (!image.complete || image.naturalWidth === 0) throw new Error('An image could not be prepared for PDF export.');
+    if (!image.complete) {
+      await new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = error => {
+          if (settled) return;
+          settled = true;
+          globalThis.clearTimeout(timer);
+          image.removeEventListener('load', onLoad);
+          image.removeEventListener('error', onError);
+          if (error) reject(error);
+          else resolve();
+        };
+        const onLoad = () => finish();
+        const onError = () => finish();
+        const timer = globalThis.setTimeout(() => finish(new Error('An image timed out while preparing the PDF export.')), timeoutMs);
+        image.addEventListener('load', onLoad, { once: true });
+        image.addEventListener('error', onError, { once: true });
+      });
+    }
+    if (image.decode) {
+      try { await image.decode(); }
+      catch { /* naturalWidth validation below reports a stable export error */ }
+    }
+    if (!image.complete || image.naturalWidth === 0) {
+      throw new Error('An image could not be prepared for PDF export.');
+    }
   }));
 }
 
@@ -84,7 +104,7 @@ export async function generateV2MobilePdf(view, options = {}) {
         node.removeAttribute('data-v2-preview-target');
       });
       staging.appendChild(page);
-      await waitForImages(page);
+      await waitForImages(page, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000);
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const canvas = await html2canvas(page, {
         scale: Math.min(2, Math.max(1, Number(globalThis.devicePixelRatio) || 1)),
