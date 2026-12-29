@@ -68,18 +68,28 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let mutationObserver = null;
   let visibilityChangeHandler = null;
   let fitScheduled = false;
+  let fitRequestedAgain = false;
   let stagesForFit = null;
   let latestSemanticOutputContract = null;
   let latestPreviewOutput = null;
   let destroyed = false;
 
   function scheduleFit() {
-    if (destroyed || fitScheduled) return;
+    if (destroyed) return;
+    // A resize/visibility event can arrive while a previous two-frame fit is
+    // pending. Do not lose that newer request: the pending pass may have been
+    // queued against the previous responsive layout. Run one follow-up pass
+    // after it so the final measurement always reflects the latest geometry.
+    if (fitScheduled) {
+      fitRequestedAgain = true;
+      return;
+    }
     fitScheduled = true;
     const view = root.ownerDocument?.defaultView;
     const requestFrame = view?.requestAnimationFrame?.bind(view) || globalThis.requestAnimationFrame;
     if (typeof requestFrame !== 'function') {
       fitScheduled = false;
+      fitRequestedAgain = false;
       return;
     }
     // Two frames allow responsive CSS and the mobile view switch to settle
@@ -87,6 +97,10 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     requestFrame(() => requestFrame(() => {
       fitScheduled = false;
       if (!destroyed) stagesForFit?.();
+      if (!destroyed && fitRequestedAgain) {
+        fitRequestedAgain = false;
+        scheduleFit();
+      }
     }));
   }
 
@@ -144,6 +158,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     resizeHandler = null;
     stagesForFit = null;
     fitScheduled = false;
+    fitRequestedAgain = false;
 
     let semanticPageModel = null;
     let semanticMeasurementDiagnostic = null;
@@ -293,6 +308,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       if (resizeHandler) view?.document?.removeEventListener?.('visibilitychange', resizeHandler);
       resizeHandler = null;
       resizeTarget = null;
+      fitRequestedAgain = false;
       unsubscribe();
     }
   });
