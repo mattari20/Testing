@@ -19,11 +19,11 @@ test('final release stays blocked when release gates are unresolved', () => {
   });
 
   assert.equal(result.status, 'BLOCKED');
-  assert.deepEqual(result.blockers, ['R1', 'R2', 'R3', 'R6', 'R7']);
+  assert.deepEqual(result.blockers, ['R1', 'R2', 'R3', 'R6', 'R7', 'R8']);
   assert.equal(result.gates.length, FINAL_RELEASE_GATES.length);
 });
 
-test('final release is ready only when R1-R7 are PASS', () => {
+test('final release is ready only when R1-R8 are PASS', () => {
   const result = evaluateFinalReleaseGate({
     R1: 'PASS',
     R2: 'PASS',
@@ -53,7 +53,7 @@ test('R8 cannot self-authorize while an earlier gate is unresolved', () => {
   });
 
   assert.equal(result.status, 'BLOCKED');
-  assert.deepEqual(result.blockers, ['R6', 'R7']);
+  assert.deepEqual(result.blockers, ['R6', 'R7', 'R8']);
   assert.throws(() => assertFinalReleaseReady(result), /Final release is blocked/);
 });
 
