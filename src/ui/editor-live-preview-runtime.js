@@ -123,7 +123,21 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     if (destroyed || token !== revision) return { stale: true };
 
     inlineBinding?.destroy();
+    inlineBinding = null;
     resizeObserver?.disconnect();
+    resizeObserver = null;
+    visibilityObserver?.disconnect();
+    visibilityObserver = null;
+    mutationObserver?.disconnect();
+    mutationObserver = null;
+    const previousView = root.ownerDocument?.defaultView;
+    if (resizeHandler) {
+      previousView?.removeEventListener?.('resize', resizeHandler);
+      previousView?.document?.removeEventListener?.('visibilitychange', resizeHandler);
+    }
+    resizeHandler = null;
+    stagesForFit = null;
+    fitScheduled = false;
 
     let semanticPageModel = null;
     let semanticMeasurementDiagnostic = null;
