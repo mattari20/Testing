@@ -61,7 +61,7 @@ This is a repository-content scan only. It does not prove that historical V1 pro
 - **R7 — OPEN**
 - **R8 — BLOCKED**
 
-R1, R4 and R5 have repository evidence. R6 has prior owner-confirmed live integration evidence and successful V2 deployment history, including the latest Phase 6 Hostinger deployment. R2 remains conditional on production credential rotation/revocation and authoritative history review. R3 remains conditional because the historical V1 Golden Baseline runtime/output package is incomplete even though current V2-native templates and pagination/export paths pass automated validation. R7 remains open until the latest deployed V2 build receives a complete live smoke test. R8 is blocked until every preceding gate is PASS and final acceptance is explicitly recorded.
+R1, R4 and R5 have repository evidence. R6 has prior owner-confirmed live integration evidence and successful V2 deployment history. Phase 6 deployment #348 deployed the two export engines; Phase 7 deployment #349 succeeded and synchronized only the final-release-gate module, with no user-facing editor/template code changes. R2 remains conditional on production credential rotation/revocation and authoritative history review. R3 remains conditional because the historical V1 Golden Baseline runtime/output package is incomplete even though current V2-native templates and pagination/export paths pass automated validation. R7 remains open until the latest deployed V2 build receives a complete live smoke test. R8 is blocked until every preceding gate is PASS and final acceptance is explicitly recorded.
 
 ## Remaining release gates
 
