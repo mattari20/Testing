@@ -206,7 +206,7 @@
     "test:m288-m297": "node --test tests/m288-m297/production-evidence-package.test.js",
     "test:production-evidence-package": "npm run test:m288-m297",
     "test:m298-m307": "node --test tests/m298-m307/final-release-gate.test.js",
-    "test:final-release-gate": "npm run test:m298-m307",
+    "test:final-release-gate": "npm run test:m246",
     "test:m308-m317": "node --test tests/m308-m317/word-template-catalog.test.js",
     "test:m318-m327": "node --test tests/m318-m327/download-delivery.test.js tests/m318-m327/word-template-download.test.js",
     "test:m328-m337": "node --test tests/m328-m337/word-template-asset-readiness.test.js",
@@ -404,6 +404,7 @@
     "test:m244": "node --test tests/m244-v2-measured-semantic-multipage-catalog.test.js",
     "test:template-multipage": "npm run test:m244 && npm run test:m234",
     "test:m245": "node --test tests/m245-v2-export-readiness-cleanup.test.js",
-    "test:export-protection": "npm run test:m229 && npm run test:m230 && npm run test:m231 && npm run test:m232 && npm run test:m233 && npm run test:m234 && npm run test:m235 && npm run test:m236 && npm run test:m237 && npm run test:m245"
+    "test:export-protection": "npm run test:m229 && npm run test:m230 && npm run test:m231 && npm run test:m232 && npm run test:m233 && npm run test:m234 && npm run test:m235 && npm run test:m236 && npm run test:m237 && npm run test:m245",
+    "test:m246": "node --test tests/m246-final-release-gate-acceptance.test.js"
   }
 }
