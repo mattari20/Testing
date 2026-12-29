@@ -125,4 +125,4 @@ jobs:
         if: always()
         run: npm run test:r7-skills-languages
       - name: Phase 7 final release gate must require explicit R1-R8 acceptance
-        run: npm run test:m246
+        run: npm run test:final-release-gate
