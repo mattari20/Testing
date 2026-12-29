@@ -30,11 +30,17 @@ function collectStyles(doc) {
 function waitForFrame(frame, timeoutMs = 15000) {
   const win = frame.contentWindow;
   const doc = frame.contentDocument;
-  const bounded = (promise, label) => Promise.race([
-    promise,
-    new Promise((resolve, reject) => globalThis.setTimeout(
-      () => reject(new Error('Print export timed out while waiting for ' + label + '.')), timeoutMs))
-  ]);
+  const bounded = (promise, label) => new Promise((resolve, reject) => {
+    const timer = globalThis.setTimeout(
+      () => reject(new Error('Print export timed out while waiting for ' + label + '.')), timeoutMs);
+    Promise.resolve(promise).then(value => {
+      globalThis.clearTimeout(timer);
+      resolve(value);
+    }, error => {
+      globalThis.clearTimeout(timer);
+      reject(error);
+    });
+  });
   const imageReady = image => bounded((async () => {
     if (!image.complete) {
       await new Promise(resolve => {
