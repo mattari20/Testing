@@ -107,11 +107,47 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     assert.notEqual(await page.locator('#v2-editor > section').nth(1).evaluate(node => getComputedStyle(node).display), 'none');
     // Wait for a fresh measurement from the visible mobile stage, rather
     // than sleeping for an arbitrary interval or accepting the desktop width.
-    await page.waitForFunction(() => {
-      const stage = document.querySelector('.v2-preview-stage');
-      return stage && stage.clientWidth > 0 &&
-        Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth);
-    }, null, { timeout: 5000 });
+    const waitForFreshPreviewMeasurement = async (label) => {
+      try {
+        await page.waitForFunction(() => {
+          const stage = document.querySelector('.v2-preview-stage');
+          return stage && stage.clientWidth > 0 &&
+            Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth);
+        }, null, { timeout: 5000 });
+      } catch (error) {
+        const diagnostics = await page.evaluate(() => {
+          const stage = document.querySelector('.v2-preview-stage');
+          const root = document.querySelector('[data-v2-editor-preview-root]');
+          const editor = document.querySelector('#v2-editor');
+          const previewPanel = root?.closest('section');
+          const rect = node => {
+            const value = node?.getBoundingClientRect();
+            return value ? { x: value.x, y: value.y, width: value.width, height: value.height } : null;
+          };
+          return {
+            viewport: { width: innerWidth, height: innerHeight },
+            mobileView: editor?.getAttribute('data-mobile-view'),
+            stage: rect(stage),
+            stageClientWidth: stage?.clientWidth ?? null,
+            stageOffsetWidth: stage?.offsetWidth ?? null,
+            stageDataset: stage ? { ...stage.dataset } : null,
+            stageComputed: stage ? {
+              display: getComputedStyle(stage).display,
+              width: getComputedStyle(stage).width,
+              visibility: getComputedStyle(stage).visibility
+            } : null,
+            previewRoot: rect(root),
+            previewPanel: rect(previewPanel),
+            previewPanelDisplay: previewPanel ? getComputedStyle(previewPanel).display : null,
+            page: rect(stage?.firstElementChild),
+            pageOffsetWidth: stage?.firstElementChild?.offsetWidth ?? null
+          };
+        });
+        throw new Error('J04.09 fresh preview measurement failed (' + label + '): ' +
+          JSON.stringify(diagnostics) + '; original: ' + String(error?.message || error));
+      }
+    };
+    await waitForFreshPreviewMeasurement('initial preview activation');
 
     const previewFit = await page.evaluate(() => {
       const stage = document.querySelector('.v2-preview-stage');
@@ -151,11 +187,7 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
       await page.locator('#mobile-edit-tab').click();
       assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'edit');
       await page.locator('#mobile-preview-tab').click();
-      await page.waitForFunction(() => {
-        const stage = document.querySelector('.v2-preview-stage');
-        return stage && stage.clientWidth > 0 &&
-          Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth);
-      }, null, { timeout: 5000 });
+      await waitForFreshPreviewMeasurement('Edit/Preview cycle ' + (cycle + 1));
     }
     await page.locator('#mobile-edit-tab').click();
     assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'edit');
