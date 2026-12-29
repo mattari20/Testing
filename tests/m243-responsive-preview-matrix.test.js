@@ -101,6 +101,8 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
             documentWidth: document.documentElement.scrollWidth,
             bodyWidth: document.body.scrollWidth,
             columns,
+            editorPanelInlineMaxHeight: editor.children[0].style.maxHeight,
+            editorPanelInlineOverflowY: editor.children[0].style.overflowY,
             tabsVisible: getComputedStyle(document.querySelector('.mobile-view-switch')).display !== 'none',
             formDisplay: getComputedStyle(form).display,
             previewDisplay: getComputedStyle(preview).display,
@@ -117,6 +119,12 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
           'responsive column count for ' + templateId + ' at ' + viewport.width + 'px');
         assert.equal(layout.tabsVisible, viewport.mobile,
           'mobile controls breakpoint for ' + templateId + ' at ' + viewport.width + 'px');
+        if (viewport.width <= 1050) {
+          assert.equal(layout.editorPanelInlineMaxHeight, '',
+            'stacked editor panel must not inherit desktop preview height for ' + templateId + ' at ' + viewport.width + 'px');
+          assert.equal(layout.editorPanelInlineOverflowY, '',
+            'stacked editor panel must not retain desktop internal scrolling for ' + templateId + ' at ' + viewport.width + 'px');
+        }
         assert.ok(layout.stage?.width > 0 && layout.stage?.height > 0,
           'stage has measurable geometry for ' + templateId + ' at ' + viewport.width + 'px');
         assert.ok(layout.page?.width > 0 && layout.page?.height > 0,
