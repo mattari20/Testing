@@ -69,8 +69,8 @@ The remaining work is intentionally limited to:
 
 1. production credential rotation/revocation and evidence that the old credentials are no longer accepted;
 2. authoritative Git-history secret verification and remediation if historical secret exposure is confirmed;
-4. live production smoke testing against the latest deployed V2 commit, including editing, preview synchronization, multi-page pagination, PDF/print, supported import/export, and responsive behaviour;
-6. final R8 acceptance only after R1–R7 are PASS and the R8 gate is explicitly marked PASS.
+3. live production smoke testing against the latest deployed V2 commit, including editing, preview synchronization, multi-page pagination, PDF/print, supported import/export, and responsive behaviour;
+4. final R8 acceptance only after R1–R7 are PASS and the R8 gate is explicitly marked PASS.
 
 Historical T01 ATS/Simple source recovery is **not** a current deployment blocker. Their V2-native replacements are implemented and covered by current V2 validation.
 
