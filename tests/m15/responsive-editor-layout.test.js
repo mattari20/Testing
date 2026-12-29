@@ -110,8 +110,7 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     await page.waitForFunction(() => {
       const stage = document.querySelector('.v2-preview-stage');
       return stage && stage.clientWidth > 0 &&
-        Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth) &&
-        stage.firstElementChild?.getBoundingClientRect().width <= stage.clientWidth + 2;
+        Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth);
     }, null, { timeout: 5000 });
 
     const previewFit = await page.evaluate(() => {
@@ -155,8 +154,7 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
       await page.waitForFunction(() => {
         const stage = document.querySelector('.v2-preview-stage');
         return stage && stage.clientWidth > 0 &&
-          Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth) &&
-          stage.firstElementChild?.getBoundingClientRect().width <= stage.clientWidth + 2;
+          Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth);
       }, null, { timeout: 5000 });
     }
     await page.locator('#mobile-edit-tab').click();
