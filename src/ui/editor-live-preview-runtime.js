@@ -20,8 +20,7 @@ const PREVIEW_COMMANDS = new Set([
 export function fitPreviewPage(stage, page, root) {
   if (!stage || !page || !root) return false;
   const engine = getV2PreviewWorkspaceEngine(root);
-  engine.setPages([stage], [page], root);
-  return true;
+  return engine.fitPage(stage, page, root);
 }
 
 export function createEditorLivePreviewRuntime(surface, root, options = {}) {
