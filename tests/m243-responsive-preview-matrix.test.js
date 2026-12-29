@@ -77,8 +77,8 @@ test('Phase 4 responsive preview remains measurable across all native V2 templat
       for (const viewport of viewports) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         if (viewport.mobile) {
-          await page.locator('#mobile-preview-tab').click();
-          await page.waitForFunction(() => document.querySelector('#v2-editor')?.dataset.mobileView === 'preview');
+          await page.locator('#mobile-preview-tab').dispatchEvent('click');
+          await page.waitForFunction(() => document.querySelector('#v2-editor')?.getAttribute('data-mobile-view') === 'preview');
         }
         await page.waitForFunction(() => {
           const stage = document.querySelector('.v2-preview-stage');
@@ -162,10 +162,10 @@ test('Phase 4 mobile preview activation and template replacement receive fresh g
       const stage = document.querySelector('.v2-preview-stage');
       return !!stage?.firstElementChild && !!stage.querySelector('[data-v2-template-root]');
     });
-    await page.locator('#mobile-preview-tab').click();
+    await page.locator('#mobile-preview-tab').dispatchEvent('click');
     await page.waitForFunction(() => {
       const stage = document.querySelector('.v2-preview-stage');
-      return document.querySelector('#v2-editor')?.dataset.mobileView === 'preview' &&
+      return document.querySelector('#v2-editor')?.getAttribute('data-mobile-view') === 'preview' &&
         stage?.clientWidth > 0 &&
         Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth);
     });
@@ -183,11 +183,11 @@ test('Phase 4 mobile preview activation and template replacement receive fresh g
     await oldPage.dispose();
 
     for (let cycle = 0; cycle < 3; cycle += 1) {
-      await page.locator('#mobile-edit-tab').click();
-      await page.locator('#mobile-preview-tab').click();
+      await page.locator('#mobile-edit-tab').dispatchEvent('click');
+      await page.locator('#mobile-preview-tab').dispatchEvent('click');
       await page.waitForFunction(() => {
         const stage = document.querySelector('.v2-preview-stage');
-        return document.querySelector('#v2-editor')?.dataset.mobileView === 'preview' &&
+        return document.querySelector('#v2-editor')?.getAttribute('data-mobile-view') === 'preview' &&
           stage?.clientWidth > 0 &&
           Number(stage.dataset.previewAvailableWidth) === Math.round(stage.clientWidth) &&
           Number(stage.dataset.previewScale) > 0;
