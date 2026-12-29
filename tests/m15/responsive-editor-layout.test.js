@@ -86,6 +86,17 @@ test('J04.09 responsive editor remains usable across phone, tablet and desktop v
     assert.equal(await page.locator('#v2-editor').getAttribute('data-mobile-view'), 'preview');
     assert.equal(await page.locator('#v2-editor > section').nth(0).evaluate(node => getComputedStyle(node).display), 'none');
     assert.notEqual(await page.locator('#v2-editor > section').nth(1).evaluate(node => getComputedStyle(node).display), 'none');
+    // The production fit is deliberately deferred until responsive CSS settles.
+    // Wait for the stage's recorded measurement to match its now-visible width
+    // and for the transformed page to fit before taking the acceptance snapshot.
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.v2-preview-stage');
+      const sheet = stage?.firstElementChild;
+      if (!stage || !sheet || stage.clientWidth <= 1) return false;
+      const recordedWidth = Number(stage.dataset.previewAvailableWidth || 0);
+      return recordedWidth === stage.clientWidth &&
+        sheet.getBoundingClientRect().width <= stage.getBoundingClientRect().width + 2;
+    }, null, { timeout: 5000 });
 
     const previewFit = await page.evaluate(() => {
       const stage = document.querySelector('.v2-preview-stage');
