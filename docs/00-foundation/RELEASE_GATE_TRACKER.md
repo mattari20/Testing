@@ -7,9 +7,9 @@
 | R3 Golden Baseline package | PASS | Fresh Native V2 Browser Validation run `36898954976` on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; Golden Baseline validation, current Native V2 renders, V1 evidence, paired V1/V2 comparison, editor preview, and integrated fragmentation all completed successfully | Historical T01 ATS/Simple provenance remains unrecovered by design; their V2-native replacements are validated as current V2 artifacts |
 | R4 Browser CI | PASS | Native V2 Browser Validation run `36896592199` completed SUCCESS on the earlier validated application-code boundary `274707d57edd69a840274fbdb5eb4eace80be4fb`; browser-validation job completed successfully | No remaining repository R4 action |
 | R5 Pagination/fragmentation acceptance | PASS | Fresh browser run `36898954976` executed M208–M217 real integrated fragmentation browser validation successfully; this remains repository evidence for the validated application-code boundary and is not live production evidence | No remaining repository R5 action |
-| R6 Production integration | PASS | Hostinger deployment after PR #169 succeeded in run `51544534331`. After PR #170, deployment run `51546038948` succeeded on its second attempt. Earlier successful sync uploaded seven application files (196 KB), and user confirmed live gallery/editor, Add Skill/Language, preview, save and download. | No remaining R6 action recorded for this release |
-| R7 V2 readiness and production certification | OPEN | R7.2 verified and merged in PR #172; R7.3 backup procedure and user-supplied archive evidence verified and merged in PR #173 (ZIP integrity and isolated extraction PASS; SHA-256 recorded in the R7.3 report). R7.4 production smoke/regression record added in `docs/00-foundation/R7_04_V2_PRODUCTION_SMOKE_AND_REGRESSION_CERTIFICATION.md`; V2 deployment run `51560782835` SUCCESS for commit `b49e49acf61d8dc8d69c5ded58c4f84474ce02a6`. | Confirm post-merge CI runs and complete live V2 browser smoke checklist; verify safe-target restore if a staging target becomes available |
-| R8 Final release | BLOCKED BY ABOVE | Release-readiness document exists | Close all gates and record final acceptance |
+| R6 Production integration | PASS — integration baseline | Prior successful Hostinger deployments and owner-confirmed live gallery/editor, Add Skill/Language, preview, save and download. Latest Phase 6 commit `23c0ac48c0727479b2a3bdaa448d70298e7e1a9c` deployed successfully in Hostinger run `52499256918` (deployment #348), replacing the two export engine files. | R6 integration baseline is accepted. Full latest-build live smoke and regression remains R7 and is not inferred from deployment success. |
+| R7 V2 readiness and production certification | OPEN | Phase 7 exact-head CV Workspace Validation passed on the Phase 6 production commit (run #880, `52499257062`); Phase 6 Hostinger deployment #348 passed (`52499256918`). Current code and automated browser tests now exercise the canonical semantic multi-page preview and export across all nine native templates. The older owner-supplied live screenshots in the R7.4 record captured a multi-page failure before Phases 1–6; that historical observation is superseded at repository/test level but has not been rechecked in the owner's live browser after the latest deployment. | Complete the latest-build live smoke checklist at the temporary V2 URL. Confirm current editor interactions, save/reload, preview synchronization, multi-page content, PDF/print, import/export recovery, and phone/tablet/desktop behaviour. Do not change SEO/canonical/sitemap/permanent URL settings. |
+| R8 Final release | BLOCKED | R2 and R3 remain CONDITIONAL; R7 remains OPEN. The Phase 7 machine gate now requires R1–R8 to be explicitly PASS. | Close R2, R3 and R7 with authoritative evidence, then record explicit R8 PASS. |
 
 ## Governance
 
@@ -274,3 +274,16 @@ The earlier FTPS timeout was recovered on the second deployment attempt. The sec
 Post-PR #170 production checks: CV Workspace Validation run `51546038889` — SUCCESS; Template Gallery Validation run `51546038904` — SUCCESS; Hostinger deployment run `51546038948` — SUCCESS on retry attempt 2.
 
 No new product backlog was added. The only remaining release blockers are the pre-existing R2 external security closure (production credential rotation/revocation and Git-history verification) and R7 controlled V1 retirement. Do not mark R8 READY until both are evidenced as PASS.
+
+
+## Phase 7 — Final release acceptance (2026-12-29)
+
+- Starting production commit: `23c0ac48c0727479b2a3bdaa448d70298e7e1a9c`.
+- Backup branch: `backup/cv-v2-phase7-before-2026-12-29`.
+- Feature branch: `feat/cv-v2-phase7-final-release-acceptance`.
+- Audit found the final gate could return READY when R1–R7 were PASS but R8 was omitted or OPEN. The gate now requires an explicit PASS for every gate, including R8, and downgrades an R8 PASS claim to BLOCKED if any earlier gate is not PASS.
+- Added M246 unit/browser-independent release-gate regression coverage and registered it as a mandatory CV Workspace Validation step.
+- Phase 6 deployment evidence: Hostinger run `52499256918` / deployment #348 succeeded for commit `23c0ac48c0727479b2a3bdaa448d70298e7e1a9c`.
+- Phase 6 post-merge full CV Workspace Validation: run `52499257062` / #880 succeeded, all 56 validation steps passed.
+- **Final release status remains BLOCKED** until R2 production credential/history actions, R3 historical Golden Baseline evidence/disposition, and R7 latest-build live production smoke are closed. This is an evidence-based release decision, not an implementation/CI failure.
+- V1 production retirement/cutover is not performed in this V2-only phase and requires a separate owner-approved action.
