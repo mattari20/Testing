@@ -115,8 +115,21 @@ export function createV2PreviewWorkspaceEngine({ owner } = {}) {
     }
   }
 
+  function fitImmediately() {
+    if (destroyed) return false;
+    generation += 1;
+    if (frameOne) view?.cancelAnimationFrame?.(frameOne);
+    if (frameTwo) view?.cancelAnimationFrame?.(frameTwo);
+    frameOne = 0;
+    frameTwo = 0;
+    return apply();
+  }
+
   function onVisibility(event) {
-    if (event?.detail?.view === 'preview') scheduleFit();
+    // The workspace controller dispatches this after its two-frame layout
+    // settle. Measure the now-visible stage synchronously: relying on observer
+    // delivery here can leave the previous desktop fit in place on mobile.
+    if (event?.detail?.view === 'preview') fitImmediately();
   }
   function onResize() { scheduleFit(); }
   doc?.addEventListener('cv-v2:preview-visibility-change', onVisibility);
@@ -151,6 +164,7 @@ export function createV2PreviewWorkspaceEngine({ owner } = {}) {
       return true;
     },
     requestFit: scheduleFit,
+    fitImmediately,
     setZoom(value) { zoom = clampZoom(value); owner.setAttribute('data-preview-zoom', String(zoom)); scheduleFit(); return zoom; },
     getZoom() { return zoom; },
     destroy() {
