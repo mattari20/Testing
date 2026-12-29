@@ -283,9 +283,9 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       visibilityObserver = null;
       mutationObserver?.disconnect();
       mutationObserver = null;
-      const editorRoot = root.closest('[data-v2-editor-root]');
-      if (visibilityChangeHandler && editorRoot) {
-        editorRoot.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
+      const previewDocument = root.ownerDocument;
+      if (visibilityChangeHandler && previewDocument) {
+        previewDocument.removeEventListener('cv-v2:preview-visibility-change', visibilityChangeHandler);
       }
       visibilityChangeHandler = null;
       const view = root.ownerDocument?.defaultView;
