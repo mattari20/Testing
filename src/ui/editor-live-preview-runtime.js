@@ -6,6 +6,7 @@ import { bindPreviewInlineEditing } from './editor-preview-inline-controller.js'
 import { measureNativePreviewSemanticModel } from '../layout/native-preview-semantic-integration.js';
 import { createNativePreviewPageSequence } from '../layout/native-preview-page-sequence.js';
 import { createA4DocumentPagination, mountA4DocumentPages } from './a4-document-pagination.js?v=20261226.10';
+import { getV2PreviewWorkspaceEngine } from '../application/v2-preview-workspace-engine.js';
 
 export const EDITOR_LIVE_PREVIEW_RUNTIME_VERSION = '1.7.0';
 
@@ -17,38 +18,10 @@ const PREVIEW_COMMANDS = new Set([
 ]);
 
 export function fitPreviewPage(stage, page, root) {
-    if (!stage || !page || stage.isConnected === false) return false;
-    // A hidden mobile panel reports a zero-width stage. Never turn that
-    // transient measurement into a 1px scale: wait for visibility/resize
-    // observers to schedule a fresh fit after the panel is laid out.
-    const availableWidth = Number(stage.clientWidth) || 0;
-    if (availableWidth <= 1 || (stage.getClientRects && !stage.getClientRects().length)) {
-      return false;
-    }
-
-    // Measure the untransformed page in layout coordinates. Bounding client
-    // rectangles include transforms and can feed a previous scale back into
-    // the next calculation, especially during mobile panel transitions.
-    const fitTarget = page;
-    const naturalWidth = Math.max(Number(fitTarget.offsetWidth) || 0, Number(fitTarget.scrollWidth) || 0);
-    const naturalHeight = Math.max(Number(fitTarget.offsetHeight) || 0, Number(fitTarget.scrollHeight) || 0);
-    if (naturalWidth <= 1 || naturalHeight <= 1) return false;
-
-    const zoom = Math.min(2, Math.max(0.5,
-      Number(root.getAttribute?.('data-preview-zoom')) ||
-      Number(stage.dataset.previewZoom) || 1
-    ));
-    const effectiveScale = Math.min(zoom, availableWidth / naturalWidth, 1);
-    fitTarget.style.transformOrigin = 'top center';
-    fitTarget.style.transform = `scale(${effectiveScale})`;
-    fitTarget.style.flex = '0 0 auto';
-    stage.style.height = `${Math.ceil(naturalHeight * effectiveScale)}px`;
-    stage.dataset.previewScale = effectiveScale.toFixed(4);
-    stage.dataset.previewZoom = String(zoom);
-    stage.dataset.previewNaturalWidth = String(Math.round(naturalWidth));
-    stage.dataset.previewNaturalHeight = String(Math.round(naturalHeight));
-    stage.dataset.previewAvailableWidth = String(Math.round(availableWidth));
-    return true;
+  if (!stage || !page || !root) return false;
+  const engine = getV2PreviewWorkspaceEngine(root);
+  engine.setPages([stage], [page], root);
+  return true;
 }
 
 export function createEditorLivePreviewRuntime(surface, root, options = {}) {
@@ -70,6 +43,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let fitScheduled = false;
   let fitRequestedAgain = false;
   let stagesForFit = null;
+  const workspaceEngine = getV2PreviewWorkspaceEngine(root);
   let latestSemanticOutputContract = null;
   let latestPreviewOutput = null;
   let destroyed = false;
@@ -194,7 +168,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       root.appendChild(stage);
       return stage;
     });
-    const fit = () => stages.forEach((stage, index) => fitPreviewPage(stage, mountedPages.pages[index], root));
+    const fit = () => workspaceEngine.setPages(stages, mountedPages.pages, root);
     // scheduleFit is declared above; keep its callback bound to the current
     // refresh's page collection rather than retaining stale page elements.
     stagesForFit = fit;
