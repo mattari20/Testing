@@ -42,7 +42,7 @@ test('uses untransformed layout dimensions rather than transformed visual bounds
   const { stage, page, root } = fixture({ availableWidth: 600 });
   page.getBoundingClientRect = () => ({ width: 1200, height: 1600 });
   assert.equal(fitPreviewPage(stage, page, root), true);
-  const scale = Number(page.style.transform.match(/scale\\(([^)]+)\\)/)?.[1]);
+  const scale = Number(page.style.transform.match(/scale\(([^)]+)\)/)?.[1]);
   assert.ok(scale > 0.75 && scale < 0.76);
 });
 
