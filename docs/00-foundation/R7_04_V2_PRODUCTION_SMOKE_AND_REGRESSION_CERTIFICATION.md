@@ -1,68 +1,117 @@
 # R7.4 — V2 Production Smoke and Regression Certification
 
-**Date:** 2026-12-24  
-**Target:** Hostinger `public_html/cv-builder-v2/` only  
-**Release commit under verification:** `b49e49acf61d8dc8d69c5ded58c4f84474ce02a6`
+**Record updated:** 2026-12-29  
+**Production scope:** Hostinger `public_html/cv-builder-v2/` only  
+**Latest deployed application commit:** `23c0ac48c0727479b2a3bdaa448d70298e7e1a9c`  
+**Temporary test URL supplied by owner:** https://estudent.pk/cv-builder-v2/
 
-## 1. Scope
+## 1. Purpose and evidence boundary
 
-This checkpoint verifies the deployed CV Builder V2 release at the production boundary. It is limited to V2 entry pages, template gallery, editor, save/load, preview, pagination/long content, print/PDF, DOCX export boundary, and import/export behaviour.
+R7.4 is the live-production acceptance gate for the current CV Builder V2 release. Repository CI, a successful FTPS deployment, and historical screenshots are separate evidence types. None is substituted for a live smoke test of the latest deployed build.
 
-No application code is changed by this documentation checkpoint.
+This record does not claim that every live control or workflow has passed. It distinguishes:
+- observed owner-browser evidence from the earlier December 24 test session;
+- current repository/browser validation on the Phase 6 production commit;
+- current deployment workflow evidence;
+- remaining live checks that must be repeated against the latest deployed build.
 
-## 2. Deployment evidence
+The temporary `/cv-builder-v2/` address remains test-only. Do not change SEO metadata, canonical URLs, sitemap entries, robots/indexing directives, or permanent route structure in R7.4. The eventual launch URL without the `/v2/` suffix requires a separate owner-approved release step.
 
-The R7.3 documentation merge commit `b49e49acf61d8dc8d69c5ded58c4f84474ce02a6` triggered the existing V2 deployment workflow.
+## 2. Latest deployment and repository validation
 
 | Check | Run | Result |
 |---|---:|---|
-| Hostinger Deploy production V2 | `51560782835` | SUCCESS |
-| CV Workspace Validation | `51560782780` | SUCCESS |
-| Template Gallery Validation | `51560782744` | SUCCESS |
+| Hostinger Deploy production V2 — deployment #348 | `52499256918` | SUCCESS |
+| CV Workspace Validation — post-merge run #880 | `52499257062` | SUCCESS — all 56 validation steps passed |
+| Phase 6 merged commit | — | `23c0ac48c0727479b2a3bdaa448d70298e7e1a9c` |
 
-The deployment job completed successfully, including the FTPS deployment step. The documentation-only commit does not change V2 application assets; the deployment confirms the configured deployment workflow completed for this release commit.
+The Phase 6 deployment replaced:
+- `src/export/v2-desktop-print-engine.js`
+- `src/export/v2-mobile-pdf-engine.js`
 
-## 3. Repository regression coverage
+The deployment log confirms FTPS sync completion. The production branch and Phase 6 merge commit were verified identical before this record was prepared.
 
-The preceding exact-head PR validation for the R7.3 evidence update passed:
+## 3. Current repository/browser acceptance evidence
 
-- CV Workspace Validation run `51560283600` — SUCCESS on PR head `c22a6d32cb12ab376b58b2a7a71ba687d3e5e603`.
+The following current-code checks passed in the exact post-merge CV Workspace Validation run #880:
 
-The post-merge CV Workspace Validation run `51560782780` and Template Gallery Validation run `51560782744` both completed SUCCESS on the release commit.
-
-## 4. Production smoke-test checklist
-
-A production browser session must be observed against the exact V2 public URL after the successful deployment. Record the exact URL and test timestamp, but do not include user credentials or private data.
-
-| Test | Expected result | Status |
+| Suite | Coverage | Result |
 |---|---|---|
-| V2 landing/entry page loads | No server error, blank screen, or broken assets | PENDING |
-| Template gallery loads | Current template cards and previews render | PENDING |
-| Open a template in the editor | Editor initializes with the selected template | PENDING |
-| Edit profile and add a skill/language | Controls respond and content appears in preview | PENDING |
-| Save and reload | Saved CV remains available after reload | PENDING |
-| Preview synchronization | Preview reflects the latest editor changes | PENDING |
-| Long-content / multi-page CV | Content flows through pages without clipping or missing sections | PENDING |
-| Print / PDF export | A4 output is generated and page layout is usable | PENDING |
-| DOCX export | Export path behaves according to the documented runtime boundary | PENDING |
-| Import/export recovery | Supported export can be downloaded and re-imported without data loss | PENDING |
-| Responsive layout | Phone, tablet and desktop layouts remain usable | PENDING |
+| M233 | Real PDF generation across all nine native V2 templates | PASS |
+| M234 | Multi-page continuation and template-aware decoration verification | PASS |
+| M235 | Native preview vs real PDF raster parity | PASS |
+| M236 | Desktop print vs native preview raster parity | PASS |
+| M237 | Cross-origin font and image readiness | PASS |
+| M240 | Single preview workspace engine | PASS |
+| M243 | Nine templates × eleven viewport widths (99 combinations) | PASS |
+| M244 | Measured semantic multi-page pagination across all nine native templates | PASS |
+| M245 | Export readiness, relative print assets and failure cleanup | PASS |
 
-Use a disposable test CV and avoid entering real personal information during smoke testing.
+These results supersede the earlier repository implementation that was associated with the December 24 live multi-page failure. They do **not** establish that the latest deployed production URL has been manually rechecked after Phases 1–6.
 
-## 5. Evidence boundary and result
+## 4. Earlier owner-browser evidence — 2026-12-24
 
-**R7.4 — PARTIAL.**
+The owner supplied browser screenshots showing:
+- the temporary V2 landing page;
+- the template gallery with nine templates and its filters;
+- template preview modal and supported-section information;
+- editor shells for selected T01 and T06 templates;
+- local-save acknowledgement, version history and restore UI;
+- a hard-refresh session where the workspace and selected CV were still present.
 
-The V2 deployment workflow completed successfully for the recorded commit. Post-merge CV Workspace Validation and Template Gallery Validation both completed SUCCESS. The remaining R7.4 acceptance item is a live production browser smoke test against the deployed V2 URL.
+The same earlier session recorded a multi-page preview/export failure: long custom-section content continued below the first A4 page while the preview remained at “Page 1 of 1”; the supplied PDF was one page and did not include all additional custom test sections.
 
-A successful deployment workflow is not a substitute for a manual production browser smoke test. The production URL and observed test results have not yet been supplied or independently confirmed in this checkpoint. No claim is made that all live production behaviours have passed.
+That failure was consistent with the then-current single-template-root preview/export integration. The implementation has since been changed to use the canonical measured semantic page sequence, and M244/M234 plus M233/M235/M236 now pass in real-browser CI. Treat the December 24 failure as a historical observation superseded by later repository implementation and automated evidence, **not as proof of a current live failure and not as proof of a live fix**. Repeat the test against the current deployed build before closing R7.4.
 
-To close R7.4, record the production URL, timestamp, and pass/fail result for each checklist row, with screenshots or other evidence for any failure or material observation.
+The earlier screenshots do not independently establish every editor mutation, preview synchronization, import/export recovery, or responsive interaction.
 
-## 6. Safety
+## 5. Latest-build live smoke checklist
 
-- Scope is limited to `public_html/cv-builder-v2/`.
-- No live application files were manually edited during this checkpoint.
-- No restore or destructive operation was performed.
-- No secrets or personal CV data are included.
+Status meanings:
+- **PASS (historical owner evidence):** observed in the owner's earlier browser session, not retested after the latest deployment.
+- **PASS (repository CI):** automated validation passed against the exact Phase 6 production commit.
+- **PENDING LIVE:** must be observed against the latest deployed build.
+- **OUT OF SCOPE:** not included in the current release package.
+
+| Test | Historical/live evidence | Current repository evidence | Latest-build live status |
+|---|---|---|---|
+| V2 landing/entry page | PASS — earlier owner screenshot | Not a live-page assertion | PENDING LIVE |
+| Template gallery and nine template cards | PASS — earlier owner screenshots | Native catalog and template CI pass | PENDING LIVE |
+| Open a template in the editor | PASS — earlier owner screenshots for T01/T06 | Editor runtime and native template CI pass | PENDING LIVE |
+| Edit profile; add skill/language; confirm preview update | NOT TESTED in the earlier record | Editor interaction and preview synchronization suites pass | PENDING LIVE |
+| Save, hard refresh and reload | PASS — earlier owner screenshot/session report | Workspace persistence/recovery tests pass | PENDING LIVE |
+| Version history and restore | PASS — earlier owner screenshots | Workspace controller and recovery tests pass | PENDING LIVE |
+| Preview synchronization after fresh edits | NOT TESTED live | J03.11 preview synchronization validation passes | PENDING LIVE |
+| Long-content multi-page preview | Earlier failure on pre-Phase 5 build | M234 and M244 pass across native templates | PENDING LIVE |
+| Multi-page PDF and A4 layout | Earlier supplied PDF was one page and incomplete for that test data | M233 and M235 pass; M245 export failure protection passes | PENDING LIVE |
+| Desktop print | No latest-build live observation | M236 parity and M237 asset readiness pass | PENDING LIVE |
+| Import/export recovery | NOT TESTED in the earlier record | Release acceptance suite passes its documented supported boundary | PENDING LIVE |
+| Responsive phone/tablet/desktop editor | NOT TESTED live | M243 covers 99 template/viewport combinations; mobile browser workspace tests pass | PENDING LIVE |
+| DOCX export | Owner confirmed unavailable; template preview says DOCX is not listed | Current release boundary documents this as unavailable/deferred | OUT OF SCOPE |
+
+Use a disposable test CV. Do not enter real personal information or share credentials in screenshots.
+
+## 6. External release blockers
+
+R7.4 cannot be marked PASS from CI/deployment evidence alone. The following remain external or owner-controlled:
+1. latest-build live smoke at the temporary V2 URL, including the pending checklist above;
+2. production credential rotation/revocation and authoritative Git-history secret review (R2);
+3. completion or explicit owner-approved disposition of the historical V1 Golden Baseline output gap (R3);
+4. separate owner-approved V1 retirement/cutover decision, if required by the final launch plan.
+
+The assistant's earlier inability to access the URL is an inspection-environment limitation, not evidence of a production outage. No live browser session was available to verify the latest build during this Phase 7 repository execution.
+
+## 7. Result
+
+**R7.4 — OPEN / PENDING LATEST-BUILD LIVE SMOKE.**
+
+Current repository implementation and CI evidence for all nine V2 templates, measured multi-page preview, PDF/print parity, responsive layout and export failure protection passed. The latest Phase 6 application commit deployed successfully. The remaining requirement is a real owner-browser smoke test against that exact deployed build, plus closure of the external R2/R3 dependencies before final R8 acceptance.
+
+## 8. Safety
+
+- Deployment scope is limited to the V2 directory.
+- The temporary URL remains test-only.
+- No SEO/canonical/sitemap/permanent URL changes were made.
+- No V1 files, V1 runtime, or V1 production routes were modified.
+- No credential values or private CV data are included.
+- No restore or destructive production operation was performed.
