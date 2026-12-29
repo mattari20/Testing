@@ -50,6 +50,9 @@ async function buildMeasuredMultiPageModel(page, expectedTemplateId) {
       height: 1122.5197,
       margins: { top: 48, right: 48, bottom: 48, left: 48 }
     };
+    const plannerSanity = window.__planSemanticPages({ page: pageGeometry, blocks: [
+      { id: 'sanity-a', height: 460 }, { id: 'sanity-b', height: 460 }, { id: 'sanity-c', height: 460 }
+    ] });
     const columnPlans = extraction.columns.map(column => {
       const plan = window.__planSemanticPages({
         page: pageGeometry,
@@ -99,10 +102,12 @@ async function buildMeasuredMultiPageModel(page, expectedTemplateId) {
       sourceIds,
       sourceCount: sourceIds.length,
       pageCount,
+      plannerSanity: { pageCount: plannerSanity.pageCount, details: plannerSanity.pages.map(page => ({ contentHeight: page.contentHeight, usedHeight: page.usedHeight, fragments: page.fragments.length })) },
       pageModels: pages,
       plans: columnPlans.map(item => ({
         columnId: item.id,
         pageCount: item.plan.pageCount,
+        pageDetails: item.plan.pages.map(page => ({ contentHeight: page.contentHeight, usedHeight: page.usedHeight, fragments: page.fragments.length })),
         diagnostics: item.plan.diagnostics,
         overflows: item.plan.pages.filter(page => page.hasOverflow).length
       })),
@@ -112,8 +117,8 @@ async function buildMeasuredMultiPageModel(page, expectedTemplateId) {
         index: item.index,
         sourceBlockIds: item.sourceBlockIds,
         rootTemplateId: item.element.querySelector('[data-v2-template-root]')?.dataset.v2TemplateId || null,
-        pageWidth: item.element.getBoundingClientRect().width,
-        pageHeight: item.element.getBoundingClientRect().height,
+        pageWidth: Number.parseFloat(item.element.style.width),
+        pageHeight: Number.parseFloat(item.element.style.height),
         pageNumberCount: item.element.querySelectorAll('[data-v2-semantic-page-number]').length,
         borderCount: item.element.querySelectorAll('[data-v2-semantic-page-border]').length
       }))
@@ -135,7 +140,7 @@ for (const [templateId, filename] of templates) {
       const evidence = await buildMeasuredMultiPageModel(page, templateId);
       assert.equal(evidence.templateId, templateId);
       assert.ok(evidence.sourceCount >= 3, JSON.stringify(evidence));
-      assert.ok(evidence.pageCount >= 2, 'long-content fixture must produce continuation pages: ' + JSON.stringify(evidence));
+      assert.ok(evidence.pageCount >= 2, 'long-content fixture must produce continuation pages; planner sanity=' + JSON.stringify(evidence.plannerSanity) + '; column plans=' + JSON.stringify(evidence.plans));
       assert.equal(evidence.composedStatus, 'ready', JSON.stringify(evidence.diagnostics));
       assert.equal(evidence.composedPages.length, evidence.pageCount);
       assert.deepEqual(evidence.plans.map(item => item.diagnostics), evidence.plans.map(() => []));
