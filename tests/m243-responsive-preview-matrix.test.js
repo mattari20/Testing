@@ -155,6 +155,13 @@ test('Phase 4 mobile preview activation and template replacement receive fresh g
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto('http://127.0.0.1:' + port + '/builder.html?template=' + TEMPLATES[2], { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.v2ProductionReady === true);
+    // Production readiness is published before the async first template fetch
+    // finishes. Wait until the page shell is mounted so the runtime has also
+    // installed its preview-visibility listener before activating mobile preview.
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.v2-preview-stage');
+      return !!stage?.firstElementChild && !!stage.querySelector('[data-v2-template-root]');
+    });
     await page.locator('#mobile-preview-tab').click();
     await page.waitForFunction(() => {
       const stage = document.querySelector('.v2-preview-stage');
