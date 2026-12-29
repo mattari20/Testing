@@ -398,6 +398,8 @@
     "test:m240": "node --test tests/m240/v2-preview-workspace-engine.test.js",
     "test:m242": "node --test tests/m242-preview-transform-ownership.test.js",
     "test:preview-workspace": "npm run test:m240 && npm run test:j04-09",
-    "test:cross-origin-asset-readiness": "npm run test:m237"
+    "test:cross-origin-asset-readiness": "npm run test:m237",
+    "test:m243": "node --test tests/m243-responsive-preview-matrix.test.js",
+    "test:responsive-preview": "npm run test:m243 && npm run test:j04-09"
   }
 }
