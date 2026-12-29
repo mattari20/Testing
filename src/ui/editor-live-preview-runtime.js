@@ -16,28 +16,7 @@ const PREVIEW_COMMANDS = new Set([
   'upload-asset','remove-asset','add-identity-field','remove-identity-field','set-theme-color','set-list-style','set-rating-style','set-item-rating','set-entry-sort','undo','redo'
 ]);
 
-export function createEditorLivePreviewRuntime(surface, root, options = {}) {
-  if (!surface || typeof surface.getState !== 'function' || typeof surface.subscribe !== 'function') {
-    throw new Error('A valid editor surface is required.');
-  }
-  if (!root) throw new Error('Preview root is required.');
-  const fetcher = options.fetcher || globalThis.fetch;
-  if (typeof fetcher !== 'function') throw new Error('A fetch implementation is required.');
-
-  let revision = 0;
-  let inlineBinding = null;
-  let resizeObserver = null;
-  let resizeTarget = null;
-  let resizeHandler = null;
-  let visibilityObserver = null;
-  let mutationObserver = null;
-  let fitScheduled = false;
-  let stagesForFit = null;
-  let latestSemanticOutputContract = null;
-  let latestPreviewOutput = null;
-  let destroyed = false;
-
-  function fitPreviewPage(stage, page) {
+export function fitPreviewPage(stage, page, root) {
     if (!stage || !page || stage.isConnected === false) return false;
     // A hidden mobile panel reports a zero-width stage. Never turn that
     // transient measurement into a 1px scale: wait for visibility/resize
@@ -70,7 +49,28 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     stage.dataset.previewNaturalHeight = String(Math.round(naturalHeight));
     stage.dataset.previewAvailableWidth = String(Math.round(availableWidth));
     return true;
+}
+
+export function createEditorLivePreviewRuntime(surface, root, options = {}) {
+  if (!surface || typeof surface.getState !== 'function' || typeof surface.subscribe !== 'function') {
+    throw new Error('A valid editor surface is required.');
   }
+  if (!root) throw new Error('Preview root is required.');
+  const fetcher = options.fetcher || globalThis.fetch;
+  if (typeof fetcher !== 'function') throw new Error('A fetch implementation is required.');
+
+  let revision = 0;
+  let inlineBinding = null;
+  let resizeObserver = null;
+  let resizeTarget = null;
+  let resizeHandler = null;
+  let visibilityObserver = null;
+  let mutationObserver = null;
+  let fitScheduled = false;
+  let stagesForFit = null;
+  let latestSemanticOutputContract = null;
+  let latestPreviewOutput = null;
+  let destroyed = false;
 
   function scheduleFit() {
     if (destroyed || fitScheduled) return;
@@ -173,7 +173,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       root.appendChild(stage);
       return stage;
     });
-    const fit = () => stages.forEach((stage, index) => fitPreviewPage(stage, mountedPages.pages[index]));
+    const fit = () => stages.forEach((stage, index) => fitPreviewPage(stage, mountedPages.pages[index], root));
     // scheduleFit is declared above; keep its callback bound to the current
     // refresh's page collection rather than retaining stale page elements.
     stagesForFit = fit;
