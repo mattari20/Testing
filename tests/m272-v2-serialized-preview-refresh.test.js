@@ -7,17 +7,18 @@ const builder = await readFile(new URL('../builder.html', import.meta.url), 'utf
 
 test('preview composition is serialized through one refresh worker', () => {
   assert.ok(preview.includes('let refreshInFlight = null'));
-  assert.ok(preview.includes('let refreshRequested = false'));
+  assert.ok(preview.includes('let refreshRequestVersion = 0'));
   assert.ok(preview.includes('async function performRefresh()'));
-  assert.ok(preview.includes('while (refreshRequested && !destroyed)'));
+  assert.ok(preview.includes('while (!destroyed && completedRequestVersion < refreshRequestVersion)'));
   assert.ok(preview.includes('result = await performRefresh()'));
+  assert.ok(preview.includes('refreshInFlight = null;'));
 });
 
 test('concurrent editor and export requests join the same refresh promise', () => {
   assert.ok(preview.includes('if (!refreshInFlight) {'));
   assert.ok(preview.includes('return refreshInFlight'));
-  assert.ok(preview.includes('refreshRequested = true'));
-  assert.ok(preview.includes('if (refreshRequested && !destroyed) refresh().catch'));
+  assert.ok(preview.includes('refreshRequestVersion += 1'));
+  assert.ok(preview.includes('async function drainRefreshRequests()'));
 });
 
 test('export waits for the serialized refresh worker and consumes its returned result', () => {
