@@ -42,6 +42,14 @@ assert.equal(result.root.querySelector('h1')?.textContent,'Ali Akbar');
 assert.equal(result.root.querySelectorAll('[data-v2-entry-value="company"]').length,1);
 assert.equal(result.root.querySelector('[data-v2-entry-value="company"]')?.textContent,'ABC');
 assert.equal(result.root.querySelectorAll('[data-v2-item-value="value"]').length,2);
+const semanticEntries = [...result.root.querySelectorAll('[data-v2-layout-block][data-v2-layout-block-id]')];
+assert.equal(semanticEntries.length, 3, 'expanded experience and skills entries must be semantic layout blocks');
+assert.deepEqual(
+  semanticEntries.map(node => node.getAttribute('data-v2-layout-block-id')),
+  ['v2-experience-entry-e1', 'v2-skills-entry-s1', 'v2-skills-entry-s2']
+);
+assert.equal(semanticEntries[0].getAttribute('data-v2-layout-kind'), 'experience-entry');
+assert.equal(semanticEntries[0].getAttribute('data-v2-section'), 'experience');
 assert.equal(result.root.textContent.includes('Hidden'),false);
 assert.equal(result.root.textContent.includes('undefined'),false);
 
