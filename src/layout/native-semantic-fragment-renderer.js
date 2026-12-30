@@ -95,12 +95,17 @@ export function composeNativeSemanticPageFragments(model, renderedRoot, document
             diagnostics: Object.freeze([{ code: 'NATIVE_SOURCE_GEOMETRY_MISSING', severity: 'warning', blockId: fragment.blockId }]) });
         }
         sources.set(fragment.blockId, source);
-        if (Math.abs(Number(fragment.sourceStart) || 0) > 0.01 ||
-            Math.abs(Number(fragment.sourceEnd) - Number(source.height)) > 0.75) {
+        const sourceStart = Number(fragment.sourceStart) || 0;
+        const sourceEnd = Number(fragment.sourceEnd);
+        const sourceHeight = Number(source.height);
+        if (!Number.isFinite(sourceStart) || !Number.isFinite(sourceEnd) ||
+            sourceStart < -0.01 || sourceEnd <= sourceStart ||
+            sourceEnd > sourceHeight + 0.75 ||
+            Math.abs((sourceEnd - sourceStart) - Number(fragment.height)) > 0.75) {
           return Object.freeze({ status: 'fallback-required', pages: Object.freeze([]),
-            diagnostics: Object.freeze([{ code: 'PARTIAL_NATIVE_BLOCK_UNSUPPORTED', severity: 'warning',
+            diagnostics: Object.freeze([{ code: 'INVALID_NATIVE_FRAGMENT_RANGE', severity: 'warning',
               blockId: fragment.blockId,
-              message: 'A template-specific split renderer is required; native source content was not clipped.' }]) });
+              message: 'A semantic fragment has an invalid or inconsistent source range; native content was not clipped.' }]) });
         }
       }
     }
@@ -135,10 +140,26 @@ export function composeNativeSemanticPageFragments(model, renderedRoot, document
         const candidate = candidates.find(item => item.id === fragment.blockId);
         if (!candidate) return null;
         const sourceY = Number(candidate.source.geometry.y);
-        const deltaY = flowY - sourceY;
+        const sourceStart = Math.max(0, Number(fragment.sourceStart) || 0);
+        const sourceEnd = Math.min(Number(candidate.source.height), Number(fragment.sourceEnd));
+        const fragmentHeight = sourceEnd - sourceStart;
+        if (!(fragmentHeight > 0) || !Number.isFinite(sourceY)) return null;
+
+        // The page model stores source-relative ranges. Clip the original
+        // native block to that range, then translate the visible slice into
+        // its canonical page-local position. Each page owns an independent
+        // template clone, so the same source block can safely continue on
+        // another page without sharing DOM state.
+        const deltaY = flowY - (sourceY + sourceStart);
         candidate.node.style.setProperty('translate', '0px ' + deltaY.toFixed(2) + 'px', 'important');
+        candidate.node.style.setProperty('clip-path',
+          'inset(' + sourceStart.toFixed(2) + 'px 0px ' +
+          Math.max(0, Number(candidate.source.height) - sourceEnd).toFixed(2) + 'px 0px)', 'important');
+        candidate.node.style.setProperty('overflow', 'hidden', 'important');
         candidate.node.setAttribute('data-v2-semantic-flow-y', flowY.toFixed(2));
-        flowY += Number(fragment.height);
+        candidate.node.setAttribute('data-v2-semantic-fragment-range',
+          sourceStart.toFixed(2) + ':' + sourceEnd.toFixed(2));
+        flowY += fragmentHeight;
         pageContentIds.push(fragment.blockId);
       }
     }
