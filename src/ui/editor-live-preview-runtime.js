@@ -59,6 +59,10 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     if (editorRoot) {
       editorRoot.querySelectorAll?.('[data-v2-editor-preview-root]').forEach(node => targets.add(node));
     }
+    // The runtime root can be nested in a portal or a sibling wrapper rather
+    // than beneath the editor root. Publish to the concrete preview surface
+    // in the same document as a final, scoped-to-this-document fallback.
+    root.ownerDocument?.querySelectorAll?.('[data-v2-editor-preview-root]').forEach(node => targets.add(node));
     for (const target of targets) {
       target.setAttribute('data-v2-semantic-output-diagnostics', serialized);
     }
