@@ -233,7 +233,14 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       templateVersion: template.version,
       pageCount: mountedPages.pageCount ?? pagination?.pageCount ?? 0,
       pageSequenceSource: previewConsumerView ? 'canonical-semantic-page-model' : 'legacy-a4-fallback',
-      semanticOutputContractStatus: semanticPreviewSequence.status
+      semanticOutputContractStatus: semanticPreviewSequence.status,
+      // Keep the exact semantic failure evidence available to export diagnostics
+      // instead of reducing every fallback to the same generic message.
+      semanticPageModelStatus: semanticPageModel?.status || 'unavailable',
+      semanticMeasurementDiagnostic,
+      semanticModelDiagnostics: semanticPageModel?.diagnostics || Object.freeze([]),
+      semanticSequenceDiagnostics: semanticPreviewSequence.diagnostics || Object.freeze([]),
+      semanticMeasurement: semanticPageModel?.measurement || null
     });
     return Object.freeze({
       version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
