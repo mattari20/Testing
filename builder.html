@@ -943,11 +943,38 @@
       const previousLabel = button.textContent;
       button.textContent = 'Preparing export…';
       try {
-        const semanticContract = runtime.previewRuntime?.getSemanticOutputContract?.() || null;
-        const outputState = runtime.previewRuntime?.getOutputState?.() || null;
+        const previewRuntime = runtime.previewRuntime;
+        if (!previewRuntime?.refresh) {
+          throw new Error('The V2 preview runtime is unavailable. Reload the editor before exporting.');
+        }
+
+        // Export must wait for a fresh preview revision. The first preview build
+        // and editor-triggered rebuilds are asynchronous; reading the contract
+        // immediately can otherwise observe the pending/null state.
+        let refreshResult = null;
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          refreshResult = await previewRuntime.refresh();
+          if (!refreshResult?.stale) break;
+        }
+        if (refreshResult?.stale) {
+          throw new Error('The CV changed while its preview was being prepared. Wait for the preview to finish, then export again.');
+        }
+
+        const semanticContract = previewRuntime.getSemanticOutputContract?.() || null;
+        const outputState = previewRuntime.getOutputState?.() || null;
         if (!semanticContract || semanticContract.status !== 'ready' ||
             outputState?.pageSequenceSource !== 'canonical-semantic-page-model') {
-          throw new Error('The current CV does not have a completed canonical semantic page sequence. Refresh the preview and try again.');
+          const diagnostics = previewRuntime.getDiagnostics?.();
+          const details = [
+            outputState?.semanticMeasurementDiagnostic?.message,
+            ...(outputState?.semanticModelDiagnostics || []).map(item => item?.code + ': ' + item?.message),
+            ...(outputState?.semanticSequenceDiagnostics || []).map(item => item?.code + ': ' + item?.message),
+            ...(diagnostics?.output?.semanticSequenceDiagnostics || []).map(item => item?.code + ': ' + item?.message)
+          ].filter(Boolean);
+          const reason = details.length ? ' ' + [...new Set(details)].join(' | ') : '';
+          throw new Error('Canonical semantic preview is not ready (model: ' +
+            String(outputState?.semanticPageModelStatus || 'unavailable') + ', sequence: ' +
+            String(outputState?.semanticOutputContractStatus || 'unavailable') + ').' + reason);
         }
         const isMobile = window.matchMedia('(max-width: 991px)').matches;
         const consumer = isMobile ? 'pdf' : 'print';
