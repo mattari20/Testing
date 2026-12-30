@@ -23,7 +23,7 @@ test('V2 export reports semantic model and composition diagnostics instead of a 
   const handlerStart = builder.indexOf("document.querySelector('#print-btn').addEventListener");
   const handlerEnd = builder.indexOf("const initialActive =", handlerStart);
   const handler = builder.slice(handlerStart, handlerEnd);
-  assert.match(handler, /getDiagnostics\?\.\(\)/);
+  assert.match(handler, /refreshResult\?\.diagnostics/);
   assert.match(handler, /semanticModelDiagnostics/);
   assert.match(handler, /semanticSequenceDiagnostics/);
   assert.match(handler, /Canonical semantic preview is not ready/);
