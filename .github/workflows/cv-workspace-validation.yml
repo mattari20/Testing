@@ -81,6 +81,8 @@ jobs:
         run: npm run test:m237
       - name: Phase 6 export readiness, asset URL and failure-cleanup protection
         run: npm run test:m245
+      - name: V2 canonical preview readiness before export
+        run: npm run test:m269
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
