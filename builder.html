@@ -965,14 +965,12 @@
         // another editor-triggered refresh between two reads.
         const semanticContract = refreshResult?.semanticOutputContract || null;
         const outputState = refreshResult?.outputState || null;
-        const currentDiagnostics = previewRuntime.getDiagnostics?.();
-        if (!refreshResult?.revision || currentDiagnostics?.currentRevision !== refreshResult.revision) {
-          throw new Error('The CV changed while export was being prepared. Wait for the latest preview to finish, then export again.');
+        if (!refreshResult?.revision || !outputState || outputState.revision !== refreshResult.revision) {
+          throw new Error('The preview refresh did not return one complete, revision-consistent result. Wait for the preview to finish, then export again.');
         }
         if (!semanticContract || semanticContract.status !== 'ready' ||
-            outputState?.revision !== refreshResult.revision ||
             outputState?.pageSequenceSource !== 'canonical-semantic-page-model') {
-          const diagnostics = refreshResult?.diagnostics || currentDiagnostics;
+          const diagnostics = refreshResult?.diagnostics || null;
           const details = [
             outputState?.semanticMeasurementDiagnostic?.message,
             ...(outputState?.semanticModelDiagnostics || []).map(item => item?.code + ': ' + item?.message),
