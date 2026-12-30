@@ -13,12 +13,11 @@ test('V2 export awaits a fresh preview revision before reading the canonical pag
   const contract = handler.indexOf('refreshResult?.semanticOutputContract');
   assert.ok(refresh >= 0, 'export must await preview recomposition');
   assert.ok(contract > refresh, 'export must consume the contract returned by the completed refresh');
+  assert.match(handler, /diagnostics\?\.currentRevision !== candidate\.revision/);
   assert.match(handler, /refreshResult\?\.outputState/);
-  assert.match(handler, /diagnostics\\?\\.currentRevision !== candidate\\.revision/);
   assert.match(handler, /refreshResult\?\.stale/);
 });
 
-test('V2 export reports semantic model and composition diagnostics instead of a generic refresh message', () => {
   const handlerStart = builder.indexOf("document.querySelector('#print-btn').addEventListener");
   const handlerEnd = builder.indexOf("const initialActive =", handlerStart);
   const handler = builder.slice(handlerStart, handlerEnd);
