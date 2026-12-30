@@ -15,7 +15,7 @@ test('preview composition is serialized through one refresh worker', () => {
 });
 
 test('concurrent editor and export requests join the same refresh promise', () => {
-  assert.ok(preview.includes('if (!refreshInFlight) {'));
+  assert.ok(preview.includes('if (!refreshInFlight) refreshInFlight = drainRefreshRequests();'));
   assert.ok(preview.includes('return refreshInFlight'));
   assert.ok(preview.includes('refreshRequestVersion += 1'));
   assert.ok(preview.includes('async function drainRefreshRequests()'));
