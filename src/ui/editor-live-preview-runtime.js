@@ -45,6 +45,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   const workspaceEngine = getV2PreviewWorkspaceEngine(root);
   let latestSemanticOutputContract = null;
   let latestPreviewOutput = null;
+  let latestSemanticFailure = null;
   let destroyed = false;
 
   function scheduleFit() {
@@ -90,6 +91,8 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     // Never let an export consume a contract from an earlier document revision.
     latestSemanticOutputContract = null;
     latestPreviewOutput = null;
+    latestSemanticFailure = null;
+    root.removeAttribute('data-v2-semantic-output-diagnostics');
     const session = surface.getState().session;
     const targetedCV = session?.application?.targetedCV;
     const templateId = options.templateId || targetedCV?.configuration?.template?.id;
@@ -144,7 +147,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     } catch (error) {
       semanticMeasurementDiagnostic = Object.freeze({
         code: 'NATIVE_SEMANTIC_MEASUREMENT_FAILED',
-        severity: 'warning',
+        severity: 'error',
         message: String(error?.message || error)
       });
     }
@@ -229,6 +232,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
 
     inlineBinding = bindPreviewInlineEditing(root, surface);
     latestPreviewOutput = Object.freeze({
+      revision: token,
       templateId,
       templateVersion: template.version,
       pageCount: mountedPages.pageCount ?? pagination?.pageCount ?? 0,
@@ -242,6 +246,18 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       semanticSequenceDiagnostics: semanticPreviewSequence.diagnostics || Object.freeze([]),
       semanticMeasurement: semanticPageModel?.measurement || null
     });
+    latestSemanticFailure = Object.freeze({
+      revision: token,
+      templateId,
+      status: semanticPreviewSequence.status,
+      pageSequenceSource: latestPreviewOutput.pageSequenceSource,
+      semanticPageModelStatus: latestPreviewOutput.semanticPageModelStatus,
+      semanticMeasurementDiagnostic,
+      semanticModelDiagnostics: latestPreviewOutput.semanticModelDiagnostics,
+      semanticSequenceDiagnostics: latestPreviewOutput.semanticSequenceDiagnostics,
+      pageCount: latestPreviewOutput.pageCount
+    });
+    root.setAttribute('data-v2-semantic-output-diagnostics', JSON.stringify(latestSemanticFailure));
     return Object.freeze({
       version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
       stale: false,
@@ -271,6 +287,21 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     },
     getOutputState() {
       return destroyed ? null : latestPreviewOutput;
+    },
+    getDiagnostics() {
+      if (destroyed) return null;
+      return Object.freeze({
+        currentRevision: revision,
+        completedRevision: latestPreviewOutput?.revision ?? null,
+        pending: Boolean(latestPreviewOutput && latestPreviewOutput.revision !== revision),
+        output: latestSemanticFailure,
+        contractReady: latestSemanticOutputContract?.status === 'ready',
+        consumerSupport: Object.freeze({
+          preview: Boolean(latestSemanticOutputContract?.supports?.('preview')),
+          print: Boolean(latestSemanticOutputContract?.supports?.('print')),
+          pdf: Boolean(latestSemanticOutputContract?.supports?.('pdf'))
+        })
+      });
     },
     destroy() {
       if (destroyed) return;
