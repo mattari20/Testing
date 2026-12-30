@@ -33,7 +33,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
 
   let revision = 0;
   let refreshInFlight = null;
-  let refreshRequested = false;
+  let refreshRequestVersion = 0;
   let inlineBinding = null;
   let resizeObserver = null;
   let resizeTarget = null;
@@ -323,22 +323,28 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   // refresh concurrently; they must join one worker instead of invalidating
   // one another's revision tokens. Requests received during composition mark
   // the worker dirty and cause one coalesced follow-up composition.
+  async function drainRefreshRequests() {
+    let completedRequestVersion = 0;
+    let result = { stale: true };
+    try {
+      // A request arriving during composition increments the version. Keep the
+      // shared promise pending until every request observed before the atomic
+      // completion boundary has been composed. No finally-time restart can
+      // race the caller and publish a newer revision after its result resolves.
+      while (!destroyed && completedRequestVersion < refreshRequestVersion) {
+        completedRequestVersion = refreshRequestVersion;
+        result = await performRefresh();
+      }
+      return destroyed ? { stale: true } : result;
+    } finally {
+      refreshInFlight = null;
+    }
+  }
+
   function refresh() {
     if (destroyed) return Promise.resolve({ stale: true });
-    refreshRequested = true;
-    if (!refreshInFlight) {
-      refreshInFlight = (async () => {
-        let result = { stale: true };
-        while (refreshRequested && !destroyed) {
-          refreshRequested = false;
-          result = await performRefresh();
-        }
-        return destroyed ? { stale: true } : result;
-      })().finally(() => {
-        refreshInFlight = null;
-        if (refreshRequested && !destroyed) refresh().catch(() => {});
-      });
-    }
+    refreshRequestVersion += 1;
+    if (!refreshInFlight) refreshInFlight = drainRefreshRequests();
     return refreshInFlight;
   }
 
