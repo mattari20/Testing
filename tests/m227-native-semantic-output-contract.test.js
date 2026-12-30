@@ -69,7 +69,7 @@ test('preview, print and PDF views share one canonical page sequence and model i
   }
 });
 
-test('unsupported partial native fragments return an explicit safe fallback', async () => {
+test('supported partial native fragments compose into the canonical output contract', async () => {
   const { browser, page } = await openFixture();
   try {
     const result = await page.evaluate(() => {
@@ -84,10 +84,10 @@ test('unsupported partial native fragments return an explicit safe fallback', as
       const contract = window.__createOutput({ model, renderedRoot: root, document });
       return { status: contract.status, pageCount: contract.pageCount, codes: contract.diagnostics.map(item => item.code) };
     });
-    assert.equal(result.status, 'fallback-required');
-    assert.equal(result.pageCount, 0);
-    assert.ok(result.codes.includes('PARTIAL_NATIVE_BLOCK_UNSUPPORTED'));
-    assert.ok(result.codes.includes('SEMANTIC_OUTPUT_COMPOSITION_INCOMPLETE'));
+    assert.equal(result.status, 'ready');
+    assert.equal(result.pageCount, 1);
+    assert.ok(!result.codes.includes('PARTIAL_NATIVE_BLOCK_UNSUPPORTED'));
+    assert.ok(!result.codes.includes('SEMANTIC_OUTPUT_COMPOSITION_INCOMPLETE'));
   } finally {
     await browser.close();
   }
