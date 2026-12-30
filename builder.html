@@ -952,23 +952,33 @@
         // and editor-triggered rebuilds are asynchronous; reading the contract
         // immediately can otherwise observe the pending/null state.
         let refreshResult = null;
-        for (let attempt = 0; attempt < 4; attempt += 1) {
-          refreshResult = await previewRuntime.refresh();
-          if (!refreshResult?.stale) break;
+        let currentDiagnostics = null;
+        // A refresh can be superseded by a command-triggered refresh that was
+        // already in flight (for example during workspace startup/recovery).
+        // Retry until the returned immutable result is the current completed
+        // revision. Do not reject the first superseded attempt as an export error.
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          const candidate = await previewRuntime.refresh();
+          if (candidate?.stale || !candidate?.revision) continue;
+          const diagnostics = previewRuntime.getDiagnostics?.();
+          if (diagnostics?.currentRevision !== candidate.revision ||
+              candidate.outputState?.revision !== candidate.revision) {
+            await Promise.resolve();
+            continue;
+          }
+          refreshResult = candidate;
+          currentDiagnostics = diagnostics;
+          break;
         }
-        if (refreshResult?.stale) {
-          throw new Error('The CV changed while its preview was being prepared. Wait for the preview to finish, then export again.');
+        if (!refreshResult) {
+          throw new Error('The preview is still updating. Wait for the CV preview to settle, then try exporting again.');
         }
 
         // Consume the contract and output state returned together by this
-        // exact completed refresh. Separate "latest" getters can be cleared by
-        // another editor-triggered refresh between two reads.
-        const semanticContract = refreshResult?.semanticOutputContract || null;
-        const outputState = refreshResult?.outputState || null;
-        const currentDiagnostics = previewRuntime.getDiagnostics?.();
-        if (!refreshResult?.revision || currentDiagnostics?.currentRevision !== refreshResult.revision) {
-          throw new Error('The CV changed while export was being prepared. Wait for the latest preview to finish, then export again.');
-        }
+        // exact completed refresh. No separate mutable getter reads are used
+        // for the contract or output state after this stability check.
+        const semanticContract = refreshResult.semanticOutputContract || null;
+        const outputState = refreshResult.outputState || null;
         if (!semanticContract || semanticContract.status !== 'ready' ||
             outputState?.revision !== refreshResult.revision ||
             outputState?.pageSequenceSource !== 'canonical-semantic-page-model') {
