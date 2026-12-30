@@ -83,6 +83,8 @@ jobs:
         run: npm run test:m245
       - name: V2 canonical preview readiness before export
         run: npm run test:m269
+      - name: V2 semantic preview single-owner refresh regression
+        run: npm run test:m270
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
