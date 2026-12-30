@@ -296,6 +296,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     publishSemanticDiagnostics(latestSemanticFailure);
     return Object.freeze({
       version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
+      revision: token,
       stale: false,
       templateId,
       templateVersion: template.version,
@@ -307,6 +308,11 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       semanticOutputContractStatus: semanticPreviewSequence.status,
       semanticPageModel,
       semanticMeasurementDiagnostic,
+      // Return the exact immutable contract and diagnostics produced by this
+      // completed revision. Export must not re-read mutable "latest" getters.
+      semanticOutputContract: latestSemanticOutputContract,
+      outputState: latestPreviewOutput,
+      diagnostics: latestSemanticFailure,
       rendered
     });
   }

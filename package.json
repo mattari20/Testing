@@ -407,6 +407,7 @@
     "test:export-protection": "npm run test:m229 && npm run test:m230 && npm run test:m231 && npm run test:m232 && npm run test:m233 && npm run test:m234 && npm run test:m235 && npm run test:m236 && npm run test:m237 && npm run test:m245",
     "test:m246": "node --test tests/m246-final-release-gate-acceptance.test.js",
     "test:m269": "node --test tests/m269-v2-canonical-export-readiness.test.js",
-    "test:m270": "node --test tests/m270-v2-semantic-preview-refresh-ownership.test.js"
+    "test:m270": "node --test tests/m270-v2-semantic-preview-refresh-ownership.test.js",
+    "test:m271": "node --test tests/m271-v2-atomic-semantic-export-result.test.js"
   }
 }
