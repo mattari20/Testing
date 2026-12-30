@@ -14,7 +14,7 @@ test('V2 export awaits a fresh preview revision before reading the canonical pag
   assert.ok(refresh >= 0, 'export must await preview recomposition');
   assert.ok(contract > refresh, 'export must consume the contract returned by the completed refresh');
   assert.match(handler, /refreshResult\?\.outputState/);
-  assert.match(handler, /currentDiagnostics\?\.currentRevision !== refreshResult\.revision/);
+  assert.match(handler, /diagnostics\\?\\.currentRevision !== candidate\\.revision/);
   assert.match(handler, /refreshResult\?\.stale/);
 });
 
