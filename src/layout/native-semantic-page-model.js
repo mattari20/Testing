@@ -19,7 +19,7 @@ export async function createNativeSemanticPageModel(input = {}) {
   await waitForNativeTemplateAssets(root);
   const extraction = extractNativeTemplateSemanticBlocks(root, {
     templateId: input.template?.id || null,
-    allowMeasuredChildSplits: input.allowMeasuredChildSplits === true
+    allowMeasuredChildSplits: input.allowMeasuredChildSplits !== false
   });
   if (!extraction.blockCount || !extraction.columns.length) {
     return Object.freeze({
