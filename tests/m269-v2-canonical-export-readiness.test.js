@@ -4,20 +4,22 @@ import { readFile } from 'node:fs/promises';
 
 const builder = await readFile(new URL('../builder.html', import.meta.url), 'utf8');
 
-test('V2 export awaits a fresh preview revision before reading the canonical page contract', () => {
+test('V2 export retries until it receives a stable completed preview revision', () => {
   const handlerStart = builder.indexOf("document.querySelector('#print-btn').addEventListener");
   const handlerEnd = builder.indexOf("const initialActive =", handlerStart);
   assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'production export handler must exist');
   const handler = builder.slice(handlerStart, handlerEnd);
   const refresh = handler.indexOf('await previewRuntime.refresh()');
-  const contract = handler.indexOf('refreshResult?.semanticOutputContract');
+  const contract = handler.indexOf('refreshResult.semanticOutputContract');
   assert.ok(refresh >= 0, 'export must await preview recomposition');
-  assert.ok(contract > refresh, 'export must consume the contract returned by the completed refresh');
+  assert.ok(contract > refresh, 'export must consume the completed refresh contract');
   assert.match(handler, /diagnostics\?\.currentRevision !== candidate\.revision/);
-  assert.match(handler, /refreshResult\?\.outputState/);
-  assert.match(handler, /refreshResult\?\.stale/);
+  assert.match(handler, /candidate\.outputState\?\.revision !== candidate\.revision/);
+  assert.match(handler, /attempt < 8/);
+  assert.match(handler, /preview is still updating/);
 });
 
+test('V2 export reports semantic model and composition diagnostics', () => {
   const handlerStart = builder.indexOf("document.querySelector('#print-btn').addEventListener");
   const handlerEnd = builder.indexOf("const initialActive =", handlerStart);
   const handler = builder.slice(handlerStart, handlerEnd);
@@ -27,7 +29,7 @@ test('V2 export awaits a fresh preview revision before reading the canonical pag
   assert.match(handler, /Canonical semantic preview is not ready/);
 });
 
-test('V2 export retains the canonical source and consumer page-count integrity guards', () => {
+test('V2 export retains canonical source and consumer page-count integrity guards', () => {
   const handlerStart = builder.indexOf("document.querySelector('#print-btn').addEventListener");
   const handlerEnd = builder.indexOf("const initialActive =", handlerStart);
   const handler = builder.slice(handlerStart, handlerEnd);
