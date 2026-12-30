@@ -17,6 +17,9 @@ test('export consumes one refresh result rather than separately reading mutable 
 });
 
 test('export retries superseded preview revisions and only accepts a stable completed result', () => {
-  assert.match(builder, /currentDiagnostics\?\.currentRevision !== refreshResult\.revision/);
+  assert.match(builder, /diagnostics\\?\\.currentRevision !== candidate\\.revision/);
+  assert.match(builder, /candidate\\.outputState\\?\\.revision !== candidate\\.revision/);
+  assert.match(builder, /attempt < 8/);
+  assert.match(builder, /preview is still updating/);
   assert.match(builder, /outputState\?\.revision !== refreshResult\.revision/);
 });
