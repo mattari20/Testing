@@ -32,9 +32,9 @@ test('composes page-specific native clones and preserves native header', async (
   assert.equal(result.status,'ready'); assert.deepEqual(result.ids,[['a'],['b']]); assert.deepEqual(result.headers,['Native header','Native header']);
  } finally {await browser.close();}
 });
-test('rejects partial fragments instead of clipping native source markup',()=>{
+test('fails closed when a partial fragment source node cannot be resolved',()=>{
  const model={status:'ready',pageCount:1,pages:[{index:1,geometry:{width:793.7,height:1122.5,margins:{top:48,right:48,bottom:48,left:48}},columns:[{fragments:[{blockId:'x',sourceStart:0,sourceEnd:40,height:40,source:{id:'x',height:100,geometry:{x:0,y:0,width:100,height:100},sourcePath:[0]}}]}]}]};
  const root={cloneNode(){return this;}}; const doc={createElement(){return {};}};
  const result=composeNativeSemanticPageFragments(model,root,doc);
- assert.equal(result.status,'fallback-required'); assert.equal(result.diagnostics[0].code,'PARTIAL_NATIVE_BLOCK_UNSUPPORTED');
+ assert.equal(result.status,'fallback-required'); assert.equal(result.diagnostics[0].code,'NATIVE_SOURCE_NODE_OR_GEOMETRY_NOT_FOUND');
 });
