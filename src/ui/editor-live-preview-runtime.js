@@ -48,6 +48,22 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   let latestSemanticFailure = null;
   let destroyed = false;
 
+  function publishSemanticDiagnostics(payload) {
+    const serialized = JSON.stringify(payload);
+    const targets = new Set([root]);
+    const editorRoot = root.closest?.('[data-v2-editor-root]');
+    if (editorRoot) targets.add(editorRoot);
+    if (root.matches?.('[data-v2-editor-preview-root]')) targets.add(root);
+    const previewRoot = root.closest?.('[data-v2-editor-preview-root]');
+    if (previewRoot) targets.add(previewRoot);
+    if (editorRoot) {
+      editorRoot.querySelectorAll?.('[data-v2-editor-preview-root]').forEach(node => targets.add(node));
+    }
+    for (const target of targets) {
+      target.setAttribute('data-v2-semantic-output-diagnostics', serialized);
+    }
+  }
+
   function scheduleFit() {
     if (destroyed) return;
     // A resize/visibility event can arrive while a previous two-frame fit is
@@ -92,7 +108,14 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     latestSemanticOutputContract = null;
     latestPreviewOutput = null;
     latestSemanticFailure = null;
-    root.removeAttribute('data-v2-semantic-output-diagnostics');
+    publishSemanticDiagnostics(Object.freeze({
+      revision: token,
+      status: 'pending',
+      stage: 'refresh-start',
+      pageSequenceSource: null,
+      pageCount: 0,
+      diagnostics: Object.freeze([])
+    }));
     const session = surface.getState().session;
     const targetedCV = session?.application?.targetedCV;
     const templateId = options.templateId || targetedCV?.configuration?.template?.id;
@@ -100,7 +123,16 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     const template = getNativeV2Template(templateId);
     if (!template) throw new Error('Native V2 template not found: ' + templateId);
 
-    const descriptor = await loadNativeTemplateSource(templateId, { fetcher });
+    let descriptor;
+    try {
+      descriptor = await loadNativeTemplateSource(templateId, { fetcher });
+    } catch (error) {
+      if (token === revision && !destroyed) publishSemanticDiagnostics(Object.freeze({
+        revision: token, status: 'failed', stage: 'template-source-load',
+        templateId, error: String(error?.message || error), diagnostics: Object.freeze([])
+      }));
+      throw error;
+    }
     if (destroyed || token !== revision) return { stale: true };
     const snapshot = createApplicationSnapshot(session.application);
     const definition = createNativeRenderDefinition({
@@ -257,7 +289,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       semanticSequenceDiagnostics: latestPreviewOutput.semanticSequenceDiagnostics,
       pageCount: latestPreviewOutput.pageCount
     });
-    root.setAttribute('data-v2-semantic-output-diagnostics', JSON.stringify(latestSemanticFailure));
+    publishSemanticDiagnostics(latestSemanticFailure);
     return Object.freeze({
       version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
       stale: false,
