@@ -960,11 +960,19 @@
           throw new Error('The CV changed while its preview was being prepared. Wait for the preview to finish, then export again.');
         }
 
-        const semanticContract = previewRuntime.getSemanticOutputContract?.() || null;
-        const outputState = previewRuntime.getOutputState?.() || null;
+        // Consume the contract and output state returned together by this
+        // exact completed refresh. Separate "latest" getters can be cleared by
+        // another editor-triggered refresh between two reads.
+        const semanticContract = refreshResult?.semanticOutputContract || null;
+        const outputState = refreshResult?.outputState || null;
+        const currentDiagnostics = previewRuntime.getDiagnostics?.();
+        if (!refreshResult?.revision || currentDiagnostics?.currentRevision !== refreshResult.revision) {
+          throw new Error('The CV changed while export was being prepared. Wait for the latest preview to finish, then export again.');
+        }
         if (!semanticContract || semanticContract.status !== 'ready' ||
+            outputState?.revision !== refreshResult.revision ||
             outputState?.pageSequenceSource !== 'canonical-semantic-page-model') {
-          const diagnostics = previewRuntime.getDiagnostics?.();
+          const diagnostics = refreshResult?.diagnostics || currentDiagnostics;
           const details = [
             outputState?.semanticMeasurementDiagnostic?.message,
             ...(outputState?.semanticModelDiagnostics || []).map(item => item?.code + ': ' + item?.message),
