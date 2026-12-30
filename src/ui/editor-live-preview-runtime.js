@@ -32,6 +32,8 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   if (typeof fetcher !== 'function') throw new Error('A fetch implementation is required.');
 
   let revision = 0;
+  let refreshInFlight = null;
+  let refreshRequested = false;
   let inlineBinding = null;
   let resizeObserver = null;
   let resizeTarget = null;
@@ -106,7 +108,7 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     return stage;
   }
 
-  async function refresh() {
+  async function performRefresh() {
     const token = ++revision;
     // Never let an export consume a contract from an earlier document revision.
     latestSemanticOutputContract = null;
@@ -315,6 +317,29 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       diagnostics: latestSemanticFailure,
       rendered
     });
+  }
+
+  // Serialize preview composition. Editor commands and export may request a
+  // refresh concurrently; they must join one worker instead of invalidating
+  // one another's revision tokens. Requests received during composition mark
+  // the worker dirty and cause one coalesced follow-up composition.
+  function refresh() {
+    if (destroyed) return Promise.resolve({ stale: true });
+    refreshRequested = true;
+    if (!refreshInFlight) {
+      refreshInFlight = (async () => {
+        let result = { stale: true };
+        while (refreshRequested && !destroyed) {
+          refreshRequested = false;
+          result = await performRefresh();
+        }
+        return destroyed ? { stale: true } : result;
+      })().finally(() => {
+        refreshInFlight = null;
+        if (refreshRequested && !destroyed) refresh().catch(() => {});
+      });
+    }
+    return refreshInFlight;
   }
 
   const unsubscribe = surface.subscribe((state, command) => {
