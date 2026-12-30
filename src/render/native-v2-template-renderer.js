@@ -1216,7 +1216,7 @@ function applyIdentityExtras(root,snapshot){
     const binding=String(el.getAttribute('data-v2-value')||'');
     bound.add(binding.slice('identity.'.length));
   });
-  const excluded=new Set(['fullName','jobTitle','email','phone']);
+  const excluded=new Set(['fullName','name','jobTitle','job','email','phone','mobile','contactNumber']);
   const keys=[...new Set([...configured,...Object.keys(identity)])].filter(key=>!excluded.has(String(key)) && !(isT01 && String(key)==='location'));
   const labelForKey=key=>{
     const labels={location:'Location',dateOfBirth:'Date of Birth',cnic:'CNIC',religion:'Religion',nationality:'Nationality',gender:'Gender',maritalStatus:'Marital Status',website:'Website',linkedin:'LinkedIn',whatsapp:'WhatsApp'};
