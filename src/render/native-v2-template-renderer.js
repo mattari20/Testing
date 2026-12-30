@@ -384,6 +384,18 @@ function applyRepeats(root, snapshot) {
       const cloneNode = prototype.cloneNode(true);
       cloneNode.setAttribute('data-v2-preview-entry-id', String(entry.id || ''));
       cloneNode.setAttribute('data-v2-preview-section-type', String(sectionType));
+      // Repeated entries become independent semantic layout blocks after the
+      // repeat prototype is expanded. Preserve stable entry identity so the
+      // canonical page model measures the actual content rather than only its
+      // section heading.
+      cloneNode.setAttribute('data-v2-layout-block', '');
+      cloneNode.setAttribute(
+        'data-v2-layout-block-id',
+        'v2-' + String(sectionType) + '-entry-' + String(entry.id || entries.indexOf(record) + 1)
+      );
+      cloneNode.setAttribute('data-v2-layout-kind', String(sectionType) + '-entry');
+      cloneNode.setAttribute('data-v2-section', String(sectionType));
+      cloneNode.setAttribute('data-v2-entry-id', String(entry.id || ''));
       if (sectionType === 'skills' || sectionType === 'languages') {
         cloneNode.setAttribute('data-v2-skills-languages-item', sectionType);
         cloneNode.setAttribute('data-v2-skills-languages-entry-id', String(entry.id || ''));
