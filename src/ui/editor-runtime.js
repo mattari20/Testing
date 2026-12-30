@@ -2,7 +2,7 @@ import { mountEditorPage } from './editor-page-controller.js?v=20261006.2';
 import { bindEditorFields, bindEditorActions, bindEditorLifecycle } from './editor-dom-controller.js?v=20261222.5';
 import { renderEditorForm } from './editor-form-renderer.js?v=20261222.4';
 import { bindEditorReorder } from './editor-reorder-controller.js?v=20261006.2';
-import { createEditorLivePreviewRuntime } from './editor-live-preview-runtime.js?v=20261226.3';
+import { createEditorLivePreviewRuntime } from './editor-live-preview-runtime.js?v=20261230.1';
 import { createEditorPersistenceAdapter, createEditorRecoveryController } from '../storage/editor-persistence.js';
 import { createEditorLifecycleController } from '../application/editor-lifecycle-controller.js';
 import { createEditorCommand } from '../application/editor-command-contract.js';
@@ -254,8 +254,10 @@ export function mountV2EditorRuntime(root, input = {}) {
   repairIdentityLocation();
   render();
   lifecycleBinding = bindEditorLifecycle(root, lifecycleController);
-  const refreshPreview = () => previewRuntime?.refresh().catch(error => { console.error('[CV Builder V2] preview refresh failed:', error); });
-  refreshPreview();
+  // The live preview runtime owns all preview refreshes through its surface subscription.
+  // Keep only this one initial build here; a second editor-runtime subscription
+  // would launch competing revisions for the same command and invalidate exports.
+  previewRuntime?.refresh().catch(error => { console.error('[CV Builder V2] preview refresh failed:', error); });
 
   const rerenderTypes = new Set([
     'add-section','remove-section','set-section-title','add-field','remove-field','set-field-definition','set-theme-color','set-section-placement','set-list-style','set-rating-style','set-item-rating','set-entry-sort','add-identity-field','remove-identity-field',
@@ -267,7 +269,6 @@ export function mountV2EditorRuntime(root, input = {}) {
       && Object.keys(command?.payload?.values || {}).some(key => ['startDate','endDate','dates'].includes(String(key)));
     if (rerenderTypes.has(command?.type) || sortRelevantEntryUpdate) {
       render(command);
-      refreshPreview();
     }
   });
 
