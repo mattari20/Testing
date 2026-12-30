@@ -87,6 +87,8 @@ jobs:
         run: npm run test:m270
       - name: V2 atomic revision-bound semantic export result
         run: npm run test:m271
+      - name: V2 serialized preview refresh lifecycle
+        run: npm run test:m272
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
