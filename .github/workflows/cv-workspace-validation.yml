@@ -37,6 +37,8 @@ jobs:
         run: node --test tests/m238-preview-page-fit.test.js
       - name: Native V2 renderer validation
         run: npm run test:m14 && npm run test:m15
+      - name: Native V2 repeat-entry semantic marker regression
+        run: node --test tests/m16/native-v2-render-fixture.test.js
       - name: Semantic page engine foundation tests
         run: npm run test:m219
       - name: Native template semantic extraction tests
