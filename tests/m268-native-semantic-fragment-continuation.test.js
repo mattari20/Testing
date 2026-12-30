@@ -28,14 +28,6 @@ test('native composer preserves oversized semantic content as clipped continuati
     await page.addScriptTag({ content: adapterSource + '\\nwindow.__extract = extractNativeTemplateSemanticBlocks;' });
     await page.addScriptTag({ content: rendererSource + '\\nwindow.__compose = composeNativeSemanticPageFragments;' });
 
-    const result = await page.evaluate(() => {
-      const root = document.querySelector('#native');
-      const extraction = window.__extract(root, { allowMeasuredChildSplits: true });
-      const block = extraction.columns[0].blocks[0];
-      const layout = window.__layout(block);
-      return { block, layout };
-    }).catch(async () => null);
-
     // Build the canonical plan in Node using the measured browser block.
     const measured = await page.evaluate(() => {
       const root = document.querySelector('#native');
