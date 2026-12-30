@@ -1169,7 +1169,7 @@ function applyCustomSections(root, snapshot) {
       const sid=String(section.id||'');
       const target=String(placements[sid]||'left')==='right'?(sidebar||fallback):(main||fallback);
       if(!target)return;
-      const wrapper=root.ownerDocument.createElement('section'); wrapper.className='v2-custom-preview-section'; wrapper.setAttribute('data-v2-custom-section-id',sid);
+      const wrapper=root.ownerDocument.createElement('section'); wrapper.className='v2-custom-preview-section'; wrapper.setAttribute('data-v2-custom-section-id',sid); wrapper.setAttribute('data-v2-layout-block',''); wrapper.setAttribute('data-v2-layout-block-id','v2-custom-'+sid); wrapper.setAttribute('data-v2-layout-kind','custom-section'); wrapper.setAttribute('data-v2-section','custom');
       const heading=root.ownerDocument.createElement('div'); heading.className='v2-custom-preview-heading'; heading.textContent=String(section.title||'New Section'); wrapper.appendChild(heading);
       for(const field of Array.isArray(section.fields)?section.fields:[]){
         if(field?.visibility===false)continue;
@@ -1258,6 +1258,10 @@ function applyIdentityExtras(root,snapshot){
           personalGroup=root.ownerDocument.createElement('div');
           personalGroup.className='contact-info t06-personal-info';
           personalGroup.setAttribute('data-v2-t06-personal-info','');
+          personalGroup.setAttribute('data-v2-layout-block','');
+          personalGroup.setAttribute('data-v2-layout-block-id','v2-identity-personal-information');
+          personalGroup.setAttribute('data-v2-layout-kind','personal-information');
+          personalGroup.setAttribute('data-v2-section','identity');
           const heading=root.ownerDocument.createElement('div');
           heading.className='section-label';
           const headingIcon=root.ownerDocument.createElement('i');
@@ -1309,7 +1313,7 @@ function applyIdentityExtras(root,snapshot){
   const sidebar=root.querySelector('.cv-sidebar, aside, [data-v2-column="right"]');
   const main=root.querySelector('.cv-main, main, [data-v2-column="left"]');
   const target=sidebar||main||root;
-  const wrapper=root.ownerDocument.createElement('section'); wrapper.className='v2-identity-extra-section';
+  const wrapper=root.ownerDocument.createElement('section'); wrapper.className='v2-identity-extra-section'; wrapper.setAttribute('data-v2-layout-block',''); wrapper.setAttribute('data-v2-layout-block-id','v2-identity-personal-information'); wrapper.setAttribute('data-v2-layout-kind','personal-information'); wrapper.setAttribute('data-v2-section','identity');
   const heading=root.ownerDocument.createElement('div'); heading.className='v2-identity-extra-heading'; heading.textContent='Personal Information';
   wrapper.appendChild(heading); missing.forEach(key=>wrapper.appendChild(makeRow(key)));
   const firstSection=[...target.children].find(el=>el.hasAttribute?.('data-v2-section'));
