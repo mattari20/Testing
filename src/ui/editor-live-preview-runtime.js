@@ -355,6 +355,9 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   return Object.freeze({
     version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
     refresh,
+    isDestroyed() {
+      return destroyed;
+    },
     getSemanticOutputContract() {
       return destroyed ? null : latestSemanticOutputContract;
     },
