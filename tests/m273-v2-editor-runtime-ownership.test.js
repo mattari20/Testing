@@ -49,7 +49,9 @@ test('one active V2 runtime owns an editor root', () => {
 test('runtime teardown is idempotent and releases root ownership', () => {
   const root = createRoot();
   const first = mountV2EditorRuntime(root);
+  assert.equal(first.signal?.aborted, false);
   first.destroy();
+  assert.equal(first.signal?.aborted, true);
   assert.equal(first.isDestroyed(), true);
   assert.doesNotThrow(() => first.destroy());
 
