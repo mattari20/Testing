@@ -5,6 +5,36 @@
  * lifecycle. It retains the isolated iframe + browser print path and does not
  * call the mobile html2canvas/jsPDF pipeline.
  */
+
+function createAbortError() {
+  const error = new Error('Export was cancelled because the editor runtime was closed.');
+  error.name = 'AbortError';
+  return error;
+}
+
+function throwIfAborted(signal) {
+  if (signal?.aborted) throw createAbortError();
+}
+
+function awaitWithAbort(value, signal) {
+  throwIfAborted(signal);
+  if (!signal) return Promise.resolve(value);
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener('abort', onAbort);
+      reject(createAbortError());
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    Promise.resolve(value).then(result => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(result);
+    }, error => {
+      signal.removeEventListener('abort', onAbort);
+      reject(error);
+    });
+  });
+}
+
 function assertPageView(view) {
   if (!view || view.consumer !== 'print' || !view.model || !Array.isArray(view.pages) ||
       view.pageCount !== view.model.pageCount || view.pages.length !== view.pageCount || view.pageCount < 1) {
@@ -27,19 +57,25 @@ function collectStyles(doc) {
   return rules.join('\n');
 }
 
-function waitForFrame(frame, timeoutMs = 15000) {
+function waitForFrame(frame, timeoutMs = 15000, signal = null) {
   const win = frame.contentWindow;
   const doc = frame.contentDocument;
   const bounded = (promise, label) => new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (error, value) => {
+      if (settled) return;
+      settled = true;
+      globalThis.clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      if (error) reject(error);
+      else resolve(value);
+    };
+    const onAbort = () => finish(createAbortError());
     const timer = globalThis.setTimeout(
-      () => reject(new Error('Print export timed out while waiting for ' + label + '.')), timeoutMs);
-    Promise.resolve(promise).then(value => {
-      globalThis.clearTimeout(timer);
-      resolve(value);
-    }, error => {
-      globalThis.clearTimeout(timer);
-      reject(error);
-    });
+      () => finish(new Error('Print export timed out while waiting for ' + label + '.')), timeoutMs);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    if (signal?.aborted) onAbort();
+    Promise.resolve(promise).then(value => finish(null, value), error => finish(error));
   });
   const imageReady = image => bounded((async () => {
     if (!image.complete) {
@@ -57,7 +93,7 @@ function waitForFrame(frame, timeoutMs = 15000) {
   return Promise.all([
     bounded(Promise.resolve(fontsReady), 'fonts'),
     ...Array.from(doc.images || []).map(imageReady)
-  ]).then(() => new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve))));
+  ]).then(() => awaitWithAbort(new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve))), signal));
 }
 
 function escapeAttribute(value) {
@@ -70,6 +106,7 @@ function cleanName(name) {
 }
 
 export async function printV2Desktop(view, options = {}) {
+  throwIfAborted(options.signal);
   assertPageView(view);
   const doc = options.document || globalThis.document;
   if (!doc?.body) throw new Error('A browser document is required for desktop print.');
@@ -114,11 +151,13 @@ export async function printV2Desktop(view, options = {}) {
       '[data-v2-desktop-print-page]:last-child{break-after:auto;page-break-after:auto}' +
       '</style></head><body>' + pages + '</body></html>');
     frameDoc.close();
-    await waitForFrame(frame, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000);
+    await waitForFrame(frame, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000, options.signal);
+    throwIfAborted(options.signal);
     const printWindow = frame.contentWindow;
     printWindow.addEventListener('afterprint', cleanup, { once: true });
     // Start the fallback before print() because some browser shims emit afterprint synchronously.
     fallbackTimer = globalThis.setTimeout(cleanup, 30000);
+    throwIfAborted(options.signal);
     printWindow.focus();
     printWindow.print();
     return Object.freeze({ status: 'print-dialog-opened', engine: 'v2-desktop-browser-print', pageCount: view.pageCount });
