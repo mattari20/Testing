@@ -17,8 +17,8 @@ const runtimeByRoot = new WeakMap();
 export function mountV2EditorRuntime(root, input = {}) {
   if (!root) throw new Error('Editor root is required.');
   const existingRuntime = runtimeByRoot.get(root);
-  if (existingRuntime && !existingRuntime.isDestroyed()) {
-    throw new Error('A CV Builder V2 runtime is already mounted on this editor root. Destroy the existing runtime before mounting another.');
+  if (existingRuntime) {
+    throw new Error('A CV Builder V2 runtime is already mounted or still tearing down on this editor root. Destroy it completely before mounting another.');
   }
   const mounted = mountEditorPage(root, { ...input, bindDom:false });
   let fieldBinding = null;
@@ -305,27 +305,48 @@ export function mountV2EditorRuntime(root, input = {}) {
     },
     destroy() {
       if (destroyed) return;
+      // Teardown is best-effort across every owned resource. In particular, a
+      // failed final persistence flush must not prevent listener, observer,
+      // subscription, preview, and mounted-surface cleanup.
       destroyed = true;
-      recoveryController?.flush();
-      sessionGuard.destroy();
-      lifecycleController.destroy();
-      recoveryController?.destroy();
-      fieldBinding?.destroy();
-      actionBinding?.destroy();
-      root.removeEventListener('pointerdown', captureViewportPointerDown, true);
-      root.removeEventListener('pointerdown', tracePointerDown, true);
-      root.removeEventListener('pointerup', tracePointerUp, true);
-      root.removeEventListener('click', traceClick, true);
-      root.ownerDocument?.defaultView?.removeEventListener('scroll', traceScroll);
-      reorderBinding?.destroy();
-      lifecycleBinding?.destroy();
-      previewRuntime?.destroy();
-      if (documentElement?.style) documentElement.style.overflowAnchor = previousOverflowAnchor;
-      if (root.style) root.style.overflowAnchor = previousRootOverflowAnchor;
-      if (editorForm?.style) editorForm.style.overflowAnchor = previousFormOverflowAnchor;
-      unsubscribe();
-      mounted.destroy();
-      if (runtimeByRoot.get(root) === runtime) runtimeByRoot.delete(root);
+      const cleanupErrors = [];
+      const attemptCleanup = cleanup => {
+        try {
+          cleanup();
+        } catch (error) {
+          cleanupErrors.push(error);
+        }
+      };
+      attemptCleanup(() => recoveryController?.flush());
+      attemptCleanup(() => sessionGuard.destroy());
+      attemptCleanup(() => lifecycleController.destroy());
+      attemptCleanup(() => recoveryController?.destroy());
+      attemptCleanup(() => fieldBinding?.destroy());
+      attemptCleanup(() => actionBinding?.destroy());
+      attemptCleanup(() => root.removeEventListener('pointerdown', captureViewportPointerDown, true));
+      attemptCleanup(() => root.removeEventListener('pointerdown', tracePointerDown, true));
+      attemptCleanup(() => root.removeEventListener('pointerup', tracePointerUp, true));
+      attemptCleanup(() => root.removeEventListener('click', traceClick, true));
+      attemptCleanup(() => root.ownerDocument?.defaultView?.removeEventListener('scroll', traceScroll));
+      attemptCleanup(() => reorderBinding?.destroy());
+      attemptCleanup(() => lifecycleBinding?.destroy());
+      attemptCleanup(() => previewRuntime?.destroy());
+      attemptCleanup(() => {
+        if (documentElement?.style) documentElement.style.overflowAnchor = previousOverflowAnchor;
+        if (root.style) root.style.overflowAnchor = previousRootOverflowAnchor;
+        if (editorForm?.style) editorForm.style.overflowAnchor = previousFormOverflowAnchor;
+      });
+      attemptCleanup(() => unsubscribe());
+      attemptCleanup(() => mounted.destroy());
+      // Keep root ownership until every teardown operation has been attempted;
+      // a re-entrant mount during cleanup must not create a competing runtime.
+      attemptCleanup(() => {
+        if (runtimeByRoot.get(root) === runtime) runtimeByRoot.delete(root);
+      });
+      if (cleanupErrors.length === 1) throw cleanupErrors[0];
+      if (cleanupErrors.length > 1) {
+        throw new AggregateError(cleanupErrors, 'CV Builder V2 runtime teardown encountered multiple errors.');
+      }
     }
   });
   runtimeByRoot.set(root, runtime);
