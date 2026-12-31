@@ -41,7 +41,7 @@ test('one active V2 runtime owns an editor root', () => {
   const first = mountV2EditorRuntime(root);
   assert.throws(
     () => mountV2EditorRuntime(root),
-    /already mounted on this editor root/
+    /already mounted or still tearing down on this editor root/
   );
   first.destroy();
 });
