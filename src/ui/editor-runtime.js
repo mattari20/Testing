@@ -26,6 +26,7 @@ export function mountV2EditorRuntime(root, input = {}) {
   let reorderBinding = null;
   let lifecycleBinding = null;
   let destroyed = false;
+  const lifecycleAbortController = typeof AbortController === 'function' ? new AbortController() : null;
   const previewRoot = input.preview === true ? root.querySelector('[data-v2-editor-preview-root]') : null;
   const previewRuntime = previewRoot
     ? createEditorLivePreviewRuntime(mounted.surface, previewRoot, input.previewOptions || {})
@@ -287,6 +288,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     },
     tools: {},
     previewRuntime,
+    signal: lifecycleAbortController?.signal || null,
     persistence: recoveryController,
     lifecycle: lifecycleController,
     sessionGuard,
@@ -317,6 +319,7 @@ export function mountV2EditorRuntime(root, input = {}) {
           cleanupErrors.push(error);
         }
       };
+      attemptCleanup(() => lifecycleAbortController?.abort());
       attemptCleanup(() => recoveryController?.flush());
       attemptCleanup(() => sessionGuard.destroy());
       attemptCleanup(() => lifecycleController.destroy());
