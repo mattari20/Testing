@@ -10,8 +10,16 @@ import { createEditorSessionGuard } from './editor-session-guard.js';
 
 export const EDITOR_RUNTIME_VERSION = '1.19.0';
 
+// A DOM editor root has exactly one owning V2 runtime. Weak ownership avoids
+// retaining detached roots while preventing duplicate listeners and preview workers.
+const runtimeByRoot = new WeakMap();
+
 export function mountV2EditorRuntime(root, input = {}) {
   if (!root) throw new Error('Editor root is required.');
+  const existingRuntime = runtimeByRoot.get(root);
+  if (existingRuntime && !existingRuntime.isDestroyed()) {
+    throw new Error('A CV Builder V2 runtime is already mounted on this editor root. Destroy the existing runtime before mounting another.');
+  }
   const mounted = mountEditorPage(root, { ...input, bindDom:false });
   let fieldBinding = null;
   let actionBinding = null;
@@ -272,7 +280,7 @@ export function mountV2EditorRuntime(root, input = {}) {
     }
   });
 
-  return Object.freeze({
+  const runtime = Object.freeze({
     ...mounted,
     getState() {
       return mounted.surface.getState();
@@ -292,7 +300,11 @@ export function mountV2EditorRuntime(root, input = {}) {
       return lifecycleController.clearRecovery();
     },
     render,
+    isDestroyed() {
+      return destroyed;
+    },
     destroy() {
+      if (destroyed) return;
       destroyed = true;
       recoveryController?.flush();
       sessionGuard.destroy();
@@ -313,6 +325,9 @@ export function mountV2EditorRuntime(root, input = {}) {
       if (editorForm?.style) editorForm.style.overflowAnchor = previousFormOverflowAnchor;
       unsubscribe();
       mounted.destroy();
+      if (runtimeByRoot.get(root) === runtime) runtimeByRoot.delete(root);
     }
   });
+  runtimeByRoot.set(root, runtime);
+  return runtime;
 }
