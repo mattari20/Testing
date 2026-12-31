@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountV2EditorRuntime } from '../../src/ui/editor-runtime.js';
-import { createEditorLivePreviewRuntime } from '../../src/ui/editor-live-preview-runtime.js';
-import { createEditorCommand } from '../../src/application/editor-command-contract.js';
+import { mountV2EditorRuntime } from '../src/ui/editor-runtime.js';
+import { createEditorLivePreviewRuntime } from '../src/ui/editor-live-preview-runtime.js';
+import { createEditorCommand } from '../src/application/editor-command-contract.js';
 
 function createRoot() {
   const listeners = new Map();
