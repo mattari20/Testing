@@ -409,6 +409,7 @@
     "test:m269": "node --test tests/m269-v2-canonical-export-readiness.test.js",
     "test:m270": "node --test tests/m270-v2-semantic-preview-refresh-ownership.test.js",
     "test:m271": "node --test tests/m271-v2-atomic-semantic-export-result.test.js",
-    "test:m272": "node --test tests/m272-v2-serialized-preview-refresh.test.js"
+    "test:m272": "node --test tests/m272-v2-serialized-preview-refresh.test.js",
+    "test:m273": "node --test tests/m273-v2-editor-runtime-ownership.test.js"
   }
 }
