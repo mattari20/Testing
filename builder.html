@@ -943,6 +943,9 @@
       const previousLabel = button.textContent;
       button.textContent = 'Preparing export…';
       try {
+        if (runtime.isDestroyed?.()) {
+          throw new Error('This editor runtime has been closed. Reload the editor before exporting.');
+        }
         const previewRuntime = runtime.previewRuntime;
         if (!previewRuntime?.refresh) {
           throw new Error('The V2 preview runtime is unavailable. Reload the editor before exporting.');
@@ -954,6 +957,9 @@
         let refreshResult = null;
         for (let attempt = 0; attempt < 4; attempt += 1) {
           refreshResult = await previewRuntime.refresh();
+          if (runtime.isDestroyed?.() || previewRuntime.isDestroyed?.()) {
+            throw new Error('The editor runtime was closed while export was being prepared. Reload the editor and try again.');
+          }
           if (!refreshResult?.stale) break;
         }
         if (refreshResult?.stale) {
