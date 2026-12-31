@@ -69,7 +69,7 @@ test('runtime teardown is idempotent and releases root ownership', () => {
   assert.equal(first.isDestroyed(), true);
   assert.doesNotThrow(() => first.destroy());
 
-  const second = mountV2EditorRuntime(root);
+  const second = mountV2EditorRuntime(root, createRuntimeInput());
   assert.equal(second.isDestroyed(), false);
   second.destroy();
 });
@@ -142,7 +142,7 @@ test('runtime teardown completes and releases root ownership when persistence fl
   assert.equal(runtime.isDestroyed(), true);
   assert.doesNotThrow(() => runtime.destroy());
 
-  const remounted = mountV2EditorRuntime(root);
+  const remounted = mountV2EditorRuntime(root, createRuntimeInput());
   assert.equal(remounted.isDestroyed(), false);
   remounted.destroy();
 });
