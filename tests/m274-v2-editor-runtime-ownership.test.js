@@ -4,6 +4,20 @@ import { mountV2EditorRuntime } from '../src/ui/editor-runtime.js';
 import { createEditorLivePreviewRuntime } from '../src/ui/editor-live-preview-runtime.js';
 import { createEditorCommand } from '../src/application/editor-command-contract.js';
 
+function createRuntimeInput() {
+  return {
+    profileData: {
+      careerData: {
+        identity: { fullName: 'Test Candidate', jobTitle: '', email: '', phone: '', location: '' },
+        sections: [{
+          id: 'summary', type: 'summary', title: 'Professional Summary', visibility: true,
+          fields: [{ id: 'summaryText', type: 'textarea', label: 'Summary', value: '', visibility: true }]
+        }]
+      }
+    }
+  };
+}
+
 function createRoot() {
   const listeners = new Map();
   const form = {
@@ -38,7 +52,7 @@ function createRoot() {
 
 test('one active V2 runtime owns an editor root', () => {
   const root = createRoot();
-  const first = mountV2EditorRuntime(root);
+  const first = mountV2EditorRuntime(root, createRuntimeInput());
   assert.throws(
     () => mountV2EditorRuntime(root),
     /already mounted or still tearing down on this editor root/
@@ -48,7 +62,7 @@ test('one active V2 runtime owns an editor root', () => {
 
 test('runtime teardown is idempotent and releases root ownership', () => {
   const root = createRoot();
-  const first = mountV2EditorRuntime(root);
+  const first = mountV2EditorRuntime(root, createRuntimeInput());
   assert.equal(first.signal?.aborted, false);
   first.destroy();
   assert.equal(first.signal?.aborted, true);
@@ -61,7 +75,7 @@ test('runtime teardown is idempotent and releases root ownership', () => {
 });
 
 test('destroyed runtime exposes a stable lifecycle state', () => {
-  const runtime = mountV2EditorRuntime(createRoot());
+  const runtime = mountV2EditorRuntime(createRoot(), createRuntimeInput());
   assert.equal(runtime.isDestroyed(), false);
   runtime.destroy();
   assert.equal(runtime.isDestroyed(), true);
@@ -75,7 +89,11 @@ test('destroying a preview runtime during template loading resolves the pending 
     return new Promise(resolve => { resolveFetch = resolve; });
   };
   const previewRoot = {
-    ownerDocument: { querySelectorAll() { return []; } },
+    ownerDocument: {
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      removeEventListener() {}
+    },
     closest() { return null; },
     matches() { return false; },
     setAttribute() {}
@@ -112,7 +130,7 @@ test('runtime teardown completes and releases root ownership when persistence fl
     load() { return null; },
     save() { throw new Error('simulated persistence flush failure'); }
   };
-  const runtime = mountV2EditorRuntime(root, { persistence: { adapter } });
+  const runtime = mountV2EditorRuntime(root, { ...createRuntimeInput(), persistence: { adapter } });
   runtime.surface.dispatch(createEditorCommand({
     type: 'set-identity',
     target: { key: 'email' },
