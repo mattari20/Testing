@@ -28,7 +28,7 @@ test('editor rerenders do not start a second semantic preview revision for the s
 });
 
 test('preview runtime publishes a completed revision only after semantic sequence composition', () => {
-  const completed = preview.indexOf('latestPreviewOutput = Object.freeze({');
+  const completed = preview.indexOf('const completedOutputState = Object.freeze({');
   const sequence = preview.indexOf('createNativePreviewPageSequence({');
   const published = preview.indexOf('publishSemanticDiagnostics(latestSemanticFailure)');
   assert.ok(sequence >= 0 && completed > sequence && published > completed);
