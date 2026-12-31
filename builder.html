@@ -1000,11 +1000,11 @@
         }
         if (isMobile) {
           button.textContent = 'Generating mobile PDF…';
-          const result = await generateV2MobilePdf(view);
+          const result = await generateV2MobilePdf(view, { signal: runtime.signal });
           status.textContent = 'Mobile PDF generated: ' + result.filename + ' (' + result.pageCount + ' pages).';
         } else {
           button.textContent = 'Preparing desktop print…';
-          const result = await printV2Desktop(view);
+          const result = await printV2Desktop(view, { signal: runtime.signal });
           status.textContent = 'Desktop print document prepared (' + result.pageCount + ' pages). Complete saving from the browser print dialog.';
         }
       } catch (error) {
