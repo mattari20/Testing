@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mountV2EditorRuntime } from '../../src/ui/editor-runtime.js';
+import { createEditorLivePreviewRuntime } from '../../src/ui/editor-live-preview-runtime.js';
 
 function createRoot() {
   const listeners = new Map();
@@ -61,4 +62,42 @@ test('destroyed runtime exposes a stable lifecycle state', () => {
   assert.equal(runtime.isDestroyed(), false);
   runtime.destroy();
   assert.equal(runtime.isDestroyed(), true);
+});
+
+test('destroying a preview runtime during template loading resolves the pending refresh as stale', async () => {
+  let resolveFetch;
+  let fetchStarted = false;
+  const fetcher = () => {
+    fetchStarted = true;
+    return new Promise(resolve => { resolveFetch = resolve; });
+  };
+  const previewRoot = {
+    ownerDocument: { querySelectorAll() { return []; } },
+    closest() { return null; },
+    matches() { return false; },
+    setAttribute() {}
+  };
+  const surface = {
+    getState() {
+      return {
+        session: {
+          application: {
+            targetedCV: { configuration: { template: { id: 't01-modern-minimalist-cv-design_ats' } } },
+            masterProfile: { careerData: { identity: {}, sections: [] } }
+          }
+        }
+      };
+    },
+    subscribe() { return () => {}; }
+  };
+  const preview = createEditorLivePreviewRuntime(surface, previewRoot, { fetcher });
+  const pending = preview.refresh();
+  await Promise.resolve();
+  assert.equal(fetchStarted, true);
+  preview.destroy();
+  resolveFetch({ ok: true, text: async () => '<html><body>template</body></html>' });
+  const result = await pending;
+  assert.equal(result.stale, true);
+  assert.equal(preview.isDestroyed(), true);
+  assert.equal(preview.getOutputState(), null);
 });
