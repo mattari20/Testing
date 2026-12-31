@@ -79,12 +79,34 @@ function waitForFrame(frame, timeoutMs = 15000, signal = null) {
   });
   const imageReady = image => bounded((async () => {
     if (!image.complete) {
-      await new Promise(resolve => {
-        image.addEventListener('load', resolve, { once: true });
-        image.addEventListener('error', resolve, { once: true });
+      await new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = error => {
+          if (settled) return;
+          settled = true;
+          image.removeEventListener('load', onLoad);
+          image.removeEventListener('error', onError);
+          signal?.removeEventListener('abort', onAbort);
+          if (error) reject(error);
+          else resolve();
+        };
+        const onLoad = () => finish();
+        const onError = () => finish();
+        const onAbort = () => finish(createAbortError());
+        image.addEventListener('load', onLoad, { once: true });
+        image.addEventListener('error', onError, { once: true });
+        signal?.addEventListener('abort', onAbort, { once: true });
+        if (signal?.aborted) onAbort();
       });
     }
-    if (image.decode) { try { await image.decode(); } catch { /* validated below */ } }
+    if (image.decode) {
+      try { await awaitWithAbort(image.decode(), signal); }
+      catch (error) {
+        if (error?.name === 'AbortError') throw error;
+        // Image validation below reports a stable export error.
+      }
+    }
+    throwIfAborted(signal);
     if (!image.complete || image.naturalWidth === 0) {
       throw new Error('Print export blocked: an image could not be prepared.');
     }
