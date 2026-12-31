@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mountV2EditorRuntime } from '../../src/ui/editor-runtime.js';
 import { createEditorLivePreviewRuntime } from '../../src/ui/editor-live-preview-runtime.js';
+import { createEditorCommand } from '../../src/application/editor-command-contract.js';
 
 function createRoot() {
   const listeners = new Map();
@@ -100,4 +101,28 @@ test('destroying a preview runtime during template loading resolves the pending 
   assert.equal(result.stale, true);
   assert.equal(preview.isDestroyed(), true);
   assert.equal(preview.getOutputState(), null);
+});
+
+
+test('runtime teardown completes and releases root ownership when persistence flush fails', () => {
+  const root = createRoot();
+  const adapter = {
+    load() { return null; },
+    save() { throw new Error('simulated persistence flush failure'); }
+  };
+  const runtime = mountV2EditorRuntime(root, { persistence: { adapter } });
+  runtime.surface.dispatch(createEditorCommand({
+    type: 'set-identity',
+    target: { key: 'email' },
+    payload: { value: 'phase1@example.com' }
+  }));
+  assert.equal(runtime.getState().session.dirty, true);
+
+  assert.throws(() => runtime.destroy(), /simulated persistence flush failure/);
+  assert.equal(runtime.isDestroyed(), true);
+  assert.doesNotThrow(() => runtime.destroy());
+
+  const remounted = mountV2EditorRuntime(root);
+  assert.equal(remounted.isDestroyed(), false);
+  remounted.destroy();
 });
