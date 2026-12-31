@@ -24,10 +24,10 @@ test('desktop print rejects wrong consumer and incomplete page order',async()=>{
 
 test('builder routes mobile PDF and desktop print directly to their dedicated V2 engines', async () => {
   const builder = await readFile(new URL('../builder.html', import.meta.url), 'utf8');
-  assert.match(builder, /import\s*\{\s*generateV2MobilePdf\s*\}\s*from\s*['"]\.\/src\/export\/v2-mobile-pdf-engine\.js['"]/);
-  assert.match(builder, /import\s*\{\s*printV2Desktop\s*\}\s*from\s*['"]\.\/src\/export\/v2-desktop-print-engine\.js['"]/);
-  assert.match(builder, /await\s+generateV2MobilePdf\(view\)/);
-  assert.match(builder, /await\s+printV2Desktop\(view\)/);
+  assert.match(builder, /import\s*\{\s*generateV2MobilePdf\s*\}\s*from\s*['"]\.\/src\/export\/v2-mobile-pdf-engine\.js(?:\?[^'"]*)?['"]/);
+  assert.match(builder, /import\s*\{\s*printV2Desktop\s*\}\s*from\s*['"]\.\/src\/export\/v2-desktop-print-engine\.js(?:\?[^'"]*)?['"]/);
+  assert.match(builder, /await\s+generateV2MobilePdf\(view,\s*\{\s*signal:\s*runtime\.signal\s*\}\)/);
+  assert.match(builder, /await\s+printV2Desktop\(view,\s*\{\s*signal:\s*runtime\.signal\s*\}\)/);
   assert.doesNotMatch(builder, /from\s*['"][^'"]*pdf-print-adapter\.js['"]/);
 });
 
