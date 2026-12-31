@@ -8,6 +8,35 @@
  */
 const A4 = Object.freeze({ width: 210, height: 297 });
 
+function createAbortError() {
+  const error = new Error('Export was cancelled because the editor runtime was closed.');
+  error.name = 'AbortError';
+  return error;
+}
+
+function throwIfAborted(signal) {
+  if (signal?.aborted) throw createAbortError();
+}
+
+function awaitWithAbort(value, signal) {
+  throwIfAborted(signal);
+  if (!signal) return Promise.resolve(value);
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener('abort', onAbort);
+      reject(createAbortError());
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    Promise.resolve(value).then(result => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(result);
+    }, error => {
+      signal.removeEventListener('abort', onAbort);
+      reject(error);
+    });
+  });
+}
+
 function assertPageView(view, consumer) {
   if (!view || view.consumer !== consumer || !view.model || !Array.isArray(view.pages) ||
       view.pageCount !== view.model.pageCount || view.pages.length !== view.pageCount || view.pageCount < 1) {
@@ -33,8 +62,9 @@ function collectStyles(doc) {
   return chunks.join('\n');
 }
 
-function waitForImages(root, timeoutMs = 15000) {
+function waitForImages(root, timeoutMs = 15000, signal = null) {
   return Promise.all(Array.from(root.querySelectorAll('img')).map(async image => {
+    throwIfAborted(signal);
     if (!image.complete) {
       await new Promise((resolve, reject) => {
         let settled = false;
@@ -44,20 +74,28 @@ function waitForImages(root, timeoutMs = 15000) {
           globalThis.clearTimeout(timer);
           image.removeEventListener('load', onLoad);
           image.removeEventListener('error', onError);
+          signal?.removeEventListener('abort', onAbort);
           if (error) reject(error);
           else resolve();
         };
         const onLoad = () => finish();
         const onError = () => finish();
+        const onAbort = () => finish(createAbortError());
         const timer = globalThis.setTimeout(() => finish(new Error('An image timed out while preparing the PDF export.')), timeoutMs);
         image.addEventListener('load', onLoad, { once: true });
         image.addEventListener('error', onError, { once: true });
+        signal?.addEventListener('abort', onAbort, { once: true });
+        if (signal?.aborted) onAbort();
       });
     }
     if (image.decode) {
-      try { await image.decode(); }
-      catch { /* naturalWidth validation below reports a stable export error */ }
+      try { await awaitWithAbort(image.decode(), signal); }
+      catch (error) {
+        if (error?.name === 'AbortError') throw error;
+        // naturalWidth validation below reports a stable export error.
+      }
     }
+    throwIfAborted(signal);
     if (!image.complete || image.naturalWidth === 0) {
       throw new Error('An image could not be prepared for PDF export.');
     }
@@ -71,6 +109,7 @@ function makeFilename(name) {
 }
 
 export async function generateV2MobilePdf(view, options = {}) {
+  throwIfAborted(options.signal);
   assertPageView(view, 'pdf');
   const html2canvas = options.html2canvas || globalThis.html2canvas;
   const JsPdf = options.jsPDF || globalThis.jspdf?.jsPDF;
@@ -93,7 +132,7 @@ export async function generateV2MobilePdf(view, options = {}) {
   let pdf = null;
   const canvases = [];
   try {
-    if (doc.fonts?.ready) await doc.fonts.ready;
+    if (doc.fonts?.ready) await awaitWithAbort(doc.fonts.ready, options.signal);
     for (let index = 0; index < view.pages.length; index += 1) {
       const page = view.pages[index].element.cloneNode(true);
       page.setAttribute('data-v2-mobile-pdf-page', String(index + 1));
@@ -104,19 +143,21 @@ export async function generateV2MobilePdf(view, options = {}) {
         node.removeAttribute('data-v2-preview-target');
       });
       staging.appendChild(page);
-      await waitForImages(page, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const canvas = await html2canvas(page, {
+      await waitForImages(page, Number(options.assetTimeoutMs) > 0 ? Number(options.assetTimeoutMs) : 15000, options.signal);
+      await awaitWithAbort(new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))), options.signal);
+      throwIfAborted(options.signal);
+      const canvas = await awaitWithAbort(html2canvas(page, {
         scale: Math.min(2, Math.max(1, Number(globalThis.devicePixelRatio) || 1)),
         backgroundColor: '#ffffff', useCORS: true, allowTaint: false,
         logging: false, imageTimeout: 15000, width: page.scrollWidth,
         height: page.scrollHeight, windowWidth: page.scrollWidth,
         windowHeight: page.scrollHeight, scrollX: 0, scrollY: 0
-      });
+      }), options.signal);
       if (!canvas || !canvas.width || !canvas.height) throw new Error('Canvas capture failed for page ' + (index + 1) + '.');
       canvases.push(canvas);
       if (!pdf) pdf = new JsPdf({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
       else pdf.addPage('a4', 'portrait');
+      throwIfAborted(options.signal);
       const image = canvas.toDataURL('image/jpeg', 0.96);
       pdf.addImage(image, 'JPEG', 0, 0, A4.width, A4.height, undefined, 'FAST');
       staging.removeChild(page);
@@ -125,6 +166,7 @@ export async function generateV2MobilePdf(view, options = {}) {
     if (!(blob instanceof Blob) || blob.size < 100 || blob.type !== 'application/pdf') {
       throw new Error('Generated PDF failed binary integrity validation.');
     }
+    throwIfAborted(options.signal);
     const filename = makeFilename(options.candidateName || view.model.candidateName);
     pdf.save(filename);
     return Object.freeze({ status: 'generated', engine: 'v2-mobile-pdf', pageCount: view.pageCount, filename, size: blob.size, mimeType: blob.type });
