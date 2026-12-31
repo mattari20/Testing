@@ -54,14 +54,14 @@ This is a repository-content scan only. It does not prove that historical V1 pro
 
 - **R1 — PASS**
 - **R2 — CONDITIONAL**
-- **R3 — CONDITIONAL**
+- **R3 — PASS (owner-approved standalone V2 scope)**
 - **R4 — PASS**
 - **R5 — PASS**
 - **R6 — PASS (integration baseline; latest full live smoke remains under R7)**
 - **R7 — OPEN**
 - **R8 — BLOCKED**
 
-R1, R4 and R5 have repository evidence. R6 has prior owner-confirmed live integration evidence and successful V2 deployment history. Phase 6 deployment #348 deployed the two export engines; Phase 7 deployment #349 succeeded and synchronized only the final-release-gate module, with no user-facing editor/template code changes. R2 remains conditional on production credential rotation/revocation and authoritative history review. R3 remains conditional because the historical V1 Golden Baseline runtime/output package is incomplete even though current V2-native templates and pagination/export paths pass automated validation. R7 remains open until the latest deployed V2 build receives a complete live smoke test. R8 is blocked until every preceding gate is PASS and final acceptance is explicitly recorded.
+R1, R4 and R5 have repository evidence. R6 has prior owner-confirmed live integration evidence and successful V2 deployment history. Phase 6 deployment #348 deployed the two export engines; Phase 7 deployment #349 succeeded and synchronized only the final-release-gate module, with no user-facing editor/template code changes. R2 remains conditional on production credential rotation/revocation and authoritative history review. R3 is PASS under the owner's explicit decision to assess V2 as a newly built standalone product; historical V1 runtime/output and V1/V2 equivalence are out of scope and no equivalence claim is made. R7 remains open until the latest deployed V2 build receives a complete live smoke test. R8 is blocked until every preceding gate is PASS and final acceptance is explicitly recorded.
 
 ## Remaining release gates
 
@@ -69,10 +69,8 @@ The remaining work is intentionally limited to:
 
 1. production credential rotation/revocation and evidence that the old credentials are no longer accepted;
 2. authoritative Git-history secret verification and remediation if historical secret exposure is confirmed;
-3. complete the missing historical V1 Golden Baseline runtime/output evidence or record an explicit owner-approved disposition for the R3 gap;
-4. live production smoke testing against the latest deployed V2 commit, including editing, preview synchronization, multi-page pagination, PDF/print, supported import/export, and responsive behaviour;
-5. owner-approved V1 retirement/cutover decision, kept separate from V2 implementation work;
-6. final R8 acceptance only after R1–R7 are PASS and the R8 gate is explicitly marked PASS.
+3. live production smoke testing against the latest deployed V2 commit, including editing, preview synchronization, multi-page pagination, PDF/print, supported import/export, and responsive behaviour;
+4. final R8 acceptance only after R1–R7 are PASS and the R8 gate is explicitly marked PASS.
 
 Historical T01 ATS/Simple source recovery is **not** a current deployment blocker. Their V2-native replacements are implemented and covered by current V2 validation.
 
@@ -88,7 +86,7 @@ The current fragmentation implementation is rendered-DOM vertical slicing driven
 
 **Repository implementation readiness: high / release-candidate ready.**
 
-**Production/release completion: NOT READY.** Repository implementation and CI acceptance are complete through Phase 7, but release closure is blocked by R2, R3 and R7. No production credential rotation, complete historical V1 Golden Baseline package, or latest-build live smoke result is claimed. The R8 gate must remain BLOCKED until those dependencies are closed.
+**Production/release completion: NOT READY.** Repository implementation and CI acceptance are complete through Phase 7, but release closure is blocked by R2 and R7. No production credential rotation or latest-build live smoke result is claimed. Historical V1 runtime/output and equivalence are outside the owner-approved V2-only acceptance scope. The R8 gate must remain BLOCKED until those dependencies are closed.
 
 The governance rule remains: unknown production evidence is never converted into a false PASS.
 
@@ -101,4 +99,4 @@ The release-closure records for the first five gates remain authoritative:
 - `docs/00-foundation/R3_GOLDEN_BASELINE_CLOSURE.md`
 - `docs/00-foundation/RELEASE_GATE_TRACKER.md`
 
-These records do not change the gate policy. R2 and R3 remain CONDITIONAL; R7 remains OPEN; R8 remains BLOCKED. R6 is recorded PASS for the previously owner-confirmed V2 production integration baseline and successful deployments, but this does not substitute for the latest-build R7 smoke test.
+These records do not change the gate policy. R2 remains CONDITIONAL; R3 is PASS under the owner-approved V2-only scope; R7 remains OPEN; R8 remains BLOCKED. R6 is recorded PASS for the previously owner-confirmed V2 production integration baseline and successful deployments, but this does not substitute for the latest-build R7 smoke test.

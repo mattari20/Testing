@@ -89,6 +89,8 @@ jobs:
         run: npm run test:m271
       - name: V2 serialized preview refresh lifecycle
         run: npm run test:m272
+      - name: V2 invocation-local export refresh snapshot regression
+        run: npm run test:m273
       - name: J04.01 native template inventory integrity
         run: npm run test:j04-01
       - name: J04.03 template group 4-6 metadata integrity
@@ -136,3 +138,7 @@ jobs:
         run: npm run test:r7-skills-languages
       - name: Phase 7 final release gate must require explicit R1-R8 acceptance
         run: npm run test:final-release-gate
+      - name: V2 editor runtime ownership and teardown behaviour
+        run: npm run test:m274
+      - name: V2 in-flight export cancellation lifecycle
+        run: npm run test:m275

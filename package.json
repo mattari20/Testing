@@ -409,6 +409,10 @@
     "test:m269": "node --test tests/m269-v2-canonical-export-readiness.test.js",
     "test:m270": "node --test tests/m270-v2-semantic-preview-refresh-ownership.test.js",
     "test:m271": "node --test tests/m271-v2-atomic-semantic-export-result.test.js",
-    "test:m272": "node --test tests/m272-v2-serialized-preview-refresh.test.js"
+    "test:m272": "node --test tests/m272-v2-serialized-preview-refresh.test.js",
+    "test:m273": "node --test tests/m273-v2-refresh-local-result-snapshot.test.js",
+    "test:export-refresh-regression": "npm run test:m269 && npm run test:m270 && npm run test:m271 && npm run test:m272 && npm run test:m273",
+    "test:m274": "node --test tests/m274-v2-editor-runtime-ownership.test.js",
+    "test:m275": "node --test tests/m275-v2-export-runtime-cancellation.test.js"
   }
 }

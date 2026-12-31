@@ -35,6 +35,6 @@ test('V2 export retains the canonical source and consumer page-count integrity g
   const handler = builder.slice(handlerStart, handlerEnd);
   assert.match(handler, /pageSequenceSource !== 'canonical-semantic-page-model'/);
   assert.match(handler, /view\.pages\?\.length !== view\.pageCount/);
-  assert.match(handler, /generateV2MobilePdf\(view\)/);
-  assert.match(handler, /printV2Desktop\(view\)/);
+  assert.match(handler, /generateV2MobilePdf\(view,\s*\{\s*signal:\s*runtime\.signal\s*\}\)/);
+  assert.match(handler, /printV2Desktop\(view,\s*\{\s*signal:\s*runtime\.signal\s*\}\)/);
 });

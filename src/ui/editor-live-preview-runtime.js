@@ -269,32 +269,38 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
     }
 
     inlineBinding = bindPreviewInlineEditing(root, surface);
-    latestPreviewOutput = Object.freeze({
+    // Build the completed refresh snapshot entirely from this invocation's
+    // local values. Never assemble a returned result by re-reading mutable
+    // "latest" fields: an overlapping lifecycle request must not be able to
+    // pair this revision with another refresh's output or contract.
+    const completedOutputState = Object.freeze({
       revision: token,
       templateId,
       templateVersion: template.version,
       pageCount: mountedPages.pageCount ?? pagination?.pageCount ?? 0,
       pageSequenceSource: previewConsumerView ? 'canonical-semantic-page-model' : 'legacy-a4-fallback',
       semanticOutputContractStatus: semanticPreviewSequence.status,
-      // Keep the exact semantic failure evidence available to export diagnostics
-      // instead of reducing every fallback to the same generic message.
       semanticPageModelStatus: semanticPageModel?.status || 'unavailable',
       semanticMeasurementDiagnostic,
       semanticModelDiagnostics: semanticPageModel?.diagnostics || Object.freeze([]),
       semanticSequenceDiagnostics: semanticPreviewSequence.diagnostics || Object.freeze([]),
       semanticMeasurement: semanticPageModel?.measurement || null
     });
-    latestSemanticFailure = Object.freeze({
+    const completedDiagnostics = Object.freeze({
       revision: token,
       templateId,
       status: semanticPreviewSequence.status,
-      pageSequenceSource: latestPreviewOutput.pageSequenceSource,
-      semanticPageModelStatus: latestPreviewOutput.semanticPageModelStatus,
+      pageSequenceSource: completedOutputState.pageSequenceSource,
+      semanticPageModelStatus: completedOutputState.semanticPageModelStatus,
       semanticMeasurementDiagnostic,
-      semanticModelDiagnostics: latestPreviewOutput.semanticModelDiagnostics,
-      semanticSequenceDiagnostics: latestPreviewOutput.semanticSequenceDiagnostics,
-      pageCount: latestPreviewOutput.pageCount
+      semanticModelDiagnostics: completedOutputState.semanticModelDiagnostics,
+      semanticSequenceDiagnostics: completedOutputState.semanticSequenceDiagnostics,
+      pageCount: completedOutputState.pageCount
     });
+    const completedSemanticContract = previewConsumerView ? semanticPreviewSequence.contract : null;
+    latestSemanticOutputContract = completedSemanticContract;
+    latestPreviewOutput = completedOutputState;
+    latestSemanticFailure = completedDiagnostics;
     publishSemanticDiagnostics(latestSemanticFailure);
     return Object.freeze({
       version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
@@ -312,9 +318,9 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
       semanticMeasurementDiagnostic,
       // Return the exact immutable contract and diagnostics produced by this
       // completed revision. Export must not re-read mutable "latest" getters.
-      semanticOutputContract: latestSemanticOutputContract,
-      outputState: latestPreviewOutput,
-      diagnostics: latestSemanticFailure,
+      semanticOutputContract: completedSemanticContract,
+      outputState: completedOutputState,
+      diagnostics: completedDiagnostics,
       rendered
     });
   }
@@ -355,6 +361,9 @@ export function createEditorLivePreviewRuntime(surface, root, options = {}) {
   return Object.freeze({
     version: EDITOR_LIVE_PREVIEW_RUNTIME_VERSION,
     refresh,
+    isDestroyed() {
+      return destroyed;
+    },
     getSemanticOutputContract() {
       return destroyed ? null : latestSemanticOutputContract;
     },

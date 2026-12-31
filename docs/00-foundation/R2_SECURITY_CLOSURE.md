@@ -51,3 +51,22 @@ No production secret may be placed in V2 source, fixtures, tests, documentation,
 **Historical secret verification: OPEN.**
 
 R2 therefore remains **CONDITIONAL** until the external production and history actions are evidenced.
+
+
+## Owner-approved credential-rotation exception — 2026-12-31
+
+The owner reviewed the existing Hostinger FTP account configuration and confirmed that the dedicated account is already restricted to:
+
+`/public_html/cv-builder-v2`
+
+The owner explicitly instructed that this existing account must not be rotated, changed, deleted, or recreated for this release. This is recorded as an owner-approved exception to the planned credential-rotation action. The existing account and its GitHub Actions secret values are to remain unchanged.
+
+This exception is a documented risk-acceptance decision only. It does **not** establish that any previously exposed credential is safe, does not prove that old credentials have been revoked, and does not close the historical Git-history review.
+
+The following R2 evidence remains required before R2 can be marked PASS:
+
+1. Complete authoritative review of repository history for previously exposed credentials and other secret material.
+2. If historical exposure of the currently active FTP credential is confirmed, stop deployment and return to the owner for a security decision. Do not silently rotate or replace the account against the owner's instruction.
+3. Verify that the active GitHub Actions secrets correspond to the existing restricted V2 FTP account without revealing their values.
+
+**R2 status remains CONDITIONAL.** The owner-approved exception removes the expectation that the existing FTP account will be changed, but it does not waive the unresolved historical secret review or establish R2 PASS.

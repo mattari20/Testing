@@ -1,4 +1,4 @@
-import { mountV2EditorRuntime } from '../ui/editor-runtime.js?v=20261226.3';
+import { mountV2EditorRuntime } from '../ui/editor-runtime.js?v=20261231.1';
 
 export const V2_PRODUCTION_ENTRY_VERSION = '1.2.2';
 
