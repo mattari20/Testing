@@ -130,7 +130,10 @@ test('runtime teardown completes and releases root ownership when persistence fl
     load() { return null; },
     save() { throw new Error('simulated persistence flush failure'); }
   };
-  const runtime = mountV2EditorRuntime(root, { ...createRuntimeInput(), persistence: { adapter } });
+  const runtime = mountV2EditorRuntime(root, {
+    ...createRuntimeInput(),
+    persistence: { adapter, controller: { maxRetries: 0 } }
+  });
   runtime.surface.dispatch(createEditorCommand({
     type: 'set-identity',
     target: { key: 'email' },
