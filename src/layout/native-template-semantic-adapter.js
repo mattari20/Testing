@@ -118,6 +118,12 @@ export function extractNativeTemplateSemanticBlocks(root, options = {}) {
 
   const blocks = [];
   const candidates = collectCandidates(root);
+  const nestedOwnership = candidates.some(element => {
+    if (!element.hasAttribute(BLOCK_SELECTOR.slice(1, -1))) return false;
+    return candidates.some(child => child !== element &&
+      element.contains?.(child) &&
+      child.hasAttribute(REPEAT_SELECTOR.slice(1, -1)));
+  });
   candidates.forEach((element, sourceIndex) => {
     const rect = elementRect(element, rootRect);
     if (!visible(element, rect)) return;
@@ -164,11 +170,15 @@ export function extractNativeTemplateSemanticBlocks(root, options = {}) {
     geometry: Object.freeze({ width: rootRect.width, height: rootRect.height }),
     blockCount: blocks.length,
     columns: Object.freeze(orderedColumns),
-    diagnostics: Object.freeze(blocks.length ? [] : [{
+    diagnostics: Object.freeze([...(nestedOwnership ? [{
+      code: 'NESTED_SEMANTIC_OWNERSHIP',
+      severity: 'warning',
+      message: 'A layout block contains independently marked repeat entries. The model requires a template-specific ownership map before export can be considered safe.'
+    }] : []), ...(blocks.length ? [] : [{
       code: 'NO_SEMANTIC_BLOCK_MARKERS',
       severity: 'warning',
       message: 'No visible native semantic block markers were found; the adapter did not guess section boundaries.'
-    }])
+    }])])
   });
 }
 

@@ -41,7 +41,7 @@ function assertPageView(view) {
     throw new Error('Export blocked: canonical semantic print page view is incomplete.');
   }
   view.pages.forEach((page, index) => {
-    if (!page?.element?.cloneNode || page.index !== index || page.index !== view.model.pages[index]?.index) {
+    if (!page?.element?.cloneNode || page.index !== index + 1 || page.index !== view.model.pages[index]?.index) {
       throw new Error('Export blocked: semantic print page order is invalid.');
     }
   });

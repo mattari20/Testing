@@ -79,8 +79,8 @@ for (const [templateId, filename] of templates) {
         const view = {
           consumer: 'pdf',
           pageCount: 1,
-          model: { pageCount: 1, candidateName: 'M235 Visual Parity Candidate', pages: [{ index: 0 }] },
-          pages: [{ index: 0, element: root }]
+          model: { pageCount: 1, candidateName: 'M235 Visual Parity Candidate', pages: [{ index: 1 }] },
+          pages: [{ index: 1, element: root }]
         };
         const output = await window.generateV2MobilePdf(view, {
           document,

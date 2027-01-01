@@ -76,9 +76,9 @@ for (const [templateId, filename] of templates) {
           model: {
             pageCount: 1,
             candidateName: 'Phase 9 Candidate',
-            pages: [{ index: 0 }]
+            pages: [{ index: 1 }]
           },
-          pages: [{ index: 0, element: populatedRoot }]
+          pages: [{ index: 1, element: populatedRoot }]
         };
         const output = await window.generateV2MobilePdf(view, {
           document,

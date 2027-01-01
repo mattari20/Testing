@@ -26,7 +26,7 @@ test('real Chromium mobile PDF adapter assembles one A4 PDF page per canonical s
         element.className = 'template-token';
         element.innerHTML = '<header>Template header ' + index + '</header><main>Semantic page ' + index + '</main><footer>Template footer ' + index + '</footer>';
         host.appendChild(element);
-        return { index: index - 1, element };
+        return { index, element };
       });
       const calls = { captures: [], addPages: 0, images: 0, saves: [], constructor: null, canvases: [] };
       class MockPdf {
@@ -93,7 +93,7 @@ test('real Chromium desktop print adapter preserves semantic page order and temp
         const element = document.createElement('section');
         element.className = 'template-token';
         element.innerHTML = '<header>Header ' + index + '</header><main>Semantic desktop page ' + index + '</main><footer>Footer ' + index + '</footer>';
-        return { index: index - 1, element };
+        return { index, element };
       });
       const view = { consumer: 'print', pageCount: 2, model: { pageCount: 2, candidateName: 'Browser Test', pages: pages.map(page => ({ index: page.index })) }, pages };
       const output = await window.printV2Desktop(view, { document, candidateName: 'Browser Test' });
