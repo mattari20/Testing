@@ -116,7 +116,7 @@ async function buildTwoPageNativeView(page, templateId) {
       throw new Error('Native two-page composition failed for ' + expectedId + ': ' + JSON.stringify(composed.diagnostics));
     }
     const views = composed.pages.map((item, index) => ({
-      index,
+      index: index + 1,
       sourceBlockIds: item.sourceBlockIds,
       element: item.element
     }));
