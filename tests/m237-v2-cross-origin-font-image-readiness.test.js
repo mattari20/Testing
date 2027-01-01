@@ -110,11 +110,11 @@ for (const [templateId, filename] of templates) {
         const view = {
           consumer: 'pdf',
           pageCount: 1,
-          model: { pageCount: 1, candidateName: 'M237 Cross-Origin Candidate', pages: [{ index: 0 }] },
-          pages: [{ index: 0, element: root }]
+          model: { pageCount: 1, candidateName: 'M237 Cross-Origin Candidate', pages: [{ index: 1 }] },
+          pages: [{ index: 1, element: root }]
         };
         const pdfOutput = await window.generateV2MobilePdf(view, { document, candidateName: 'M237 Cross-Origin Candidate' });
-        const printView = { ...view, consumer: 'print', pages: [{ index: 0, element: root.cloneNode(true) }] };
+        const printView = { ...view, consumer: 'print', pages: [{ index: 1, element: root.cloneNode(true) }] };
         const printOutput = await window.printV2Desktop(printView, { document, candidateName: 'M237 Cross-Origin Candidate' });
         await new Promise(resolve => setTimeout(resolve, 40));
         return {
