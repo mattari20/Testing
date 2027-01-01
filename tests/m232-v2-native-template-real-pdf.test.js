@@ -54,8 +54,8 @@ for (const template of templates) {
         const view = {
           consumer: 'pdf',
           pageCount: 1,
-          model: { pageCount: 1, candidateName: 'Native Template Verification', pages: [{ index: 0 }] },
-          pages: [{ index: 0, element: pageElement }]
+          model: { pageCount: 1, candidateName: 'Native Template Verification', pages: [{ index: 1 }] },
+          pages: [{ index: 1, element: pageElement }]
         };
         const output = await window.generateV2MobilePdf(view, {
           document, candidateName: 'Native Template Verification'
