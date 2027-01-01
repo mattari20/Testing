@@ -5,7 +5,7 @@ import { generateV2MobilePdf } from '../src/export/v2-mobile-pdf-engine.js';
 import { printV2Desktop } from '../src/export/v2-desktop-print-engine.js';
 
 function view(consumer='pdf', count=2) {
-  const pages = Array.from({length:count},(_,index)=>({index,element:{cloneNode(){return {setAttribute(){},querySelectorAll(){return []},style:{},outerHTML:'<section></section>',remove(){}};}}}));
+  const pages = Array.from({length:count},(_,index)=>({index:index+1,element:{cloneNode(){return {setAttribute(){},querySelectorAll(){return []},style:{},outerHTML:'<section></section>',remove(){}};}}}));
   return {consumer,pageCount:count,model:{pageCount:count,pages:pages.map(({index})=>({index})),candidateName:'Test Candidate'},pages};
 }
 
