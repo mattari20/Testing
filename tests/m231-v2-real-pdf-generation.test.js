@@ -39,7 +39,7 @@ async function generateAndInspectPdf(pageCount) {
           '<footer>Template footer — continuation page ' + (index + 1) +
           '<span class="page-number">Page ' + (index + 1) + '</span></footer>';
         host.appendChild(element);
-        return { index, element };
+        return { index: index + 1, element };
       });
       const view = {
         consumer: 'pdf',
