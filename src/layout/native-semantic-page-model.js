@@ -54,7 +54,8 @@ export async function createNativeSemanticPageModel(input = {}) {
   ]);
   return Object.freeze({
     version: NATIVE_SEMANTIC_PAGE_MODEL_VERSION,
-    status: diagnostics.some(item => item.severity === 'error') ? 'error' : 'ready',
+    status: diagnostics.some(item => item.severity === 'error') ? 'error' :
+      diagnostics.some(item => item.code === 'UNSPLITTABLE_BLOCK_EXCEEDS_PAGE' || item.code === 'NO_VALID_SPLIT_BOUNDARY' || item.code === 'NESTED_SEMANTIC_OWNERSHIP') ? 'fallback-required' : 'ready',
     templateId: extraction.templateId,
     pageCount: layout.pageCount,
     pages: Object.freeze(pages),
