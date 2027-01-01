@@ -123,7 +123,7 @@ async function buildTwoPageNativeView(page, templateId) {
     const pdfView = {
       consumer: 'pdf',
       pageCount: 2,
-      model: { pageCount: 2, candidateName: 'M234 Continuation Candidate', pages: [{ index: 0 }, { index: 1 }] },
+      model: { pageCount: 2, candidateName: 'M234 Continuation Candidate', pages: [{ index: 1 }, { index: 2 }] },
       pages: views
     };
     let output;
