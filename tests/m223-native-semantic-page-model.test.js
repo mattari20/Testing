@@ -47,6 +47,20 @@ test('returns explicit fallback when native template has no semantic markers', a
   assert.throws(() => assertSharedSemanticPageModel(model), /canonical semantic page model/);
 });
 
+test('blocks export readiness when unresolved overflow diagnostics remain warnings', async () => {
+  const root = rootWithBlocks();
+  const block = root.querySelectorAll('[data-v2-layout-block]')[0];
+  block.getBoundingClientRect = () => ({ left: 20, top: 20, width: 400, height: 1300, right: 420, bottom: 1320 });
+  const model = await createNativeSemanticPageModel({
+    root, template: { id: 'fixture' },
+    page: { width: 793, height: 1122, margins: 40 }
+  });
+  assert.notEqual(model.status, 'ready');
+  assert.ok(model.diagnostics.some(item =>
+    item.code === 'UNSPLITTABLE_BLOCK_EXCEEDS_PAGE' || item.code === 'NO_VALID_SPLIT_BOUNDARY'));
+  assert.throws(() => assertSharedSemanticPageModel(model), /canonical semantic page model/);
+});
+
 test('rejects missing physical page geometry rather than guessing template dimensions', async () => {
   await assert.rejects(() => createNativeSemanticPageModel({ root: rootWithBlocks() }), /Explicit physical page geometry/);
 });
