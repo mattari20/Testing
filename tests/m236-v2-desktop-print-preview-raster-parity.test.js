@@ -82,8 +82,8 @@ for (const [templateId, filename] of templates) {
         const view = {
           consumer: 'print',
           pageCount: 1,
-          model: { pageCount: 1, candidateName: 'M236 Desktop Print Candidate', pages: [{ index: 0 }] },
-          pages: [{ index: 0, element: root }]
+          model: { pageCount: 1, candidateName: 'M236 Desktop Print Candidate', pages: [{ index: 1 }] },
+          pages: [{ index: 1, element: root }]
         };
         const output = await window.printV2Desktop(view, {
           document,
